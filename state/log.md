@@ -895,3 +895,9 @@
 - やったこと：backlog1番（hoshou-kigenのics書き出し）は直近改善11-21から7日未満（11-28〜解禁）のため見送り、2番（xlsx-atai複数ファイルZIP）は規模が大きく1回に収まらないため見送り、3番（receipt-sheet検索語寄せ）を実施。title・h1・meta descriptionの先頭を「レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに」に変更（機能は変更せず）。他9ページから参照されているリンク文言「領収書まとめ台紙メーカー」はそのまま残した。
 - 検証：Pythonのhtml.parser・json.loadsでHTML・JSON-LD構文、node --checkでJS構文を確認。Playwright（ja/en・390/1280px）でtitle・h1の反映、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。
 - 次回：receipt-sheetの閲覧変化を確認。backlogは1件（次回はxlsx-atai ZIP対応の見積もり分割、または閲覧ありページの改善）。
+
+## 2026-11-28 実験102（改善）
+- 計測：GoatCounter取得成功（73パス・TOTAL成功。累計19で11-27夜から変化なし、個別6ページ内訳も不変）。health.md（73ページ・問題0件）・計測タグ（全76 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog1件（xlsx-atai ZIPは規模大）。
+- やったこと：backlog1番（hoshou-kigenの.ics書き出し）が直近改善11-21から7日経過（11-28〜解禁）したため実施。出力・バックアップ欄に「カレンダーに書き出す(.ics)」ボタンを追加し、期限（保証期限・更新期限）が入力されている項目だけを対象にRFC5545準拠のVCALENDARを組み立ててダウンロードする。終日のVEVENT（DTEND=翌日）、UIDは項目idから生成、DESCRIPTIONにメモ・購入日、各イベントに3日前通知のVALARMを1件付与。期限未設定の項目・通知の送信自体は行わず、スマホ等のカレンダーアプリ側に委ねる設計。FAQ（ja/en・JSON-LD）にQ&Aを1件追加。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文確認。icsEscape関数の単体テストでカンマ・セミコロン・バックスラッシュ・改行の個別エスケープを確認。Playwright（ja/en・390/1280px）で期限なし項目を除外しVEVENT1件だけ生成されること、期限0件時は専用トースト表示、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。ダウンロードした.icsをPythonのicalendarライブラリで実際にパースし、SUMMARY・DESCRIPTION（改行保持）・DTSTART/DTEND（終日・翌日まで）・VALARMのTRIGGER(-3日)が期待通りであることを確認。
+- 次回：hoshou-kigenの.ics利用有無を確認。backlogは1件（xlsx-atai ZIPのみ、規模大のため着手回を分けて見積もる）。
