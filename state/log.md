@@ -901,3 +901,9 @@
 - やったこと：backlog1番（hoshou-kigenの.ics書き出し）は直近改善11-21から7日経過（11-28〜解禁）のため実施。出力・バックアップ欄に「カレンダー(.ics)で書き出す」ボタンを追加し、期限を入力した項目だけをiCalendar形式のVEVENT（終日予定、DTEND=期限日+1日、UIDはitem.id、DESCRIPTIONに種類・購入日・メモ）として書き出す。各予定に-P7Dの既定アラームを付けたが、実際の通知有無はカレンダーアプリ側の設定次第である旨をFAQ(ja/en)・JSON-LDに明記し、通知機能自体は自作しない設計を守った。期限が1件も無いときはボタンをdisabledにする。
 - 検証：Node.js単体テストでエスケープ（セミコロン・カンマ・バックスラッシュ・改行）とUTF-8バイト数基準の行折り返し（75バイト・継続行は先頭スペース）を先に確認。node --check・HTMLParser・json.loadsで構文確認。Playwright（ja/en・390/1280px）で特殊文字や複数行メモを含む項目・期限なし項目を登録し、ダウンロードした.icsファイルをPythonのicalendarライブラリで再読込してVEVENT数・SUMMARY/DESCRIPTIONの復元・DTSTART/DTEND・VALARMの値が正しいことを確認。JSエラー・横スクロール無し（GoatCounter遮断のみ既知）。
 - 次回：hoshou-kigenの.ics書き出し利用有無を確認。backlogは1件（次回はxlsx-atai ZIP対応の見積もり分割、または閲覧ありページの改善）。
+
+## 2026-11-29 実験103（改善）
+- 計測：GoatCounter取得成功（73パス・TOTAL全て成功。累計19→21（+2）。shorui-scan2→3・wareki-toitsu2→3が伸び、他（receipt-sheet2・csv-fix1・xlsx-atai1・xlsx-ketsugo1）は不変）。health.md（73ページ・問題0件）・計測タグ（全75 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog1件（xlsx-atai ZIP、規模大のため継続保留）。
+- やったこと：今回伸びたshorui-scan（wareki-toitsuは11-26改善済みで週1回ルール対象外）を優先し改善。「文書一覧」に各ページ・合計のファイルサイズ表示を追加し、「画質を下げて軽くする」「もっと軽くする」ボタンで一覧の全ページのJPEGを指定画質（0.6／0.35）でまとめて再エンコードし、PDF・ZIPの出力サイズを抑えられるようにした。複数ページの書類PDFが重くてメールに送れない、という典型的な困りごとへの対応。FAQ・JSON-LD（ja/en）に1問追加。
+- 検証：node --check・HTMLParser・json.loadsで構文確認。Playwright（ja/en・390/1280px）で合成書類写真2枚をアップロード→補正→文書一覧追加→合計サイズ表示→「画質を下げて軽くする」で808KB→411KB（ja）/305KB（en、もっと軽くする）に縮小されることを確認。ページ番号付きPDF（pdfinfoで2ページ・pdftoppmで目視し本文が読める濃さを保っていることを確認）とZIP（Pythonのzipfileで2ファイル・サイズを確認）のダウンロードも正常。JSエラー無し（GoatCounter遮断のみ既知）・横スクロール無し。
+- 次回：shorui-scanのサイズ抑制機能の利用有無を確認。backlogは1件（xlsx-atai ZIPは規模が大きいため、次回以降も複数回に分けて着手を検討。他に伸びたページがあればそちらを優先）。
