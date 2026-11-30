@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>入社日から勤続年数をまとめて計算：名簿CSVに一括で列を追加 | てのひらツール</title>
+<meta name="description" content="名簿のCSVファイルにある入社日の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した基準日時点の勤続年数（満年・「○年○ヶ月」表示）を列として一括で追加し、CSVで書き出します。○年ごとの節目（表彰対象者探しなど）だけに印を付けることもできます。すべてブラウザ内で処理し、送信されません。From a roster CSV's hire-date column (Japanese era, Western, or a date mangled into an 8-digit number or Excel serial), add years-of-service columns in bulk, calculated as of a reference date — entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/kinzoku-nensu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--err:#8a5a00;--err-bg:#fdf3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--err:#f0c46a;--err-bg:#3a2f16}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row:first-child{margin-top:0}
+label{font-size:.92rem}
+select,input[type=date],input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+input[type=number]{width:5em}
+select:focus,input[type=date]:focus,input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.checkline input[type=checkbox]{width:auto;min-height:auto}
+.scroll{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.newCol{font-weight:600;color:var(--accent)}
+td.hasErr{color:var(--err);font-weight:600}
+.countBadge{color:var(--muted);font-size:.9rem;margin-left:6px}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+.colCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.colCard .cSample{color:var(--muted);font-size:.85rem;word-break:break-all}
+.summaryLine{font-size:.92rem;margin-top:10px}
+.summaryLine b{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">名簿の入社日から勤続年数を一括計算</h1>
+    <p class="sub" data-i="sub">名簿のCSVファイルにある入社日の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した基準日時点の勤続年数（満年・「○年○ヶ月」表示）を列として一括で追加し、CSVで書き出します。○年ごとの節目だけに印を付けることもできます。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="row">
+    <label for="refDate" data-i="refDateLabel">基準日</label>
+    <input type="date" id="refDate">
+  </div>
+  <div class="checkline">
+    <input type="checkbox" id="annCheck" checked>
+    <label for="annCheck" data-i="annCheckLabel">節目（下の年数ごと）に印を付ける列も追加する</label>
+    <input type="number" id="annUnit" min="1" max="50" value="5">
+    <span data-i="annUnitSuffix">年ごと</span>
+  </div>
+
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択" style="margin-top:16px">
+    <p data-i="dropzoneText"><strong>ここに名簿のCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+
+  <div id="encCard" style="display:none">
+    <div class="row">
+      <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+      <select id="encSelect">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Shift_JIS（CP932）</option>
+        <option value="euc-jp">EUC-JP</option>
+        <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+      </select>
+    </div>
+    <div class="note" id="warnBox"></div>
+    <div class="checkline">
+      <input type="checkbox" id="headerCheck" checked>
+      <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）</label>
+    </div>
+  </div>
+
+  <div id="colWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px" data-i="colHeading">入社日の列</h3>
+    <p class="hint" data-i="colHint">値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。</p>
+    <div id="colListBox"></div>
+  </div>
+
+  <div id="previewWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px"><span data-i="previewHeading">プレビュー</span><span class="countBadge" id="previewCount"></span></h3>
+    <p class="hint" data-i="previewNote2">緑字は追加される列、オレンジ字は入社日として認識できなかった・未来の日付になってしまった行です。</p>
+    <div id="previewBox"></div>
+    <p class="summaryLine" id="summaryLine"></p>
+
+    <div class="checkline" style="margin-top:14px">
+      <input type="checkbox" id="bomCheck" checked>
+      <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+    </div>
+    <p style="margin-top:12px"><button type="button" class="primary" id="downloadBtn" data-i="downloadBtn">勤続年数を追加してCSVをダウンロード</button></p>
+  </div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>「基準日」を選びます（既定は本日の日付）。勤続年数はこの日付時点のものを計算します。</li>
+      <li>必要なら「節目」の年数（既定5年）を指定します。ちょうどその年数の倍数に達した行だけ印が付きます。</li>
+      <li>名簿のCSVをドラッグ＆ドロップします。入社日が入っている列を値から自動判定しますが、間違っていればプルダウンで選び直してください。</li>
+      <li>プレビューで各行の勤続年数を確認し、問題なければ「勤続年数を追加してCSVをダウンロード」を押します。元の列はそのまま残り、右側に新しい列が追加されます。</li>
+      <li>対応する入社日の書き方：和暦（「平成5年4月1日」「H5.4.1」）、西暦（「1993/4/1」「1993-04-01」「1993年4月1日」）、他システムの書き出しで数字になってしまった8桁（19930401）やExcelのシリアル値（34060）。</li>
+    </ol>
+    <h3>Q. 勤続年数は日数まで正確に計算されますか？</h3>
+    <p>A. 「勤続年数（年）」は満年数（年未満は切り捨て）、「勤続年数（年・ヶ月）」は年と月の組み合わせで、月未満の日数は切り捨てて表示します（例：入社から3年11ヶ月29日経っていれば「3年11ヶ月」）。</p>
+    <h3>Q. 休職期間や雇用形態の違いは反映されますか？</h3>
+    <p>A. いいえ。入社日から基準日までの単純なカレンダー上の経過期間を計算するだけで、休職・休業期間の除外、再雇用や出向期間の扱いなど、会社ごとの勤続年数の制度上の定義は反映していません。退職金の算定など正式な勤続年数が必要な場合は、人事担当部署の定義に従って確認してください。</p>
+    <h3>Q. 「節目」の印は何に使えますか？</h3>
+    <p>A. 指定した年数（例：5年）の倍数にちょうど達した行だけに印が付くので、永年勤続表彰の対象者などを名簿から絞り込む手がかりになります。印の付け方は満年数の倍数という単純な判定だけで、会社ごとの表彰規定（入社日の扱いや対象範囲など）は反映していません。</p>
+    <h3>Q. 入社日の列が自動で正しく選ばれないのですが？</h3>
+    <p>A. 「入社日の列」のプルダウンから手動で選び直してください。自動判定は、各列の値のうち半分以上が日付として認識できた列を候補にしていますが、完全ではありません。</p>
+    <h3>Q. 一部の行だけ勤続年数が空欄（オレンジ字）になるのはなぜですか？</h3>
+    <p>A. その行の入社日が「対応する書き方」に当てはまらない、実在しない日付（13月など）、または基準日より後の未来の日付になっている場合です。該当の行は元のセルの値のまま変換せず、理由を添えて一覧に表示します。</p>
+    <h3>Q. 和暦の元号をまたいだ計算もできますか？</h3>
+    <p>A. はい。入社日・基準日のどちらが和暦・西暦であっても、内部では西暦の年月日に変換してから勤続年数を計算するため、元号をまたいでも正しく計算されます。</p>
+    <h3>Q. ファイルはサーバーに送信されますか？</h3>
+    <p>A. いいえ。アップロードしたファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Pick a "reference date" (defaults to today). Years of service is calculated as of that date.</li>
+      <li>If needed, set the "anniversary" unit (default 5 years) — rows whose years of service is an exact multiple of it get flagged.</li>
+      <li>Drop a roster CSV. The hire-date column is auto-detected from its values — override it with the dropdown if it picked the wrong one.</li>
+      <li>Check each row's years of service in the preview, then click "Add years of service and download CSV". The original columns stay untouched; new columns are appended on the right.</li>
+      <li>Recognized hire-date formats: Japanese era ("平成5年4月1日", "H5.4.1"), Western ("1993/4/1", "1993-04-01", "1993年4月1日"), or a date mangled into an 8-digit number (19930401) or an Excel serial number (34060) by another system's export.</li>
+    </ol>
+    <h3>Q. Is years of service accurate down to the day?</h3>
+    <p>A. "Years of service (years)" is the whole-year count (anything less than a full year is dropped), and "Years of service (years &amp; months)" combines years and months, dropping any leftover days (e.g. 3 years, 11 months and 29 days becomes "3y 11m").</p>
+    <h3>Q. Does it account for leave of absence or employment type?</h3>
+    <p>A. No. It only computes the plain calendar time between the hire date and the reference date — it doesn't exclude leave of absence, or handle rehire/secondment periods the way a specific company's own years-of-service policy might. For anything that depends on an official years-of-service figure (e.g. retirement payouts), confirm against your HR department's own definition.</p>
+    <h3>Q. What's the "anniversary" flag for?</h3>
+    <p>A. It flags only the rows whose whole years of service is an exact multiple of the number you set (e.g. 5), which can help narrow down a roster to candidates for a long-service award. The check is a simple multiple-of-N test on whole years — it doesn't reflect any specific company's award rules (such as how the hire date itself is counted).</p>
+    <h3>Q. The auto-detected hire-date column is wrong — what do I do?</h3>
+    <p>A. Change it with the "Hire-date column" dropdown. Auto-detection only proposes a column when at least half its values are recognized as a date, but it isn't perfect.</p>
+    <h3>Q. Why are some rows' years of service blank (shown in orange)?</h3>
+    <p>A. That row's value doesn't match a recognized format, isn't a real calendar date (like month 13), or is a date after the reference date. That row is left as-is, listed with a reason.</p>
+    <h3>Q. Does it handle a calculation across a change of Japanese era?</h3>
+    <p>A. Yes. Whether the hire date or the reference date is written in the Japanese era or the Western calendar, both are converted to a plain Western year/month/day internally before the duration is computed, so an era boundary doesn't cause an error.</p>
+    <h3>Q. Is my file uploaded anywhere?</h3>
+    <p>A. No. Everything is processed inside your browser on this device (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../nenrei-ikkatsu/">名簿CSVの生年月日から満年齢・学年を一括計算</a> — 同じ日付認識エンジンで、生年月日から満年齢・学年を計算したいときはこちら。</li>
+      <li><a href="../wareki-toitsu/">和暦・西暦 混在日付の一括統一</a> — 入社日の表記自体（和暦・西暦の混在）をそろえたいときはこちら。</li>
+      <li><a href="../hizuke-modosu/">CSV・Excelの日付が数字になった時の一括修正</a> — 入社日の列がExcelのシリアル値や8桁の数字のまま文字として残っていて、計算の前に読める日付に直したいときはこちら。</li>
+      <li><a href="../wareki/">和暦・西暦 早見表</a> — 1件だけ変換したいときのシンプルな早見表。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../nenrei-ikkatsu/">Add age &amp; school grade from a roster's birthdates</a> — the same date-recognition engine, for birthdates instead of hire dates.</li>
+      <li><a href="../wareki-toitsu/">Unify Mixed Japanese-Era / Western Dates</a> — fix mixed-up date notation itself first.</li>
+      <li><a href="../hizuke-modosu/">Fix a date that turned into a number</a> — straighten out an Excel-serial or 8-digit hire-date column first.</li>
+      <li><a href="../wareki/">Japanese-Era / Western Calendar Lookup</a> — a simple lookup table for a single conversion.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"勤続年数は日数まで正確に計算されますか？","acceptedAnswer":{"@type":"Answer","text":"「勤続年数（年）」は満年数（年未満は切り捨て）、「勤続年数（年・ヶ月）」は年と月の組み合わせで、月未満の日数は切り捨てて表示します。"}},
+    {"@type":"Question","name":"休職期間や雇用形態の違いは反映されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。入社日から基準日までの単純なカレンダー上の経過期間を計算するだけで、会社ごとの勤続年数の制度上の定義（休職の除外など）は反映していません。正式な勤続年数が必要な場合は人事担当部署の定義に従って確認してください。"}},
+    {"@type":"Question","name":"「節目」の印は何に使えますか？","acceptedAnswer":{"@type":"Answer","text":"指定した年数の倍数にちょうど達した行だけに印が付くので、永年勤続表彰の対象者などを名簿から絞り込む手がかりになります。会社ごとの表彰規定までは反映していません。"}},
+    {"@type":"Question","name":"入社日の列が自動で正しく選ばれないのですが？","acceptedAnswer":{"@type":"Answer","text":"「入社日の列」のプルダウンから手動で選び直してください。自動判定は列の値のうち半分以上が日付として認識できた列を候補にしていますが、完全ではありません。"}},
+    {"@type":"Question","name":"一部の行だけ勤続年数が空欄になるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"対応する書き方に当てはまらない、実在しない日付、または基準日より後の未来の日付になっている場合です。該当行は変換せず理由を添えて一覧に表示します。"}},
+    {"@type":"Question","name":"ファイルはサーバーに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。すべてブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ============ date-recognition engine: same ERA table + whole-cell
+   scan regex as wareki-toitsu/nenrei-ikkatsu (era/western text), plus
+   the numeric fallbacks (8-digit / Excel serial) from hizuke-modosu, so
+   a roster's hire-date column is read the same way across this site's
+   date tools, whatever system it was exported from. ============ */
+var ERAS=[
+  {ja:"明治",en:"Meiji",abbr:"M",y:1868,m:1,d:25},
+  {ja:"大正",en:"Taisho",abbr:"T",y:1912,m:7,d:30},
+  {ja:"昭和",en:"Showa",abbr:"S",y:1926,m:12,d:25},
+  {ja:"平成",en:"Heisei",abbr:"H",y:1989,m:1,d:8},
+  {ja:"令和",en:"Reiwa",abbr:"R",y:2019,m:5,d:1}
+];
+var ERA_BY_KANJI={},ERA_BY_ABBR={};
+ERAS.forEach(function(e,i){ERA_BY_KANJI[e.ja]=i;ERA_BY_ABBR[e.abbr]=i;});
+function key(y,m,d){return y*10000+m*100+d}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function daysInMonth(y,m){var d=[31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31];return d[m-1]}
+function validYMD(y,m,d){return m>=1&&m<=12&&d>=1&&d<=daysInMonth(y,m)}
+function eraBounds(i){
+  var startK=key(ERAS[i].y,ERAS[i].m,ERAS[i].d);
+  var endK=(i+1<ERAS.length)?key(ERAS[i+1].y,ERAS[i+1].m,ERAS[i+1].d)-1:Infinity;
+  return {startK:startK,endK:endK};
+}
+function toHalfNum(s){return String(s).replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0)})}
+function parseNum(raw){ if(raw==="元")return 1; return parseInt(toHalfNum(raw),10) }
+
+var DIGIT="[0-9０-９]";
+var ERA_NUM="(?:元|"+DIGIT+"{1,2})";
+var NUM2=DIGIT+"{1,2}";
+var NUM4=DIGIT+"{4}";
+var RE=new RegExp(
+  "^(明治|大正|昭和|平成|令和)("+ERA_NUM+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+  +"|^([MTSHRmtshr])("+ERA_NUM+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+);
+function resolvePlainToken(y,m,d){
+  if(!validYMD(y,m,d)) return {error:"cal"};
+  return {y:y,m:m,d:d,valid:true};
+}
+function resolveEraToken(eIdx,n,m,d){
+  var absY=ERAS[eIdx].y+n-1;
+  if(!validYMD(absY,m,d)) return {error:"cal"};
+  var b=eraBounds(eIdx),k=key(absY,m,d);
+  if(k<b.startK||k>b.endK) return {error:"era"};
+  return {y:absY,m:m,d:d,valid:true};
+}
+function excelSerialToYMD(n){
+  if(n===60) return null; /* Excel's fictitious 1900-02-29 */
+  var days=n<60?n:n-1;
+  var ms=Date.UTC(1899,11,31)+days*86400000;
+  var dt=new Date(ms);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function parseDateShaped(raw){
+  var t=String(raw).trim();
+  if(t==="") return null;
+  var m=RE.exec(t);
+  if(m){
+    if(m[1]!==undefined) return resolveEraToken(ERA_BY_KANJI[m[1]],parseNum(m[2]),parseNum(m[3]),parseNum(m[4]));
+    if(m[5]!==undefined){
+      var eIdx=ERA_BY_ABBR[m[5].toUpperCase()],n=parseNum(m[6]);
+      if(n>99) return null;
+      return resolveEraToken(eIdx,n,parseNum(m[7]),parseNum(m[8]));
+    }
+    if(m[9]!==undefined){
+      var y3=parseNum(m[9]);
+      if(y3<1900||y3>2099) return null;
+      return resolvePlainToken(y3,parseNum(m[10]),parseNum(m[11]));
+    }
+    if(m[12]!==undefined) return resolvePlainToken(parseNum(m[12]),parseNum(m[13]),parseNum(m[14]));
+  }
+  if(/^[0-9]{8}$/.test(t)){
+    var y=parseInt(t.slice(0,4),10),mo=parseInt(t.slice(4,6),10),da=parseInt(t.slice(6,8),10);
+    if(y<1900||y>2099) return {error:"range"};
+    return resolvePlainToken(y,mo,da);
+  }
+  return null;
+}
+/* A bare run of digits (1-5 of them) is far more ambiguous — it could
+   just as easily be a sequential employee/student ID, so it's only
+   tried as an Excel serial date as a fallback, never preferred over a
+   shaped match (see autoDetectDateColumn). */
+function parseDateSerial(raw){
+  var t=String(raw).trim();
+  if(!/^[0-9]{1,5}$/.test(t)) return null;
+  var num=parseInt(t,10);
+  if(num<1||num>72700) return null;
+  var ymd=excelSerialToYMD(num);
+  if(!ymd) return {error:"cal"};
+  if(ymd.y<1900||ymd.y>2099) return null;
+  return {y:ymd.y,m:ymd.m,d:ymd.d,valid:true};
+}
+function parseDateCell(raw){
+  var r=parseDateShaped(raw);
+  if(r) return r;
+  return parseDateSerial(raw);
+}
+
+/* ============ years-of-service calculation ============ */
+function calcElapsed(by,bm,bd,ry,rm,rd){
+  if(key(by,bm,bd)>key(ry,rm,rd)) return {error:"future"};
+  var months=(ry*12+rm)-(by*12+bm);
+  if(rd<bd) months--;
+  if(months<0) months=0;
+  var years=Math.floor(months/12), remMonths=months%12;
+  return {years:years,months:remMonths};
+}
+
+/* ============ shared CSV helpers (same pattern as nenrei-ikkatsu / hizuke-modosu) ============ */
+function tryDecode(bytes,label){ try{return new TextDecoder(label,{fatal:true}).decode(bytes)}catch(e){return null} }
+function hasBOM(bytes){return bytes.length>=3&&bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF}
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){var t=tryDecode(bytes,order[i]);if(t!==null)return{enc:order[i],ok:true}}
+  return {enc:"utf-8",ok:false};
+}
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue} inQ=false;i++;continue }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue}
+    if(c===','){row.push(cur);cur="";i++;continue}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n')i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function csvField(v){ v=String(v); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).join(",")}).join("\r\n"); }
+
+/* ============ i18n ============ */
+var T={
+ ja:{title:"名簿の入社日から勤続年数を一括計算",
+  sub:"名簿のCSVファイルにある入社日の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した基準日時点の勤続年数（満年・「○年○ヶ月」表示）を列として一括で追加し、CSVで書き出します。○年ごとの節目だけに印を付けることもできます。",
+  refDateLabel:"基準日",
+  annCheckLabel:"節目（下の年数ごと）に印を付ける列も追加する",
+  annUnitSuffix:"年ごと",
+  dropzoneText:"ここに名簿のCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  fileLabel:"ファイル",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  colHeading:"入社日の列",colHint:"値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。",
+  colSampleLabel:"例：",colMatchLabel:"件中",colMatchLabel2:"件を入社日として認識",
+  colName:"列",colNoneOpt:"（選択してください）",
+  previewHeading:"プレビュー",previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を計算します）。",
+  previewNote2:"緑字は追加される列、オレンジ字は入社日として認識できなかった・未来の日付になってしまった行です。",
+  previewCountSuffix:"件中",
+  noData:"プレビューできる内容がありません。",
+  yearsColLabel:"勤続年数（年）",ymColLabel:"勤続年数（年・ヶ月）",annColLabel:"節目",
+  summaryOk:"件、勤続年数を計算できました。",summaryErr:"件は入社日が認識できず空欄です。",
+  bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  downloadBtn:"勤続年数を追加してCSVをダウンロード",
+  feedback:"フィードバックはこちら",privacy:"アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Add years of service from a roster's hire dates",
+  sub:"From a roster CSV's hire-date column (Japanese era, Western, or a date mis-converted into an 8-digit number or an Excel serial number), add years-of-service columns in bulk, calculated as of a reference date you choose. Optionally flag rows that hit a round-number anniversary.",
+  refDateLabel:"Reference date",
+  annCheckLabel:"Also flag rows at this anniversary interval",
+  annUnitSuffix:"years",
+  dropzoneText:"Drag and drop a roster CSV file here, or click to choose one",
+  dropzoneHint:"Works with CSV and TSV files. Everything happens on this device.",
+  fileLabel:"File",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  headerLabel:"Treat the first row as a header (excluded, used as column labels)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  colHeading:"Hire-date column",colHint:"Defaults to the column auto-detected from its values. Change it if that's wrong.",
+  colSampleLabel:"e.g. ",colMatchLabel:"of ",colMatchLabel2:" recognized as a date",
+  colName:"Column",colNoneOpt:"(choose a column)",
+  previewHeading:"Preview",previewNote:"Showing only the first part of the file (the downloaded file covers every row).",
+  previewNote2:"Green cells are the new columns. Orange rows couldn't be recognized as a hire date, or the date is after the reference date.",
+  previewCountSuffix:"of",
+  noData:"Nothing to preview yet.",
+  yearsColLabel:"Years of service",ymColLabel:"Years & months",annColLabel:"Anniversary",
+  summaryOk:" row(s) got a result.",summaryErr:" row(s) left blank (hire date not recognized).",
+  bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  downloadBtn:"Add years of service and download CSV",
+  feedback:"Feedback",privacy:"Nothing you upload is sent to a server — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ============ reference date default = today, local time ============ */
+function pad2(n){return (n<10?"0":"")+n}
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+$("refDate").value=todayISO();
+
+/* ============ state ============ */
+var state={bytes:null,name:"",text:"",rows:[],cols:0,hasHeader:true,dateCol:-1,colDetect:[]};
+
+function dataRows(){ return state.hasHeader ? state.rows.slice(1) : state.rows.slice(); }
+function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
+function columnLabel(c){
+  if(state.hasHeader && state.rows[0] && state.rows[0][c]!==undefined && state.rows[0][c]!=="") return state.rows[0][c];
+  return T[lang].colName+" "+(c+1);
+}
+function sampleForColumn(c){
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){ var v=rows[r][c]; if(v!==undefined&&String(v).trim()!=="") return String(v).trim(); }
+  return "";
+}
+function autoDetectDateColumn(){
+  var rows=dataRows(),out=[],bestShaped=-1,bestShapedScore=0,bestAny=-1,bestAnyScore=0;
+  for(var c=0;c<state.cols;c++){
+    var nonEmpty=0,shapedHit=0,anyHit=0;
+    for(var r=0;r<rows.length;r++){
+      var v=rows[r][c];
+      if(v===undefined||String(v).trim()==="") continue;
+      nonEmpty++;
+      var sres=parseDateShaped(v);
+      if(sres&&sres.valid){ shapedHit++; anyHit++; continue; }
+      var fres=parseDateCell(v);
+      if(fres&&fres.valid) anyHit++;
+    }
+    out.push({nonEmpty:nonEmpty,hit:anyHit});
+    var shapedScore=nonEmpty?shapedHit/nonEmpty:0, anyScore=nonEmpty?anyHit/nonEmpty:0;
+    if(nonEmpty>=1 && shapedScore>=0.5 && shapedScore>bestShapedScore){ bestShapedScore=shapedScore; bestShaped=c; }
+    if(nonEmpty>=1 && anyScore>=0.5 && anyScore>bestAnyScore){ bestAnyScore=anyScore; bestAny=c; }
+  }
+  var best=bestShaped>=0?bestShaped:bestAny;
+  return {perCol:out,best:best};
+}
+
+function refYMD(){
+  var v=$("refDate").value;
+  var m=/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(v);
+  if(!m) return null;
+  return {y:parseInt(m[1],10),m:parseInt(m[2],10),d:parseInt(m[3],10)};
+}
+function annUnit(){
+  var n=parseInt($("annUnit").value,10);
+  if(!n||n<1) n=5;
+  return n;
+}
+function ymText(years,months){
+  return lang==="en" ? (years+"y "+months+"m") : (years+"年"+months+"ヶ月");
+}
+
+function renderColumns(){
+  var box=$("colListBox");
+  var t=T[lang];
+  var h="<div class='colCard'><select id='dateColSelect'>";
+  h+="<option value='-1'"+(state.dateCol===-1?" selected":"")+">"+esc(t.colNoneOpt)+"</option>";
+  for(var c=0;c<state.cols;c++){
+    h+="<option value='"+c+"'"+(state.dateCol===c?" selected":"")+">"+esc(columnLabel(c))+"</option>";
+  }
+  h+="</select>";
+  if(state.dateCol>=0){
+    var det=state.colDetect.perCol[state.dateCol];
+    var sampleTxt=sampleForColumn(state.dateCol);
+    var noteStr=sampleTxt?(t.colSampleLabel+escTrunc(sampleTxt)):"";
+    if(det&&det.nonEmpty) noteStr+=(noteStr?" / ":"")+det.hit+t.colMatchLabel+det.nonEmpty+t.colMatchLabel2;
+    h+="<span class='cSample'>"+noteStr+"</span>";
+  }
+  h+="</div>";
+  box.innerHTML=h;
+  $("dateColSelect").addEventListener("change",function(){
+    state.dateCol=parseInt(this.value,10);
+    renderColumns();
+    renderPreview();
+  });
+}
+
+function renderPreview(){
+  var t=T[lang];
+  var box=$("previewBox");
+  if(!state.rows.length || state.dateCol<0){ box.innerHTML="<p class='hint'>"+esc(t.noData)+"</p>"; $("summaryLine").textContent=""; $("previewCount").textContent=""; return; }
+  var ref=refYMD();
+  var withAnn=$("annCheck").checked;
+  var unit=annUnit();
+  var maxRows=15;
+  var startRow=state.hasHeader?1:0;
+  var allRows=dataRows();
+  var shown=state.rows.slice(startRow,startRow+maxRows);
+  var maxCols=Math.min(6,state.cols);
+  var h="<div class='scroll'><table><thead><tr>";
+  for(var c=0;c<maxCols;c++) h+="<th>"+esc(columnLabel(c))+"</th>";
+  h+="<th class='newCol'>"+esc(t.yearsColLabel)+"</th>";
+  h+="<th class='newCol'>"+esc(t.ymColLabel)+"</th>";
+  if(withAnn) h+="<th class='newCol'>"+esc(t.annColLabel)+"</th>";
+  h+="</tr></thead><tbody>";
+  var okCount=0,errCount=0;
+  for(var r=0;r<allRows.length;r++){
+    var cell=allRows[r][state.dateCol];
+    var res=parseDateCell(cell);
+    var yearsText="",ymTextVal="",annText="",isErr=false;
+    if(!res){ isErr=true; }
+    else if(res.error){ isErr=true; }
+    else if(ref){
+      var a=calcElapsed(res.y,res.m,res.d,ref.y,ref.m,ref.d);
+      if(a.error){ isErr=true; }
+      else{
+        yearsText=String(a.years);
+        ymTextVal=ymText(a.years,a.months);
+        if(withAnn && a.years>0 && a.years%unit===0) annText=String(a.years)+(lang==="en"?"th":"周年");
+        okCount++;
+      }
+    }
+    if(isErr) errCount++;
+    if(r<shown.length){
+      h+="<tr>";
+      for(var c2=0;c2<maxCols;c2++){ var ov=shown[r][c2]; h+="<td>"+(ov===undefined?"":escTrunc(ov))+"</td>"; }
+      h+="<td class='"+(isErr?"hasErr":"newCol")+"'>"+(isErr?"—":esc(yearsText))+"</td>";
+      h+="<td class='"+(isErr?"hasErr":"newCol")+"'>"+(isErr?"—":esc(ymTextVal))+"</td>";
+      if(withAnn) h+="<td class='"+(isErr?"hasErr":"newCol")+"'>"+(isErr?"—":esc(annText))+"</td>";
+      h+="</tr>";
+    }
+  }
+  h+="</tbody></table></div>";
+  if(allRows.length>maxRows||state.cols>maxCols) h+="<p class='hint'>"+esc(t.previewNote)+"</p>";
+  box.innerHTML=h;
+  $("previewCount").textContent=allRows.length?("（"+allRows.length+(lang==="ja"?"行":" rows")+"）"):"";
+  $("summaryLine").innerHTML="<b>"+okCount+"</b>"+esc(t.summaryOk)+(errCount?("　<b>"+errCount+"</b>"+esc(t.summaryErr)):"");
+}
+
+function loadRows(){
+  state.rows=parseCSV(state.text);
+  state.cols=0;
+  for(var i=0;i<state.rows.length;i++) state.cols=Math.max(state.cols,state.rows[i].length);
+  var has=state.rows.length>0;
+  $("colWrap").style.display=has?"":"none";
+  $("previewWrap").style.display=has?"":"none";
+  if(has){
+    state.colDetect=autoDetectDateColumn();
+    state.dateCol=state.colDetect.best;
+    renderColumns();
+    renderPreview();
+  }
+}
+function applyEncoding(enc,forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc),warn="";
+  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(bytes); warn=T[lang].warnReplace; }
+  else if(forcedFallback){ warn=T[lang].warnUnknown; }
+  state.text=t;
+  $("warnBox").textContent=warn;
+  loadRows();
+}
+function handleFile(file){
+  state.name=file.name;
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc,!d.ok);
+  }).catch(function(){ $("fileInfo").textContent=T[lang].warnUnknown; });
+}
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f)handleFile(f); });
+$("encSelect").addEventListener("change",function(){ if(state.bytes) applyEncoding(this.value,false); });
+$("headerCheck").addEventListener("change",function(){ state.hasHeader=this.checked; loadRows(); });
+$("refDate").addEventListener("change",function(){ if(state.rows.length) renderPreview(); });
+$("annCheck").addEventListener("change",function(){ if(state.rows.length) renderPreview(); });
+$("annUnit").addEventListener("change",function(){ if(state.rows.length) renderPreview(); });
+$("annUnit").addEventListener("input",function(){ if(state.rows.length) renderPreview(); });
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.rows.length||state.dateCol<0) return;
+  var t=T[lang];
+  var ref=refYMD();
+  var withAnn=$("annCheck").checked;
+  var unit=annUnit();
+  var out=[];
+  if(state.hasHeader && state.rows.length){
+    var head=state.rows[0].slice();
+    head.push(t.yearsColLabel);
+    head.push(t.ymColLabel);
+    if(withAnn) head.push(t.annColLabel);
+    out.push(head);
+  }
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){
+    var row=rows[r].slice();
+    var cell=row[state.dateCol];
+    var res=parseDateCell(cell);
+    var yearsText="",ymTextVal="",annText="";
+    if(res&&!res.error&&ref){
+      var a=calcElapsed(res.y,res.m,res.d,ref.y,ref.m,ref.d);
+      if(!a.error){
+        yearsText=String(a.years);
+        ymTextVal=ymText(a.years,a.months);
+        if(withAnn && a.years>0 && a.years%unit===0) annText=String(a.years)+(lang==="en"?"th":"周年");
+      }
+    }
+    row.push(yearsText);
+    row.push(ymTextVal);
+    if(withAnn) row.push(annText);
+    out.push(row);
+  }
+  var csvText=serializeCSV(out);
+  var addBom=$("bomCheck").checked;
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes;
+  if(addBom){ bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3); }
+  else bytes=encoded;
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var m=/\.[^.]+$/.exec(state.name);
+  var ext=m?m[0]:".csv";
+  var base=state.name.replace(/\.[^.]+$/,"")||"file";
+  var outName=base+"_kinzoku"+ext;
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=outName;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+/* ============ lang switch ============ */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+  }
+  if(state.rows.length){ renderColumns(); renderPreview(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var li=0;li<langBtns.length;li++)langBtns[li].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

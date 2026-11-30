@@ -907,3 +907,9 @@
 - やったこと：今回伸びたshorui-scan（wareki-toitsuは11-26改善済みで週1回ルール対象外）を優先し改善。「文書一覧」に各ページ・合計のファイルサイズ表示を追加し、「画質を下げて軽くする」「もっと軽くする」ボタンで一覧の全ページのJPEGを指定画質（0.6／0.35）でまとめて再エンコードし、PDF・ZIPの出力サイズを抑えられるようにした。複数ページの書類PDFが重くてメールに送れない、という典型的な困りごとへの対応。FAQ・JSON-LD（ja/en）に1問追加。
 - 検証：node --check・HTMLParser・json.loadsで構文確認。Playwright（ja/en・390/1280px）で合成書類写真2枚をアップロード→補正→文書一覧追加→合計サイズ表示→「画質を下げて軽くする」で808KB→411KB（ja）/305KB（en、もっと軽くする）に縮小されることを確認。ページ番号付きPDF（pdfinfoで2ページ・pdftoppmで目視し本文が読める濃さを保っていることを確認）とZIP（Pythonのzipfileで2ファイル・サイズを確認）のダウンロードも正常。JSエラー無し（GoatCounter遮断のみ既知）・横スクロール無し。
 - 次回：shorui-scanのサイズ抑制機能の利用有無を確認。backlogは1件（xlsx-atai ZIPは規模が大きいため、次回以降も複数回に分けて着手を検討。他に伸びたページがあればそちらを優先）。
+
+## 2026-11-30 実験104（新規）
+- 計測：GoatCounter取得成功（73パス・TOTAL全て成功。累計21→22（+1）。receipt-sheet2→3が伸び、他（shorui-scan3・wareki-toitsu3・csv-fix1・xlsx-atai1・xlsx-ketsugo1）は不変）。health.md（73ページ・問題0件）・計測タグ（全76 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog1件（xlsx-atai ZIP、規模大で継続保留）、伸びたreceipt-sheetは11-27改善済みで週1回ルール対象外のため見送り。
+- やったこと：backlogの唯一項目（xlsx-atai ZIP）が規模大で毎回見送られるため、確認検索2件（勤続年数の一括計算ツールの競合調査）で差別化を確認した上で新規にkinzoku-nensu（名簿CSVの入社日から勤続年数を一括計算）を公開。nenrei-ikkatsuの日付認識エンジン（和暦・西暦テキスト・8桁・Excelシリアル値、連番IDとの誤検出を避ける優先順位）をそのまま再利用し、満年齢計算を勤続年数（年・年ヶ月）計算に一般化、ユーザー指定の年数ごとの節目フラグを追加。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・未来日・不正日付を含む名簿CSVをアップロードし、プレビューとダウンロードしたCSVをPythonのcsvモジュールで再読込して勤続年数・節目フラグ（既定5年→7年に変更、チェック解除で列が消えることも）を確認。開発中、英語版の列見出しにHTMLエンティティを誤って含め二重エスケープになる不具合を見つけ修正。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。nenrei-ikkatsuと双方向リンク、docs/index.html・sitemap.xmlも更新。
+- 次回：kinzoku-nensuへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。伸びたページがあれば新規より優先。
