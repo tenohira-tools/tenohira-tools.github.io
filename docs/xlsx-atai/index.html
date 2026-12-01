@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>Excelの数式を値に変換：外部ファイルへのリンクが解除できないときに | てのひらツール</title>
-<meta name="description" content="「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel（.xlsx/.xlsm）の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、外部参照を含む数式がすべて値になり、名前定義・入力規則・条件付き書式・グラフのどこでも使われていない場合に限り、外部リンクの記録そのものも安全にまとめて削除します。ブラウザ内だけで処理し、ファイルは送信されません。Convert Excel formulas to their cached values, with a scope limited to formulas referencing an external workbook — for when Excel's own Break Links fails, entirely in your browser.">
+<meta name="description" content="「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel（.xlsx/.xlsm）の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、外部参照を含む数式がすべて値になり、名前定義・入力規則・条件付き書式・グラフのどこでも使われていない場合に限り、外部リンクの記録そのものも安全にまとめて削除します。複数ファイルを選ぶと1つずつ確認しながら変換し、最後にまとめて1つのZIPでダウンロードできます。ブラウザ内だけで処理し、ファイルは送信されません。Convert Excel formulas to their cached values, with a scope limited to formulas referencing an external workbook — for when Excel's own Break Links fails, entirely in your browser. Select multiple files to convert them one by one and download every result together as a single ZIP.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-atai/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -89,9 +89,9 @@ html[lang=en] .en-only{display:block}
 <section class="card">
   <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
     <p data-i="dropzoneText"><strong>ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
-    <p class="hint" data-i="dropzoneHint">1回に1ファイル。すべてのシートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。</p>
+    <p class="hint" data-i="dropzoneHint">複数ファイルも選べます（1つずつ確認しながら変換し、最後にまとめて1つのZIPでダウンロードします）。ファイルは選択した端末の中だけで処理されます。</p>
   </div>
-  <input type="file" id="fileInput" accept=".xlsx,.xlsm" style="display:none">
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" multiple style="display:none">
 </section>
 
 <section class="card" id="fileCardSec" style="display:none">
@@ -133,11 +133,13 @@ html[lang=en] .en-only{display:block}
   <div class="ja-only">
     <h2>使い方とよくある質問</h2>
     <ol>
-      <li>上の枠にExcel（.xlsx/.xlsm）ファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
+      <li>上の枠にExcel（.xlsx/.xlsm）ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイルを一度に選ぶこともできます）。</li>
       <li>数式セルの集計と、どの範囲を値に変換するか（外部参照の数式だけ／すべての数式）を選びます。</li>
       <li>条件を満たしていれば、外部リンクの記録そのものも一緒に削除するチェックが使えます。</li>
-      <li>「選んだ範囲で値に変換したファイルを書き出す」でダウンロードします。元のファイルはそのまま残ります。</li>
+      <li>「選んだ範囲で値に変換したファイルを書き出す」でダウンロードします。元のファイルはそのまま残ります。複数ファイルを選んだ場合は1件ずつこの手順を繰り返し、最後にまとめて1つのZIPとしてダウンロードされます。</li>
     </ol>
+    <h3>Q. 複数ファイルを選んだらどうなりますか？</h3>
+    <p>A. 選んだファイルを1つずつ画面に表示し、それぞれで数式セルの集計を確認してから変換範囲を選び「書き出す」を押す、という手順を繰り返します。すべてのファイルを処理し終えると、変換結果を1つずつではなく、まとめて1つのZIPファイルとしてダウンロードします（読み込めなかったファイルがあれば、件数を表示してスキップします）。1ファイルだけ選んだ場合は、これまでと同じようにそのファイルがそのままダウンロードされます。</p>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
     <h3>Q. Excel自身の「リンクの解除」（Break Links）ではダメなのですか？</h3>
@@ -156,11 +158,13 @@ html[lang=en] .en-only{display:block}
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
     <ol>
-      <li>Drag and drop an Excel (.xlsx/.xlsm) file into the box above, or click it to choose one.</li>
+      <li>Drag and drop an Excel (.xlsx/.xlsm) file into the box above, or click it to choose one (you can select several files at once).</li>
       <li>Check the formula summary and choose the scope to convert — external-reference formulas only, or every formula.</li>
       <li>When the conditions are met, you can also tick a box to remove the external-link records themselves.</li>
-      <li>Click "Build a file converted to values" to download the result — your original file is untouched.</li>
+      <li>Click "Build a file converted to values" to download the result — your original file is untouched. If you selected several files, repeat this step for each one; all the results download together as a single ZIP at the end.</li>
     </ol>
+    <h3>Q. What happens if I select multiple files?</h3>
+    <p>A. Each selected file is shown one at a time: you review its formula-cell summary, choose the scope, and click "Build" for that file, then the next one appears. Once every file has been processed, instead of downloading each result separately, they're bundled together and downloaded as a single ZIP (any file that couldn't be read is skipped, and the count is shown). If you only select one file, it still downloads on its own exactly as before.</p>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
     <h3>Q. Why not just use Excel's own "Break Links"?</h3>
@@ -257,7 +261,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"Excel自身の「リンクの解除」ではダメなのですか？","acceptedAnswer":{"@type":"Answer","text":"参照先が見つからない・名前定義やグラフからも参照されているなどの条件がそろうと、Excelの「リンクの解除」は失敗したり、再度「更新」を聞かれたりすることがあります。このツールは数式セルを直接値に置き換えるため、その代わりになります。"}},
     {"@type":"Question","name":"「外部ファイルを参照している数式だけ」を選ぶとどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"数式の文字列に外部ファイルを指す書き方が含まれるセルだけを値に変換します。文字列パターンによる機械判定のため断定はできず、共有数式のグループは一部だけが見逃されないよう常にまとめて扱います。"}},
     {"@type":"Question","name":"外部ファイルへのリンクの記録も一緒に削除できますか？","acceptedAnswer":{"@type":"Answer","text":"変換後にファイル内のどこにも外部参照が残らないと確認できた場合に限り、そのチェックが有効になります。数式以外（名前定義・入力規則・条件付き書式・グラフ）で使われている場合は無効になり、理由が表示されます。"}},
-    {"@type":"Question","name":"計算結果が保存されていないセルはどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"内容が失われないよう、常に数式のまま残します。一覧に表示されるので、必要ならExcelで開いて保存し直してから使い直してください。"}}
+    {"@type":"Question","name":"計算結果が保存されていないセルはどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"内容が失われないよう、常に数式のまま残します。一覧に表示されるので、必要ならExcelで開いて保存し直してから使い直してください。"}},
+    {"@type":"Question","name":"複数ファイルを選んだらどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"1つずつ内容を確認・変換していき、すべて処理し終えると結果をまとめて1つのZIPファイルとしてダウンロードします。1ファイルだけならそのままダウンロードされます。"}}
   ]
 }
 </script>
@@ -581,8 +586,11 @@ function extractSheetCells(sheetXml){
       ftype:f.attrs.t||"normal", si:f.attrs.si,
       fRelStart:f.start, fRelEnd:f.end,
       formulaText:f.inner!==null?decodeXmlEntities(f.inner):null,
-      hasV:vTags.length>0, hasIs:isTags.length>0,
-      vRaw:vTags.length?vTags[0].inner:null,
+      /* 自己終了（空）の<v/>・<is/>は「計算結果が保存されている」とは見なさない。
+         openpyxl等が未計算の数式セルに空の<v/>だけを書き込むことがあり、タグの有無だけで
+         判定すると、値が無いのに変換対象扱いになって数式だけ失われてしまう。 */
+      hasV:vTags.length>0 && !!vTags[0].inner, hasIs:isTags.length>0 && !!isTags[0].inner,
+      vRaw:(vTags.length&&vTags[0].inner)?vTags[0].inner:null,
       resolvedFormula:null, derived:false, crossSheet:false, externalRef:false, groupExternal:false
     });
   });
@@ -844,7 +852,7 @@ var T={
  ja:{title:"数式を値に変換：外部ファイルへのリンクが解除できないときに",
   sub:"「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel(.xlsx/.xlsm)の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、条件を満たす場合だけ外部リンクの記録そのものも一緒に削除できます。元のファイルは変更しません。",
   dropzoneText:"ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ、またはクリックして選択",
-  dropzoneHint:"1回に1ファイル。すべてのシートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。",
+  dropzoneHint:"複数ファイルも選べます（1つずつ確認しながら変換し、最後にまとめて1つのZIPでダウンロードします）。ファイルは選択した端末の中だけで処理されます。",
   statsHeading:"数式セルの集計",
   statsHint:"「外部参照の可能性」「他シート参照」は数式の文字列からの機械判定で、断定ではありません。「計算結果が未保存」は、数式はあるが直近の保存時に計算結果が記録されていないセルで、値に変換すると空欄になってしまうため、どちらのスコープでも常に数式のまま残します。",
   statTotal:"数式セル数",statCross:"他シート参照",statExt:"外部参照の可能性",
@@ -874,11 +882,13 @@ var T={
   moreNote:"件まで表示しています（ダウンロードには全件が含まれます）。",
   buildDone:"ダウンロードしました：",
   csvHeaderSheet:"シート",csvHeaderCell:"セル",csvHeaderFormula:"数式",csvHeaderCross:"他シート参照",csvHeaderExt:"外部参照の可能性",csvHeaderStatus:"状態",
-  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。",
+  batchProgress1:"処理中：",batchProgress2:" / ",batchProgress3:" 件目（",batchProgress4:"件 完了。最後にまとめてZIPで保存します）",
+  batchSkippedSuffix:"件は読み込めず、除外しました。"},
  en:{title:"Convert formulas to values — when you can't break an external link",
   sub:"For when Excel's Data → Edit Links → Break Links fails to remove a reference to another workbook, or you need to strip formulas down to plain values before sending a file outside your company. Converts every formula cell in an Excel (.xlsx/.xlsm) workbook to its cached value. Choose whether to convert every formula or only the ones referencing an external workbook, and — only when it's safe — remove the external-link records themselves too. Your original file is untouched.",
   dropzoneText:"Drag and drop an Excel (.xlsx/.xlsm) file here, or click to choose",
-  dropzoneHint:"One file at a time. Every sheet's formula cells are analyzed. Everything happens on this device.",
+  dropzoneHint:"You can select several files too (each is reviewed and converted one by one, then every result downloads together as a single ZIP). Everything happens on this device.",
   statsHeading:"Formula cell summary",
   statsHint:"\"Possible external ref\" and \"cross-sheet\" are text-pattern guesses, not certainties. \"No cached value\" means the formula has nothing recalculated and saved alongside it — converting it would leave a blank cell, so it's always left as a formula under either scope.",
   statTotal:"Formula cells",statCross:"Cross-sheet refs",statExt:"Possible external refs",
@@ -908,7 +918,9 @@ var T={
   moreNote:" rows shown (the download includes every row).",
   buildDone:"Downloaded: ",
   csvHeaderSheet:"Sheet",csvHeaderCell:"Cell",csvHeaderFormula:"Formula",csvHeaderCross:"Cross-sheet",csvHeaderExt:"Possible ext ref",csvHeaderStatus:"Status",
-  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser.",
+  batchProgress1:"Processing file ",batchProgress2:" of ",batchProgress3:" (",batchProgress4:" done — all results will be saved together as one ZIP at the end)",
+  batchSkippedSuffix:" file(s) could not be read and were skipped."}
 };
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
@@ -916,7 +928,51 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"
 var state={fileName:"", loading:false, error:"", parsed:null, scope:"external", removeExtLinks:false, building:false, buildMsg:""};
 var MAX_RENDER=1000;
 
+/* 複数ファイル対応：batchTotal>1のときだけ「1件ずつ確認→最後にまとめてZIP」の
+   キュー処理になる。1ファイルだけ選んだ場合は従来どおり即ダウンロード。 */
+var batchFiles=[], batchQueue=[], batchTotal=0, batchPos=0, batchSkipped=0;
+
 function escTrunc(s,max){ s=String(s); max=max||200; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
+
+function triggerDownload(bytes,name,mime){
+  var blob=new Blob([bytes],{type:mime});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+
+function suggestZipName(count){
+  return lang==="en" ? ("values_"+count+"_files.zip") : ("値変換済み_"+count+"件.zip");
+}
+
+function dedupeBatchNames(list){
+  /* 別フォルダの同名ファイルなどが混在してもZIP内で上書き衝突しないよう、
+     重複するファイル名には末尾へ(2)(3)…を付ける（office-gazouのuniqueNamesと同じ方式）。 */
+  var used={};
+  return list.map(function(f){
+    var base=f.name, c=2, out=base;
+    while(used[out.toLowerCase()]){ out=base.replace(/(\.[^.]*)?$/,function(ext){return "("+c+")"+ext}); c++; }
+    used[out.toLowerCase()]=true;
+    return {name:out, bytes:f.bytes};
+  });
+}
+function finalizeBatchZip(){
+  var files=dedupeBatchNames(batchFiles);
+  return buildZip(files).then(function(zipBytes){
+    var zipName=suggestZipName(files.length);
+    triggerDownload(zipBytes,zipName,"application/zip");
+    batchFiles=[]; batchQueue=[]; batchTotal=0; batchPos=0; batchSkipped=0;
+    return zipName;
+  });
+}
+
+function addFiles(fileList){
+  var files=Array.prototype.slice.call(fileList);
+  if(!files.length) return;
+  batchFiles=[]; batchSkipped=0; batchTotal=files.length; batchPos=1; batchQueue=files.slice(1);
+  addFile(files[0]);
+}
 
 function addFile(file){
   state={fileName:file.name, loading:true, error:"", parsed:null, scope:"external", removeExtLinks:false, building:false, buildMsg:""};
@@ -926,10 +982,43 @@ function addFile(file){
       state.loading=false; state.parsed=result;
       var anyExt=result.sheets.some(function(sh){return sh.records.some(function(r){return r.externalRef})});
       state.scope=anyExt?"external":"all";
+      var totalCells=result.sheets.reduce(function(s,sh){return s+sh.records.length},0);
+      if(batchTotal>1 && totalCells===0){
+        /* 数式セルが無いファイルは変換対象が無いので、バッチ内では黙ってスキップして次へ進む */
+        if(!advanceBatchPastUnusable()) render();
+        return;
+      }
       render();
     }).catch(function(){
-      state.loading=false; state.error=T[lang].errBad; render();
+      state.loading=false; state.error=T[lang].errBad;
+      if(batchTotal>1){
+        batchSkipped++;
+        if(!advanceBatchPastUnusable()) render();
+        return;
+      }
+      render();
     });
+}
+
+function advanceBatchPastUnusable(){
+  /* batchTotal>1が前提：読み込めない、または数式セルが無いファイルを飛ばして次に進める。
+     キューが残っていれば次のファイルを開始し、残っていなければそこまでの成功分を
+     まとめてZIPにして完了する。何も成功していなければfalseを返し、バッチ状態をリセットする。 */
+  if(batchQueue.length>0){
+    var next=batchQueue.shift(); batchPos++;
+    addFile(next);
+    return true;
+  }
+  if(batchFiles.length>0){
+    var skippedCount=batchSkipped;
+    finalizeBatchZip().then(function(zipName){
+      state.buildMsg=T[lang].buildDone+zipName+(skippedCount>0?(" "+skippedCount+T[lang].batchSkippedSuffix):"");
+      render();
+    });
+    return true;
+  }
+  batchTotal=0; batchQueue=[]; batchPos=0; batchSkipped=0;
+  return false;
 }
 
 function renderFileCard(){
@@ -938,6 +1027,9 @@ function renderFileCard(){
   var h="<span class='fName'>"+esc(state.fileName)+"</span>";
   if(state.loading) h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>";
   else if(state.error) h+="<span class='fWarn'>"+esc(state.error)+"</span>";
+  if(batchTotal>1){
+    h+="<div class='fMeta'>"+esc(T[lang].batchProgress1)+batchPos+esc(T[lang].batchProgress2)+batchTotal+esc(T[lang].batchProgress3)+batchFiles.length+esc(T[lang].batchProgress4)+"</div>";
+  }
   box.innerHTML=h;
 }
 
@@ -1048,10 +1140,10 @@ function suggestOutName(name){
 var dz=$("dropzone");
 ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
-dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addFile(fs[0]); });
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addFiles(fs); });
 dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
-$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addFile(fs[0]); e.target.value=""; });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addFiles(fs); e.target.value=""; });
 
 $("scopeExternal").addEventListener("change",function(){ if(this.checked){ state.scope="external"; render(); } });
 $("scopeAll").addEventListener("change",function(){ if(this.checked){ state.scope="all"; render(); } });
@@ -1062,17 +1154,26 @@ $("buildBtn").addEventListener("click",function(){
   state.building=true; state.buildMsg=""; $("buildBtn").textContent=T[lang].buildBtnBusy; $("buildBtn").disabled=true;
   buildValueXlsx(state.parsed,state.scope,state.removeExtLinks).then(function(outBytes){
     var outName=suggestOutName(state.fileName);
-    var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement("a"); a.href=url; a.download=outName;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){URL.revokeObjectURL(url)},2000);
-    state.buildMsg=T[lang].buildDone+outName;
+    if(batchTotal<=1){
+      triggerDownload(outBytes,outName,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      state.buildMsg=T[lang].buildDone+outName;
+      return;
+    }
+    batchFiles.push({name:outName,bytes:outBytes});
+    if(batchQueue.length>0){
+      var next=batchQueue.shift(); batchPos++;
+      addFile(next);
+      return;
+    }
+    var skippedCount=batchSkipped;
+    return finalizeBatchZip().then(function(zipName){
+      state.buildMsg=T[lang].buildDone+zipName+(skippedCount>0?(" "+skippedCount+T[lang].batchSkippedSuffix):"");
+    });
   }).catch(function(){
     state.buildMsg=T[lang].errBad;
   }).then(function(){
     state.building=false; $("buildBtn").textContent=T[lang].buildBtn; $("buildBtn").disabled=false;
-    $("buildMsg").textContent=state.buildMsg;
+    render();
   });
 });
 
