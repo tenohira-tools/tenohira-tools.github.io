@@ -18,6 +18,8 @@
 
 ### 実施済みの記録
 
+（2026-12-01実施済み：新規：車検・資格・点検などの次回更新日を名簿CSVから一括計算するツール（koushinbi-ikkatsu）を公開。backlog外・確認検索2件で新規補充（閲覧ありページは全て週1回ルール対象外のため）。hoshou-kigen・kinzoku-nensu等5ページと双方向リンク。詳細はexperiments.json参照。）
+
 （2026-11-30実施済み：新規：名簿CSVの入社日から勤続年数（年・年ヶ月、○年ごとの節目）を一括計算するツール（kinzoku-nensu）を公開。backlog外・確認検索2件で新規補充。nenrei-ikkatsuと双方向リンク。詳細はexperiments.json参照。）
 
 （2026-11-28実施済み：改善：hoshou-kigenに期限の.ics（カレンダー）書き出しを追加。backlog1番。詳細はexperiments.json参照。）

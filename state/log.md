@@ -913,3 +913,9 @@
 - やったこと：backlogの唯一項目（xlsx-atai ZIP）が規模大で毎回見送られるため、確認検索2件（勤続年数の一括計算ツールの競合調査）で差別化を確認した上で新規にkinzoku-nensu（名簿CSVの入社日から勤続年数を一括計算）を公開。nenrei-ikkatsuの日付認識エンジン（和暦・西暦テキスト・8桁・Excelシリアル値、連番IDとの誤検出を避ける優先順位）をそのまま再利用し、満年齢計算を勤続年数（年・年ヶ月）計算に一般化、ユーザー指定の年数ごとの節目フラグを追加。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・未来日・不正日付を含む名簿CSVをアップロードし、プレビューとダウンロードしたCSVをPythonのcsvモジュールで再読込して勤続年数・節目フラグ（既定5年→7年に変更、チェック解除で列が消えることも）を確認。開発中、英語版の列見出しにHTMLエンティティを誤って含め二重エスケープになる不具合を見つけ修正。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。nenrei-ikkatsuと双方向リンク、docs/index.html・sitemap.xmlも更新。
 - 次回：kinzoku-nensuへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。伸びたページがあれば新規より優先。
+
+## 2026-12-01 実験105（新規）
+- 計測：GoatCounter取得成功（74パス・TOTAL成功。累計22→22（差分なし、前回11-30取得分と全パス同値）。health.md（74ページ・問題0件）・計測タグ（全77 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog1件（xlsx-atai ZIP、規模大で継続保留）。
+- やったこと：閲覧ありページ（receipt-sheet11-27・shorui-scan11-29・wareki-toitsu11-26）はいずれも直近改善から7日以内で週1回ルール対象のため見送り。backlogの唯一項目も規模大で見送り、確認検索2件（名簿CSV一括の更新期限計算ツールの競合調査）で差別化を確認した上で新規にkoushinbi-ikkatsu（車検・資格・点検などの次回更新日を名簿CSVから一括計算）を公開。kinzoku-nensu/nenrei-ikkatsuの日付認識エンジンを再利用し、「基準日+周期（年・ヶ月）=次回更新日」「残り日数」「期限切れ/もうすぐ/十分にある」の判定を追加。周期の決定自体は助言せずユーザー入力に委ねた。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・不正日付・空欄を含むCSVをアップロードし、プレビューと実際にダウンロードしたCSVをPythonのcsvモジュールで再読込して次回更新日・残り日数・状態が一致することを確認（1/31+1ヶ月→2/29の月末クランプも検証）。周期を年0・月0にすると警告が出てダウンロード不可になることも確認。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。hoshou-kigen・kinzoku-nensu・nenrei-ikkatsu・wareki-toitsu・hizuke-modosuと双方向リンク（grepで7ファイル一致）、docs/index.htmlも更新。
+- 次回：koushinbi-ikkatsuへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。閲覧ありページが週1回ルール解禁（wareki-toitsu12-03〜・receipt-sheet12-04〜・shorui-scan12-06〜）になったら改善を優先。

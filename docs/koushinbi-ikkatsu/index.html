@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>車検・資格・点検の次回更新日をまとめて計算：名簿CSVに一括で列を追加 | てのひらツール</title>
+<meta name="description" content="車検・資格や免許の更新日、健康診断や保守点検の次回予定を一覧で管理したい、名簿やリストのCSVに「次回更新日」の列をまとめて追加したい——というときに。前回の実施日の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した周期（年・ヶ月）で次回の更新日・残り日数・期限が近いかの判定を一括計算してCSVに列を追加します。周期そのものの判定や助言は行いません（ご自身で確認して入力してください）。すべてブラウザ内で処理し、ファイルは送信されません。From a roster CSV's last-renewal-date column (Japanese era, Western, or a date mangled into an 8-digit number or Excel serial), add next-renewal-date, days-left and a soon/overdue flag in bulk, for vehicle inspections, licenses, checkups and maintenance — entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/koushinbi-ikkatsu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7;--err:#8a5a00;--err-bg:#fdf3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420;--err:#f0c46a;--err-bg:#3a2f16}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row:first-child{margin-top:0}
+label{font-size:.92rem}
+select,input[type=date],input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+input[type=number]{width:5.5em}
+select:focus,input[type=date]:focus,input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.checkline input[type=checkbox]{width:auto;min-height:auto}
+.scroll{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.newCol{font-weight:600;color:var(--accent)}
+td.hasErr{color:var(--err);font-weight:600}
+td.overdue{color:var(--diff);font-weight:700}
+td.soon{color:var(--warn);font-weight:700}
+.countBadge{color:var(--muted);font-size:.9rem;margin-left:6px}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+.colCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.colCard .cSample{color:var(--muted);font-size:.85rem;word-break:break-all}
+.summaryLine{font-size:.92rem;margin-top:10px}
+.summaryLine b{color:var(--accent)}
+.cycleWarn{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.cycleWarn:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">車検・資格・点検などの次回更新日を一括計算</h1>
+    <p class="sub" data-i="sub">名簿・一覧のCSVファイルにある「前回の実施日・取得日」の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した周期（年・ヶ月）ごとの次回更新日・残り日数・期限が近いかどうかを列として一括で追加し、CSVで書き出します。車検・資格・免許の更新、健康診断、保守点検、契約の更新日管理などに使えます。実際に必要な周期そのものはご自身で確認して入力してください（このツールは周期の判定・助言は行いません）。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="row">
+    <label for="cycleYears" data-i="cycleYearsLabel">周期：年</label>
+    <input type="number" id="cycleYears" min="0" max="50" value="1">
+    <label for="cycleMonths" data-i="cycleMonthsLabel">ヶ月</label>
+    <input type="number" id="cycleMonths" min="0" max="11" value="0">
+  </div>
+  <p class="cycleWarn" id="cycleWarn"></p>
+  <div class="row">
+    <label for="judgeDate" data-i="judgeDateLabel">判定日（残り日数の基準。既定は本日）</label>
+    <input type="date" id="judgeDate">
+  </div>
+  <div class="row">
+    <label for="soonDays" data-i="soonDaysLabel">「もうすぐ」と表示する残り日数</label>
+    <input type="number" id="soonDays" min="0" max="3650" value="30">
+  </div>
+
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択" style="margin-top:16px">
+    <p data-i="dropzoneText"><strong>ここに名簿・一覧のCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+
+  <div id="encCard" style="display:none">
+    <div class="row">
+      <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+      <select id="encSelect">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Shift_JIS（CP932）</option>
+        <option value="euc-jp">EUC-JP</option>
+        <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+      </select>
+    </div>
+    <div class="note" id="warnBox"></div>
+    <div class="checkline">
+      <input type="checkbox" id="headerCheck" checked>
+      <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）</label>
+    </div>
+  </div>
+
+  <div id="colWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px" data-i="colHeading">前回の実施日の列</h3>
+    <p class="hint" data-i="colHint">値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。</p>
+    <div id="colListBox"></div>
+  </div>
+
+  <div id="previewWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px"><span data-i="previewHeading">プレビュー</span><span class="countBadge" id="previewCount"></span></h3>
+    <p class="hint" data-i="previewNote2">緑字は追加される列です。赤字は期限切れ、オレンジ字はもうすぐ期限、グレーの「—」は前回の実施日として認識できなかった行です。</p>
+    <div id="previewBox"></div>
+    <p class="summaryLine" id="summaryLine"></p>
+
+    <div class="checkline" style="margin-top:14px">
+      <input type="checkbox" id="bomCheck" checked>
+      <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+    </div>
+    <p style="margin-top:12px"><button type="button" class="primary" id="downloadBtn" data-i="downloadBtn">次回更新日を追加してCSVをダウンロード</button></p>
+  </div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>「周期」に年数・ヶ月数を指定します（例：車検なら2年0ヶ月）。少なくとも一方は1以上にしてください。</li>
+      <li>「判定日」（既定は本日）と、「もうすぐ」と表示する残り日数（既定30日）を必要なら変更します。</li>
+      <li>名簿・一覧のCSVをドラッグ＆ドロップします。前回の実施日が入っている列を値から自動判定しますが、間違っていればプルダウンで選び直してください。</li>
+      <li>プレビューで各行の次回更新日・残り日数・状態を確認し、問題なければ「次回更新日を追加してCSVをダウンロード」を押します。元の列はそのまま残り、右側に新しい列が追加されます。</li>
+      <li>対応する実施日の書き方：和暦（「平成5年4月1日」「H5.4.1」）、西暦（「1993/4/1」「1993-04-01」「1993年4月1日」）、他システムの書き出しで数字になってしまった8桁（19930401）やExcelのシリアル値（34060）。</li>
+    </ol>
+    <h3>Q. 「周期」はどうやって決めればいいですか？</h3>
+    <p>A. このツールは周期（年数・ヶ月数）を決めること自体の案内はしません。車検・各種資格や免許・点検などに実際に必要な更新周期は、車検証や交付機関の案内など、必ずご自身で確認して入力してください。入力された周期で、前回の実施日に単純な日付の加算をするだけです。</p>
+    <h3>Q. 「次回更新日」はどう計算されますか？</h3>
+    <p>A. 選んだ列の日付に、指定した年数・ヶ月数をそのまま加算した日付です（例：2024/3/10に2年を加えると2026/3/10）。加算先の月にその日が無い場合（1/31に1ヶ月を加えると2月31日になってしまう等）は、その月の末日に自動で調整します。</p>
+    <h3>Q. 「状態」の「もうすぐ」「期限切れ」はどう判定されますか？</h3>
+    <p>A. 「判定日」から次回更新日までの残り日数が、指定した「もうすぐ」日数（既定30日）以下で0以上の行を「もうすぐ」、残り日数が0未満（判定日を過ぎている）の行を「期限切れ」と表示します。それ以外は「十分にある」です。</p>
+    <h3>Q. 次回のさらに次（2回先）の更新日もまとめて計算できますか？</h3>
+    <p>A. いいえ。このツールは、選んだ列の日付（前回の実施日）から1回分先の次回更新日だけを計算します。2回先以降が必要な場合は、ダウンロードした次回更新日の列を使って、もう一度このツールにかけてください。</p>
+    <h3>Q. 一部の行だけ次回更新日が空欄（グレーの「—」）になるのはなぜですか？</h3>
+    <p>A. その行の前回の実施日が「対応する書き方」に当てはまらない、または実在しない日付（13月など）の場合です。該当の行は元のセルの値のまま変換せず、一覧に「—」で表示します。</p>
+    <h3>Q. このツールはファイルや個人情報をサーバーに保存しますか？</h3>
+    <p>A. いいえ。アップロードしたファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Set the "cycle" in years and months (e.g. 2 years 0 months for a vehicle inspection). At least one of them must be 1 or more.</li>
+      <li>Adjust the "judgment date" (defaults to today) and the "soon" threshold in days (default 30) if needed.</li>
+      <li>Drop a roster/list CSV. The last-renewal-date column is auto-detected from its values — override it with the dropdown if it picked the wrong one.</li>
+      <li>Check each row's next renewal date, days left and status in the preview, then click "Add next renewal date and download CSV". The original columns stay untouched; new columns are appended on the right.</li>
+      <li>Recognized date formats: Japanese era ("平成5年4月1日", "H5.4.1"), Western ("1993/4/1", "1993-04-01", "1993年4月1日"), or a date mangled into an 8-digit number (19930401) or an Excel serial number (34060) by another system's export.</li>
+    </ol>
+    <h3>Q. How do I decide the "cycle"?</h3>
+    <p>A. This tool doesn't advise on what the cycle should be. The actual required renewal interval for a vehicle inspection, a license, a qualification or maintenance schedule is something you must confirm yourself (from the certificate, the issuing body's guidance, etc.) and enter. The tool only does a plain date addition using the cycle you enter.</p>
+    <h3>Q. How is "next renewal date" calculated?</h3>
+    <p>A. It's the chosen column's date plus the years/months you set (e.g. 2024/3/10 plus 2 years becomes 2026/3/10). If the resulting month doesn't have that day (adding 1 month to Jan 31 would land on "Feb 31"), it's clamped to that month's last day automatically.</p>
+    <h3>Q. How are "soon" and "overdue" decided?</h3>
+    <p>A. Rows whose days remaining (judgment date to next renewal date) is between 0 and the "soon" threshold (default 30) are flagged "soon". Rows with a negative days-remaining (past the judgment date) are flagged "overdue". Everything else is "plenty of time".</p>
+    <h3>Q. Can it calculate two cycles ahead at once?</h3>
+    <p>A. No. It only computes one renewal cycle ahead of the date in the column you chose (the last renewal). If you need a second cycle ahead, run the tool again on the downloaded next-renewal-date column.</p>
+    <h3>Q. Why are some rows' next renewal date blank (shown as "—")?</h3>
+    <p>A. That row's last-renewal-date value doesn't match a recognized format, or isn't a real calendar date (like month 13). That row is left as-is and shown as "—".</p>
+    <h3>Q. Does this tool store my file or any personal data on a server?</h3>
+    <p>A. No. Everything is processed inside your browser on this device (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../hoshou-kigen/">保証書・契約の期限一覧</a> — 品名と期限を手入力して、写真つきで期限が近いものから確認したいときはこちら（.ics書き出しにも対応）。</li>
+      <li><a href="../kinzoku-nensu/">名簿CSVの入社日から勤続年数を一括計算</a> — 同じ日付認識エンジンで、入社日からの経過期間（勤続年数）を知りたいときはこちら。</li>
+      <li><a href="../nenrei-ikkatsu/">名簿CSVの生年月日から満年齢・学年を一括計算</a> — 生年月日から満年齢・学年を知りたいときはこちら。</li>
+      <li><a href="../wareki-toitsu/">和暦・西暦 混在日付の一括統一</a> — 前回の実施日の表記自体（和暦・西暦の混在）をそろえたいときはこちら。</li>
+      <li><a href="../hizuke-modosu/">CSV・Excelの日付が数字になった時の一括修正</a> — 日付の列がExcelのシリアル値や8桁の数字のまま文字として残っていて、計算の前に読める日付に直したいときはこちら。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../hoshou-kigen/">Warranty &amp; contract deadline list</a> — enter items by hand with a photo and track which deadlines are coming up (also exports .ics).</li>
+      <li><a href="../kinzoku-nensu/">Add years of service from a roster's hire dates</a> — the same date-recognition engine, for elapsed time since a hire date.</li>
+      <li><a href="../nenrei-ikkatsu/">Add age &amp; school grade from a roster's birthdates</a> — for age instead of a renewal date.</li>
+      <li><a href="../wareki-toitsu/">Unify Mixed Japanese-Era / Western Dates</a> — fix mixed-up date notation itself first.</li>
+      <li><a href="../hizuke-modosu/">Fix a date that turned into a number</a> — straighten out an Excel-serial or 8-digit date column first.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"「周期」はどうやって決めればいいですか？","acceptedAnswer":{"@type":"Answer","text":"このツールは周期（年数・ヶ月数）自体の案内はしません。車検・資格・免許・点検などに実際に必要な更新周期は、ご自身で確認して入力してください。入力された周期で単純な日付の加算をするだけです。"}},
+    {"@type":"Question","name":"「次回更新日」はどう計算されますか？","acceptedAnswer":{"@type":"Answer","text":"選んだ列の日付に、指定した年数・ヶ月数をそのまま加算した日付です。加算先の月にその日が無い場合は、その月の末日に自動で調整します。"}},
+    {"@type":"Question","name":"「もうすぐ」「期限切れ」はどう判定されますか？","acceptedAnswer":{"@type":"Answer","text":"判定日から次回更新日までの残り日数が、指定した「もうすぐ」日数以下で0以上の行を「もうすぐ」、残り日数が0未満の行を「期限切れ」と表示します。"}},
+    {"@type":"Question","name":"次回のさらに次（2回先）も計算できますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。1回分先の次回更新日だけを計算します。2回先が必要な場合は、ダウンロードした次回更新日の列を使ってもう一度このツールにかけてください。"}},
+    {"@type":"Question","name":"このツールはファイルをサーバーに保存しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。すべてブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ============ date-recognition engine: same ERA table + whole-cell
+   scan regex as wareki-toitsu/nenrei-ikkatsu/kinzoku-nensu (era/western
+   text), plus the numeric fallbacks (8-digit / Excel serial) from
+   hizuke-modosu, so a roster's date column is read the same way across
+   this site's date tools, whatever system it was exported from. ============ */
+var ERAS=[
+  {ja:"明治",en:"Meiji",abbr:"M",y:1868,m:1,d:25},
+  {ja:"大正",en:"Taisho",abbr:"T",y:1912,m:7,d:30},
+  {ja:"昭和",en:"Showa",abbr:"S",y:1926,m:12,d:25},
+  {ja:"平成",en:"Heisei",abbr:"H",y:1989,m:1,d:8},
+  {ja:"令和",en:"Reiwa",abbr:"R",y:2019,m:5,d:1}
+];
+var ERA_BY_KANJI={},ERA_BY_ABBR={};
+ERAS.forEach(function(e,i){ERA_BY_KANJI[e.ja]=i;ERA_BY_ABBR[e.abbr]=i;});
+function key(y,m,d){return y*10000+m*100+d}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function daysInMonth(y,m){var d=[31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31];return d[m-1]}
+function validYMD(y,m,d){return m>=1&&m<=12&&d>=1&&d<=daysInMonth(y,m)}
+function eraBounds(i){
+  var startK=key(ERAS[i].y,ERAS[i].m,ERAS[i].d);
+  var endK=(i+1<ERAS.length)?key(ERAS[i+1].y,ERAS[i+1].m,ERAS[i+1].d)-1:Infinity;
+  return {startK:startK,endK:endK};
+}
+function toHalfNum(s){return String(s).replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0)})}
+function parseNum(raw){ if(raw==="元")return 1; return parseInt(toHalfNum(raw),10) }
+
+var DIGIT="[0-9０-９]";
+var ERA_NUM="(?:元|"+DIGIT+"{1,2})";
+var NUM2=DIGIT+"{1,2}";
+var NUM4=DIGIT+"{4}";
+var RE=new RegExp(
+  "^(明治|大正|昭和|平成|令和)("+ERA_NUM+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+  +"|^([MTSHRmtshr])("+ERA_NUM+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+);
+function resolvePlainToken(y,m,d){
+  if(!validYMD(y,m,d)) return {error:"cal"};
+  return {y:y,m:m,d:d,valid:true};
+}
+function resolveEraToken(eIdx,n,m,d){
+  var absY=ERAS[eIdx].y+n-1;
+  if(!validYMD(absY,m,d)) return {error:"cal"};
+  var b=eraBounds(eIdx),k=key(absY,m,d);
+  if(k<b.startK||k>b.endK) return {error:"era"};
+  return {y:absY,m:m,d:d,valid:true};
+}
+function excelSerialToYMD(n){
+  if(n===60) return null; /* Excel's fictitious 1900-02-29 */
+  var days=n<60?n:n-1;
+  var ms=Date.UTC(1899,11,31)+days*86400000;
+  var dt=new Date(ms);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function parseDateShaped(raw){
+  var t=String(raw).trim();
+  if(t==="") return null;
+  var m=RE.exec(t);
+  if(m){
+    if(m[1]!==undefined) return resolveEraToken(ERA_BY_KANJI[m[1]],parseNum(m[2]),parseNum(m[3]),parseNum(m[4]));
+    if(m[5]!==undefined){
+      var eIdx=ERA_BY_ABBR[m[5].toUpperCase()],n=parseNum(m[6]);
+      if(n>99) return null;
+      return resolveEraToken(eIdx,n,parseNum(m[7]),parseNum(m[8]));
+    }
+    if(m[9]!==undefined){
+      var y3=parseNum(m[9]);
+      if(y3<1900||y3>2099) return null;
+      return resolvePlainToken(y3,parseNum(m[10]),parseNum(m[11]));
+    }
+    if(m[12]!==undefined) return resolvePlainToken(parseNum(m[12]),parseNum(m[13]),parseNum(m[14]));
+  }
+  if(/^[0-9]{8}$/.test(t)){
+    var y=parseInt(t.slice(0,4),10),mo=parseInt(t.slice(4,6),10),da=parseInt(t.slice(6,8),10);
+    if(y<1900||y>2099) return {error:"range"};
+    return resolvePlainToken(y,mo,da);
+  }
+  return null;
+}
+/* A bare run of digits (1-5 of them) is far more ambiguous — it could
+   just as easily be a sequential ID, so it's only tried as an Excel
+   serial date as a fallback, never preferred over a shaped match
+   (see autoDetectDateColumn). */
+function parseDateSerial(raw){
+  var t=String(raw).trim();
+  if(!/^[0-9]{1,5}$/.test(t)) return null;
+  var num=parseInt(t,10);
+  if(num<1||num>72700) return null;
+  var ymd=excelSerialToYMD(num);
+  if(!ymd) return {error:"cal"};
+  if(ymd.y<1900||ymd.y>2099) return null;
+  return {y:ymd.y,m:ymd.m,d:ymd.d,valid:true};
+}
+function parseDateCell(raw){
+  var r=parseDateShaped(raw);
+  if(r) return r;
+  return parseDateSerial(raw);
+}
+
+/* ============ next-renewal-date calculation ============ */
+function addCycle(y,m,d,addYears,addMonths){
+  var totalM=(m-1)+addMonths+addYears*12;
+  var newY=y+Math.floor(totalM/12);
+  var newM=((totalM%12)+12)%12+1;
+  var newD=Math.min(d,daysInMonth(newY,newM));
+  return {y:newY,m:newM,d:newD};
+}
+function dateDiffDays(y1,m1,d1,y2,m2,d2){
+  return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/86400000);
+}
+function pad2(n){return (n<10?"0":"")+n}
+function fmtDate(y,m,d){return y+"/"+pad2(m)+"/"+pad2(d)}
+
+/* ============ shared CSV helpers (same pattern as nenrei-ikkatsu / kinzoku-nensu) ============ */
+function tryDecode(bytes,label){ try{return new TextDecoder(label,{fatal:true}).decode(bytes)}catch(e){return null} }
+function hasBOM(bytes){return bytes.length>=3&&bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF}
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){var t=tryDecode(bytes,order[i]);if(t!==null)return{enc:order[i],ok:true}}
+  return {enc:"utf-8",ok:false};
+}
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue} inQ=false;i++;continue }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue}
+    if(c===','){row.push(cur);cur="";i++;continue}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n')i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function csvField(v){ v=String(v); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).join(",")}).join("\r\n"); }
+
+/* ============ i18n ============ */
+var T={
+ ja:{title:"車検・資格・点検などの次回更新日を一括計算",
+  sub:"名簿・一覧のCSVファイルにある「前回の実施日・取得日」の列（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、指定した周期（年・ヶ月）ごとの次回更新日・残り日数・期限が近いかどうかを列として一括で追加し、CSVで書き出します。車検・資格・免許の更新、健康診断、保守点検、契約の更新日管理などに使えます。実際に必要な周期そのものはご自身で確認して入力してください（このツールは周期の判定・助言は行いません）。",
+  cycleYearsLabel:"周期：年",cycleMonthsLabel:"ヶ月",
+  cycleWarnZero:"年数・ヶ月数のどちらも0です。どちらか一方は1以上にしてください。",
+  judgeDateLabel:"判定日（残り日数の基準。既定は本日）",
+  soonDaysLabel:"「もうすぐ」と表示する残り日数",
+  dropzoneText:"ここに名簿・一覧のCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  fileLabel:"ファイル",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  colHeading:"前回の実施日の列",colHint:"値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。",
+  colSampleLabel:"例：",colMatchLabel:"件中",colMatchLabel2:"件を日付として認識",
+  colName:"列",colNoneOpt:"（選択してください）",
+  previewHeading:"プレビュー",previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を計算します）。",
+  previewNote2:"緑字は追加される列です。赤字は期限切れ、オレンジ字はもうすぐ期限、グレーの「—」は前回の実施日として認識できなかった行です。",
+  previewCountSuffix:"件中",
+  noData:"プレビューできる内容がありません。",
+  nextColLabel:"次回更新日",daysColLabel:"残り日数",statusColLabel:"状態",
+  statusOverdue:"期限切れ",statusSoon:"もうすぐ",statusOk:"十分にある",
+  summaryOk:"件、次回更新日を計算できました。",summaryErr:"件は前回の実施日が認識できず空欄です。",
+  bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  downloadBtn:"次回更新日を追加してCSVをダウンロード",
+  feedback:"フィードバックはこちら",privacy:"アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Add next renewal date for inspections, licenses & checkups",
+  sub:"From a roster/list CSV's last-renewal-date column (Japanese era, Western, or a date mis-converted into an 8-digit number or an Excel serial number), add next-renewal-date, days-left and a soon/overdue flag in bulk, using a cycle (years/months) you set. Useful for vehicle inspections, license and qualification renewals, checkups, maintenance and contract renewal tracking. This tool does not advise on what the cycle should be — confirm it yourself.",
+  cycleYearsLabel:"Cycle: years",cycleMonthsLabel:"months",
+  cycleWarnZero:"Both years and months are 0 — set at least one to 1 or more.",
+  judgeDateLabel:"Judgment date (basis for days left; defaults to today)",
+  soonDaysLabel:"Days left to flag as \"soon\"",
+  dropzoneText:"Drag and drop a roster/list CSV file here, or click to choose one",
+  dropzoneHint:"Works with CSV and TSV files. Everything happens on this device.",
+  fileLabel:"File",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  headerLabel:"Treat the first row as a header (excluded, used as column labels)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  colHeading:"Last-renewal-date column",colHint:"Defaults to the column auto-detected from its values. Change it if that's wrong.",
+  colSampleLabel:"e.g. ",colMatchLabel:"of ",colMatchLabel2:" recognized as a date",
+  colName:"Column",colNoneOpt:"(choose a column)",
+  previewHeading:"Preview",previewNote:"Showing only the first part of the file (the downloaded file covers every row).",
+  previewNote2:"Green cells are the new columns. Red = overdue, orange = due soon, gray \"—\" = last-renewal date not recognized.",
+  previewCountSuffix:"of",
+  noData:"Nothing to preview yet.",
+  nextColLabel:"Next renewal date",daysColLabel:"Days left",statusColLabel:"Status",
+  statusOverdue:"Overdue",statusSoon:"Soon",statusOk:"Plenty of time",
+  summaryOk:" row(s) got a result.",summaryErr:" row(s) left blank (date not recognized).",
+  bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  downloadBtn:"Add next renewal date and download CSV",
+  feedback:"Feedback",privacy:"Nothing you upload is sent to a server — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ============ judgment date default = today, local time ============ */
+function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+$("judgeDate").value=todayISO();
+
+/* ============ state ============ */
+var state={bytes:null,name:"",text:"",rows:[],cols:0,hasHeader:true,dateCol:-1,colDetect:[]};
+
+function dataRows(){ return state.hasHeader ? state.rows.slice(1) : state.rows.slice(); }
+function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
+function columnLabel(c){
+  if(state.hasHeader && state.rows[0] && state.rows[0][c]!==undefined && state.rows[0][c]!=="") return state.rows[0][c];
+  return T[lang].colName+" "+(c+1);
+}
+function sampleForColumn(c){
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){ var v=rows[r][c]; if(v!==undefined&&String(v).trim()!=="") return String(v).trim(); }
+  return "";
+}
+function autoDetectDateColumn(){
+  var rows=dataRows(),out=[],bestShaped=-1,bestShapedScore=0,bestAny=-1,bestAnyScore=0;
+  for(var c=0;c<state.cols;c++){
+    var nonEmpty=0,shapedHit=0,anyHit=0;
+    for(var r=0;r<rows.length;r++){
+      var v=rows[r][c];
+      if(v===undefined||String(v).trim()==="") continue;
+      nonEmpty++;
+      var sres=parseDateShaped(v);
+      if(sres&&sres.valid){ shapedHit++; anyHit++; continue; }
+      var fres=parseDateCell(v);
+      if(fres&&fres.valid) anyHit++;
+    }
+    out.push({nonEmpty:nonEmpty,hit:anyHit});
+    var shapedScore=nonEmpty?shapedHit/nonEmpty:0, anyScore=nonEmpty?anyHit/nonEmpty:0;
+    if(nonEmpty>=1 && shapedScore>=0.5 && shapedScore>bestShapedScore){ bestShapedScore=shapedScore; bestShaped=c; }
+    if(nonEmpty>=1 && anyScore>=0.5 && anyScore>bestAnyScore){ bestAnyScore=anyScore; bestAny=c; }
+  }
+  var best=bestShaped>=0?bestShaped:bestAny;
+  return {perCol:out,best:best};
+}
+
+function judgeYMD(){
+  var v=$("judgeDate").value;
+  var m=/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(v);
+  if(!m) return null;
+  return {y:parseInt(m[1],10),m:parseInt(m[2],10),d:parseInt(m[3],10)};
+}
+function cycleYears(){ var n=parseInt($("cycleYears").value,10); return isNaN(n)||n<0?0:n; }
+function cycleMonths(){ var n=parseInt($("cycleMonths").value,10); return isNaN(n)||n<0?0:n; }
+function soonDays(){ var n=parseInt($("soonDays").value,10); return isNaN(n)||n<0?30:n; }
+function cycleIsValid(){ return (cycleYears()+cycleMonths())>0; }
+function updateCycleWarn(){
+  $("cycleWarn").textContent = cycleIsValid() ? "" : T[lang].cycleWarnZero;
+}
+
+function computeRow(cell,ref,addY,addM,soon){
+  var res=parseDateCell(cell);
+  if(!res||res.error) return {isErr:true};
+  var next=addCycle(res.y,res.m,res.d,addY,addM);
+  var days=null,status="ok";
+  if(ref){
+    days=dateDiffDays(ref.y,ref.m,ref.d,next.y,next.m,next.d);
+    if(days<0) status="overdue";
+    else if(days<=soon) status="soon";
+    else status="ok";
+  }
+  return {isErr:false,next:next,days:days,status:status};
+}
+function statusText(status){
+  var t=T[lang];
+  if(status==="overdue") return t.statusOverdue;
+  if(status==="soon") return t.statusSoon;
+  return t.statusOk;
+}
+function statusClass(status){
+  if(status==="overdue") return "overdue";
+  if(status==="soon") return "soon";
+  return "newCol";
+}
+
+function renderColumns(){
+  var box=$("colListBox");
+  var t=T[lang];
+  var h="<div class='colCard'><select id='dateColSelect'>";
+  h+="<option value='-1'"+(state.dateCol===-1?" selected":"")+">"+esc(t.colNoneOpt)+"</option>";
+  for(var c=0;c<state.cols;c++){
+    h+="<option value='"+c+"'"+(state.dateCol===c?" selected":"")+">"+esc(columnLabel(c))+"</option>";
+  }
+  h+="</select>";
+  if(state.dateCol>=0){
+    var det=state.colDetect.perCol[state.dateCol];
+    var sampleTxt=sampleForColumn(state.dateCol);
+    var noteStr=sampleTxt?(t.colSampleLabel+escTrunc(sampleTxt)):"";
+    if(det&&det.nonEmpty) noteStr+=(noteStr?" / ":"")+det.hit+t.colMatchLabel+det.nonEmpty+t.colMatchLabel2;
+    h+="<span class='cSample'>"+noteStr+"</span>";
+  }
+  h+="</div>";
+  box.innerHTML=h;
+  $("dateColSelect").addEventListener("change",function(){
+    state.dateCol=parseInt(this.value,10);
+    renderColumns();
+    renderPreview();
+  });
+}
+
+function renderPreview(){
+  var t=T[lang];
+  var box=$("previewBox");
+  updateCycleWarn();
+  if(!state.rows.length || state.dateCol<0){ box.innerHTML="<p class='hint'>"+esc(t.noData)+"</p>"; $("summaryLine").textContent=""; $("previewCount").textContent=""; return; }
+  var ref=judgeYMD();
+  var addY=cycleYears(), addM=cycleMonths(), soon=soonDays();
+  var validCycle=cycleIsValid();
+  var maxRows=15;
+  var startRow=state.hasHeader?1:0;
+  var allRows=dataRows();
+  var shown=state.rows.slice(startRow,startRow+maxRows);
+  var maxCols=Math.min(6,state.cols);
+  var h="<div class='scroll'><table><thead><tr>";
+  for(var c=0;c<maxCols;c++) h+="<th>"+esc(columnLabel(c))+"</th>";
+  h+="<th class='newCol'>"+esc(t.nextColLabel)+"</th>";
+  h+="<th class='newCol'>"+esc(t.daysColLabel)+"</th>";
+  h+="<th class='newCol'>"+esc(t.statusColLabel)+"</th>";
+  h+="</tr></thead><tbody>";
+  var okCount=0,errCount=0;
+  for(var r=0;r<allRows.length;r++){
+    var cell=allRows[r][state.dateCol];
+    var res=validCycle?computeRow(cell,ref,addY,addM,soon):{isErr:true};
+    if(res.isErr) errCount++; else okCount++;
+    if(r<shown.length){
+      h+="<tr>";
+      for(var c2=0;c2<maxCols;c2++){ var ov=shown[r][c2]; h+="<td>"+(ov===undefined?"":escTrunc(ov))+"</td>"; }
+      if(res.isErr){
+        h+="<td class='hasErr'>—</td><td class='hasErr'>—</td><td class='hasErr'>—</td>";
+      } else {
+        h+="<td class='newCol'>"+esc(fmtDate(res.next.y,res.next.m,res.next.d))+"</td>";
+        h+="<td class='"+statusClass(res.status)+"'>"+esc(String(res.days))+"</td>";
+        h+="<td class='"+statusClass(res.status)+"'>"+esc(statusText(res.status))+"</td>";
+      }
+      h+="</tr>";
+    }
+  }
+  h+="</tbody></table></div>";
+  if(allRows.length>maxRows||state.cols>maxCols) h+="<p class='hint'>"+esc(t.previewNote)+"</p>";
+  box.innerHTML=h;
+  $("previewCount").textContent=allRows.length?("（"+allRows.length+(lang==="ja"?"行":" rows")+"）"):"";
+  $("summaryLine").innerHTML="<b>"+okCount+"</b>"+esc(t.summaryOk)+(errCount?("　<b>"+errCount+"</b>"+esc(t.summaryErr)):"");
+}
+
+function loadRows(){
+  state.rows=parseCSV(state.text);
+  state.cols=0;
+  for(var i=0;i<state.rows.length;i++) state.cols=Math.max(state.cols,state.rows[i].length);
+  var has=state.rows.length>0;
+  $("colWrap").style.display=has?"":"none";
+  $("previewWrap").style.display=has?"":"none";
+  if(has){
+    state.colDetect=autoDetectDateColumn();
+    state.dateCol=state.colDetect.best;
+    renderColumns();
+    renderPreview();
+  }
+}
+function applyEncoding(enc,forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc),warn="";
+  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(bytes); warn=T[lang].warnReplace; }
+  else if(forcedFallback){ warn=T[lang].warnUnknown; }
+  state.text=t;
+  $("warnBox").textContent=warn;
+  loadRows();
+}
+function handleFile(file){
+  state.name=file.name;
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc,!d.ok);
+  }).catch(function(){ $("fileInfo").textContent=T[lang].warnUnknown; });
+}
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f)handleFile(f); });
+$("encSelect").addEventListener("change",function(){ if(state.bytes) applyEncoding(this.value,false); });
+$("headerCheck").addEventListener("change",function(){ state.hasHeader=this.checked; loadRows(); });
+$("judgeDate").addEventListener("change",function(){ if(state.rows.length) renderPreview(); });
+$("cycleYears").addEventListener("input",function(){ if(state.rows.length) renderPreview(); else updateCycleWarn(); });
+$("cycleMonths").addEventListener("input",function(){ if(state.rows.length) renderPreview(); else updateCycleWarn(); });
+$("soonDays").addEventListener("input",function(){ if(state.rows.length) renderPreview(); });
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.rows.length||state.dateCol<0||!cycleIsValid()) return;
+  var t=T[lang];
+  var ref=judgeYMD();
+  var addY=cycleYears(), addM=cycleMonths(), soon=soonDays();
+  var out=[];
+  if(state.hasHeader && state.rows.length){
+    var head=state.rows[0].slice();
+    head.push(t.nextColLabel);
+    head.push(t.daysColLabel);
+    head.push(t.statusColLabel);
+    out.push(head);
+  }
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){
+    var row=rows[r].slice();
+    var cell=row[state.dateCol];
+    var res=computeRow(cell,ref,addY,addM,soon);
+    if(res.isErr){
+      row.push(""); row.push(""); row.push("");
+    } else {
+      row.push(fmtDate(res.next.y,res.next.m,res.next.d));
+      row.push(String(res.days));
+      row.push(statusText(res.status));
+    }
+    out.push(row);
+  }
+  var csvText=serializeCSV(out);
+  var addBom=$("bomCheck").checked;
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes;
+  if(addBom){ bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3); }
+  else bytes=encoded;
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var m=/\.[^.]+$/.exec(state.name);
+  var ext=m?m[0]:".csv";
+  var base=state.name.replace(/\.[^.]+$/,"")||"file";
+  var outName=base+"_koushinbi"+ext;
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=outName;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+/* ============ lang switch ============ */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+  }
+  updateCycleWarn();
+  if(state.rows.length){ renderColumns(); renderPreview(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var li=0;li<langBtns.length;li++)langBtns[li].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
