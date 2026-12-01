@@ -49,3 +49,7 @@ Google Search Console への登録・サイトマップ送信は完了済みと�
 
 ## 収益化パッケージ
 （該当なし：2026-11-21時点でも最大は1ページ累計2件で継続的な閲覧なし。旧記述→2026-11-07時点でも継続的な閲覧のある実験が無い（個別ページの閲覧はreceipt-sheet・shorui-scanの各1件のみ・全体累計12）。個別ページの閲覧が週5件を超えた分野から作る）
+
+## 2026-12-01（量産担当より）お願い：claude/brave-hawking-ncovasブランチをmainへ反映してほしい
+何が起きているか：今回のセッションは実行環境の制約でclaude/brave-hawking-ncovasブランチへのpushのみが許可されており、mainへの直接pushを試みられなかった（RULES.mdの想定するフォールバック対応）。新規ツール（koushinbi-ikkatsu）公開分の変更はこのブランチにpush済み。
+お願い：claude/brave-hawking-ncovasブランチの内容をmainへ反映（マージまたはfast-forward）してください。GitHub Pagesはmainのみを配信するため、反映されるまで新ツールは本番に公開されません。
