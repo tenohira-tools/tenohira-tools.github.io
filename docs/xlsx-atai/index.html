@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>Excelの数式を値に変換：外部ファイルへのリンクが解除できないときに | てのひらツール</title>
-<meta name="description" content="「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel（.xlsx/.xlsm）の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、外部参照を含む数式がすべて値になり、名前定義・入力規則・条件付き書式・グラフのどこでも使われていない場合に限り、外部リンクの記録そのものも安全にまとめて削除します。ブラウザ内だけで処理し、ファイルは送信されません。Convert Excel formulas to their cached values, with a scope limited to formulas referencing an external workbook — for when Excel's own Break Links fails, entirely in your browser.">
+<title>Excelの数式を値に変換（複数ファイル一括・ZIP対応）：外部ファイルへのリンクが解除できないときに | てのひらツール</title>
+<meta name="description" content="「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel（.xlsx/.xlsm）の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、外部参照を含む数式がすべて値になり、名前定義・入力規則・条件付き書式・グラフのどこでも使われていない場合に限り、外部リンクの記録そのものも安全にまとめて削除します。複数ファイルをまとめて追加し、まとめてZIPでダウンロードもできます。ブラウザ内だけで処理し、ファイルは送信されません。Convert Excel formulas to their cached values, with a scope limited to formulas referencing an external workbook — for when Excel's own Break Links fails. Add multiple files and download them all as one ZIP. Entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-atai/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -31,6 +31,10 @@ label{font-size:.92rem}
 .fileCard .fName{font-weight:700;word-break:break-all;min-width:140px}
 .fileCard .fMeta{color:var(--muted);font-size:.85rem}
 .fileCard .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+#filesList{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.filerow{display:block;width:100%;text-align:left;font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}
+.filerow.active{border-color:var(--accent);background:var(--accent-bg)}
+.filerow .meta{color:var(--muted);font-size:.85rem;margin-left:6px}
 .statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:120px}
 .statBox .n{font-size:1.4rem;font-weight:700}
@@ -78,7 +82,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">数式を値に変換：外部ファイルへのリンクが解除できないときに</h1>
-    <p class="sub" data-i="sub">「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel(.xlsx/.xlsm)の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、条件を満たす場合だけ外部リンクの記録そのものも一緒に削除できます。元のファイルは変更しません。</p>
+    <p class="sub" data-i="sub">「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel(.xlsx/.xlsm)の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、条件を満たす場合だけ外部リンクの記録そのものも一緒に削除できます。複数ファイルをまとめて追加し、まとめてZIPでダウンロードすることもできます。元のファイルは変更しません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -89,9 +93,14 @@ html[lang=en] .en-only{display:block}
 <section class="card">
   <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
     <p data-i="dropzoneText"><strong>ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
-    <p class="hint" data-i="dropzoneHint">1回に1ファイル。すべてのシートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。</p>
+    <p class="hint" data-i="dropzoneHint">複数ファイルをまとめて追加できます。それぞれのファイルの全シートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。</p>
   </div>
-  <input type="file" id="fileInput" accept=".xlsx,.xlsm" style="display:none">
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" multiple style="display:none">
+</section>
+
+<section class="card" id="fileListCard" style="display:none">
+  <h2 data-i="fileListHeading">追加したファイル（クリックして切り替え）</h2>
+  <ul id="filesList"></ul>
 </section>
 
 <section class="card" id="fileCardSec" style="display:none">
@@ -125,6 +134,7 @@ html[lang=en] .en-only{display:block}
   <p style="margin-top:12px">
     <button type="button" class="primary" id="buildBtn" disabled data-i="buildBtn">選んだ範囲で値に変換したファイルを書き出す</button>
     <button type="button" class="secondary" id="csvBtn" data-i="csvBtn">一覧をCSVで書き出す</button>
+    <button type="button" class="secondary" id="zipBtn" style="display:none"></button>
   </p>
   <p class="hint" id="buildMsg"></p>
 </section>
@@ -133,13 +143,15 @@ html[lang=en] .en-only{display:block}
   <div class="ja-only">
     <h2>使い方とよくある質問</h2>
     <ol>
-      <li>上の枠にExcel（.xlsx/.xlsm）ファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
+      <li>上の枠にExcel（.xlsx/.xlsm）ファイルを（複数でも）ドラッグ＆ドロップするか、クリックして選びます。</li>
       <li>数式セルの集計と、どの範囲を値に変換するか（外部参照の数式だけ／すべての数式）を選びます。</li>
       <li>条件を満たしていれば、外部リンクの記録そのものも一緒に削除するチェックが使えます。</li>
       <li>「選んだ範囲で値に変換したファイルを書き出す」でダウンロードします。元のファイルはそのまま残ります。</li>
     </ol>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 複数のファイルを一度にまとめて処理できますか？</h3>
+    <p>A. はい。ファイルを複数選択するか、まとめてドラッグ＆ドロップすると、「追加したファイル」の一覧にファイルごとに追加され、ファイルを選んで切り替えながらそれぞれ個別に変換範囲を選べます。1件ずつダウンロードするほか、「まとめてZIPでダウンロード」ボタンで、各ファイルに現在選んでいる設定のまま一括ダウンロードできます。</p>
     <h3>Q. Excel自身の「リンクの解除」（Break Links）ではダメなのですか？</h3>
     <p>A. Excelの「データ」タブ→「リンクの編集」→「リンクの解除」は、参照先が見つからない・壊れている・名前付き範囲やグラフなど一部の箇所からも参照されている、といった条件がそろうと失敗したり、解除したつもりでも再度開くと「更新」を聞かれたりすることがあります。このツールは数式セル1つ1つをブラウザの中で直接読み取り、保存されている計算結果に置き換えるため、Excel側の「リンクの解除」が効かない場合の代わりになります。</p>
     <h3>Q. 「外部ファイルを参照している数式だけ」を選ぶとどうなりますか？</h3>
@@ -156,13 +168,15 @@ html[lang=en] .en-only{display:block}
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
     <ol>
-      <li>Drag and drop an Excel (.xlsx/.xlsm) file into the box above, or click it to choose one.</li>
+      <li>Drag and drop one or more Excel (.xlsx/.xlsm) files into the box above, or click it to choose them.</li>
       <li>Check the formula summary and choose the scope to convert — external-reference formulas only, or every formula.</li>
       <li>When the conditions are met, you can also tick a box to remove the external-link records themselves.</li>
       <li>Click "Build a file converted to values" to download the result — your original file is untouched.</li>
     </ol>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Can I process several files at once?</h3>
+    <p>A. Yes. Select or drag in multiple files and each one is added to the "Added files" list, where you can switch between them and choose a scope for each individually. Download them one at a time, or use "Download all as ZIP" to build every file with its currently chosen settings into a single ZIP.</p>
     <h3>Q. Why not just use Excel's own "Break Links"?</h3>
     <p>A. Excel's Data → Edit Links → Break Links can fail, or silently leave you being prompted to "update" links again later, especially when the target file is missing, when a defined name or a chart still points at the external reference, or when the link is otherwise in an inconsistent state. This tool reads every formula cell directly in your browser and replaces it with its cached value, so it works even when Excel's own Break Links doesn't.</p>
     <h3>Q. What does "external-reference formulas only" do?</h3>
@@ -254,6 +268,7 @@ html[lang=en] .en-only{display:block}
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで読み込み・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}},
+    {"@type":"Question","name":"複数のファイルを一度にまとめて処理できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。複数選択・ドラッグ＆ドロップしたファイルは一覧に追加され、ファイルごとに切り替えて個別に変換範囲を選べます。1件ずつのダウンロードに加え、「まとめてZIPでダウンロード」で一括ダウンロードもできます。"}},
     {"@type":"Question","name":"Excel自身の「リンクの解除」ではダメなのですか？","acceptedAnswer":{"@type":"Answer","text":"参照先が見つからない・名前定義やグラフからも参照されているなどの条件がそろうと、Excelの「リンクの解除」は失敗したり、再度「更新」を聞かれたりすることがあります。このツールは数式セルを直接値に置き換えるため、その代わりになります。"}},
     {"@type":"Question","name":"「外部ファイルを参照している数式だけ」を選ぶとどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"数式の文字列に外部ファイルを指す書き方が含まれるセルだけを値に変換します。文字列パターンによる機械判定のため断定はできず、共有数式のグループは一部だけが見逃されないよう常にまとめて扱います。"}},
     {"@type":"Question","name":"外部ファイルへのリンクの記録も一緒に削除できますか？","acceptedAnswer":{"@type":"Answer","text":"変換後にファイル内のどこにも外部参照が残らないと確認できた場合に限り、そのチェックが有効になります。数式以外（名前定義・入力規則・条件付き書式・グラフ）で使われている場合は無効になり、理由が表示されます。"}},
@@ -844,7 +859,11 @@ var T={
  ja:{title:"数式を値に変換：外部ファイルへのリンクが解除できないときに",
   sub:"「データ」タブの「リンクの編集」→「リンクの解除」を押しても外部ファイルへの参照が消えない・エラーになる、社外にファイルを渡す前に数式を外して値だけ残したい——というときに。Excel(.xlsx/.xlsm)の数式を、保存されている計算結果（値）に変換します。「すべての数式」と「外部ファイルを参照している数式だけ」のどちらを値にするか選べ、条件を満たす場合だけ外部リンクの記録そのものも一緒に削除できます。元のファイルは変更しません。",
   dropzoneText:"ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ、またはクリックして選択",
-  dropzoneHint:"1回に1ファイル。すべてのシートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。",
+  dropzoneHint:"複数ファイルをまとめて追加できます。それぞれのファイルの全シートの数式セルを解析します。ファイルは選択した端末の中だけで処理されます。",
+  fileListHeading:"追加したファイル（クリックして切り替え）",
+  fileListCountSuffix:"件",
+  zipBtnLabel:"まとめてZIPでダウンロード（{n}件）",
+  zipDone:"ZIPをダウンロードしました：",
   statsHeading:"数式セルの集計",
   statsHint:"「外部参照の可能性」「他シート参照」は数式の文字列からの機械判定で、断定ではありません。「計算結果が未保存」は、数式はあるが直近の保存時に計算結果が記録されていないセルで、値に変換すると空欄になってしまうため、どちらのスコープでも常に数式のまま残します。",
   statTotal:"数式セル数",statCross:"他シート参照",statExt:"外部参照の可能性",
@@ -878,7 +897,11 @@ var T={
  en:{title:"Convert formulas to values — when you can't break an external link",
   sub:"For when Excel's Data → Edit Links → Break Links fails to remove a reference to another workbook, or you need to strip formulas down to plain values before sending a file outside your company. Converts every formula cell in an Excel (.xlsx/.xlsm) workbook to its cached value. Choose whether to convert every formula or only the ones referencing an external workbook, and — only when it's safe — remove the external-link records themselves too. Your original file is untouched.",
   dropzoneText:"Drag and drop an Excel (.xlsx/.xlsm) file here, or click to choose",
-  dropzoneHint:"One file at a time. Every sheet's formula cells are analyzed. Everything happens on this device.",
+  dropzoneHint:"Add multiple files at once — every sheet's formula cells are analyzed for each. Everything happens on this device.",
+  fileListHeading:"Added files (click to switch)",
+  fileListCountSuffix:" cells",
+  zipBtnLabel:"Download all as ZIP ({n} files)",
+  zipDone:"Downloaded ZIP: ",
   statsHeading:"Formula cell summary",
   statsHint:"\"Possible external ref\" and \"cross-sheet\" are text-pattern guesses, not certainties. \"No cached value\" means the formula has nothing recalculated and saved alongside it — converting it would leave a blank cell, so it's always left as a formula under either scope.",
   statTotal:"Formula cells",statCross:"Cross-sheet refs",statExt:"Possible external refs",
@@ -913,32 +936,74 @@ var T={
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={fileName:"", loading:false, error:"", parsed:null, scope:"external", removeExtLinks:false, building:false, buildMsg:""};
+var state={files:[], active:0, zipBuilding:false};
 var MAX_RENDER=1000;
 
 function escTrunc(s,max){ s=String(s); max=max||200; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
 
-function addFile(file){
-  state={fileName:file.name, loading:true, error:"", parsed:null, scope:"external", removeExtLinks:false, building:false, buildMsg:""};
+function cur(){ return state.files[state.active]; }
+
+function newEntry(file){
+  return {name:file.name, loading:true, error:"", parsed:null, scope:"external", removeExtLinks:false, building:false, buildMsg:""};
+}
+
+function handleFiles(fileList){
+  var files=Array.prototype.slice.call(fileList);
+  if(!files.length) return;
+  var startAt=state.files.length;
+  files.forEach(function(file){ state.files.push(newEntry(file)); });
+  state.active=startAt;
   render();
-  file.arrayBuffer().then(function(buf){ return parseXlsxForValues(new Uint8Array(buf)); })
-    .then(function(result){
-      state.loading=false; state.parsed=result;
-      var anyExt=result.sheets.some(function(sh){return sh.records.some(function(r){return r.externalRef})});
-      state.scope=anyExt?"external":"all";
-      render();
-    }).catch(function(){
-      state.loading=false; state.error=T[lang].errBad; render();
-    });
+  files.forEach(function(file,offset){
+    var idx=startAt+offset;
+    file.arrayBuffer().then(function(buf){ return parseXlsxForValues(new Uint8Array(buf)); })
+      .then(function(result){
+        var f=state.files[idx]; if(!f) return;
+        f.loading=false; f.parsed=result;
+        var anyExt=result.sheets.some(function(sh){return sh.records.some(function(r){return r.externalRef})});
+        f.scope=anyExt?"external":"all";
+        render();
+      }).catch(function(){
+        var f=state.files[idx]; if(!f) return;
+        f.loading=false; f.error=T[lang].errBad; render();
+      });
+  });
 }
 
 function renderFileCard(){
   var box=$("fileCard");
-  if(!state.fileName){ box.innerHTML=""; return; }
-  var h="<span class='fName'>"+esc(state.fileName)+"</span>";
-  if(state.loading) h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>";
-  else if(state.error) h+="<span class='fWarn'>"+esc(state.error)+"</span>";
+  var f=cur();
+  if(!f){ box.innerHTML=""; return; }
+  var prefix=state.files.length>1?("("+(state.active+1)+"/"+state.files.length+") "):"";
+  var h="<span class='fName'>"+esc(prefix+f.name)+"</span>";
+  if(f.loading) h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>";
+  else if(f.error) h+="<span class='fWarn'>"+esc(f.error)+"</span>";
   box.innerHTML=h;
+}
+
+function renderFileList(){
+  var card=$("fileListCard");
+  if(state.files.length<=1){ card.style.display="none"; return; }
+  card.style.display="";
+  var h="";
+  state.files.forEach(function(f,i){
+    var active=i===state.active;
+    var meta = f.loading ? T[lang].loadingLabel :
+      (f.error ? "⚠" :
+      (f.parsed ? (computeStats(f.parsed,f.scope).willCount+T[lang].fileListCountSuffix) : ""));
+    h+="<li><button type='button' class='filerow"+(active?" active":"")+"' data-idx='"+i+"'>"+
+       esc(f.name)+" <span class='meta'>"+esc(meta)+"</span></button></li>";
+  });
+  $("filesList").innerHTML=h;
+}
+
+function renderZipBtn(){
+  var btn=$("zipBtn"); if(!btn) return;
+  var n=state.files.length;
+  if(n<=1){ btn.style.display="none"; return; }
+  btn.style.display="";
+  btn.disabled=state.zipBuilding===true;
+  btn.textContent = state.zipBuilding ? T[lang].buildBtnBusy : T[lang].zipBtnLabel.replace("{n}",n);
 }
 
 function renderStats(stats){
@@ -952,19 +1017,19 @@ function renderStats(stats){
   $("statGrid").innerHTML=h;
 }
 
-function renderScopeSummary(stats){
+function renderScopeSummary(f,stats){
   var skip=stats.noValueCount, remain=stats.remaining-skip;
   var txt=stats.willCount+T[lang].summaryConvert;
   if(skip>0) txt+=" "+skip+T[lang].summarySkip;
-  if(state.scope==="external" && remain>0) txt+=" "+remain+T[lang].summaryRemain;
+  if(f.scope==="external" && remain>0) txt+=" "+remain+T[lang].summaryRemain;
   $("scopeSummary").textContent=txt;
 }
 
-function renderCleanup(cleanup){
+function renderCleanup(f,cleanup){
   var box=$("cleanupBox"), cb=$("removeExtLinks"), detail=$("cleanupDetail");
   if(!cleanup.hasExtRefs){
     box.style.display="none";
-    cb.checked=false; state.removeExtLinks=false;
+    cb.checked=false; f.removeExtLinks=false;
     return;
   }
   box.style.display="";
@@ -972,10 +1037,10 @@ function renderCleanup(cleanup){
     box.setAttribute("data-disabled","0"); cb.disabled=false;
     detail.textContent=T[lang].cleanupOkBoth;
   }else{
-    box.setAttribute("data-disabled","1"); cb.disabled=true; cb.checked=false; state.removeExtLinks=false;
+    box.setAttribute("data-disabled","1"); cb.disabled=true; cb.checked=false; f.removeExtLinks=false;
     if(cleanup.remainingExternalFormula){
       var cnt=0;
-      state.parsed.sheets.forEach(function(sh){ sh.records.forEach(function(r){ if(r.externalRef && !willConvert(r,state.scope)) cnt++; }); });
+      f.parsed.sheets.forEach(function(sh){ sh.records.forEach(function(r){ if(r.externalRef && !willConvert(r,f.scope)) cnt++; }); });
       detail.textContent=T[lang].cleanupBlockedFormula+cnt+T[lang].cleanupBlockedFormulaTail;
     } else if(cleanup.otherUsages>0){
       detail.textContent=T[lang].cleanupBlockedOther;
@@ -985,12 +1050,12 @@ function renderCleanup(cleanup){
   }
 }
 
-function flatRows(){
-  if(!state.parsed) return [];
+function flatRows(f){
+  if(!f || !f.parsed) return [];
   var out=[];
-  state.parsed.sheets.forEach(function(sh){
+  f.parsed.sheets.forEach(function(sh){
     sh.records.forEach(function(r){
-      var status = willConvert(r,state.scope) ? "convert" : (isSelected(r,state.scope) ? "skip" : "remain");
+      var status = willConvert(r,f.scope) ? "convert" : (isSelected(r,f.scope) ? "skip" : "remain");
       out.push({sheet:sh.name, ref:r.ref, formula:r.resolvedFormula, derived:r.derived,
         crossSheet:r.crossSheet, externalRef:r.externalRef, status:status});
     });
@@ -998,8 +1063,8 @@ function flatRows(){
   return out;
 }
 
-function renderList(){
-  var rows=flatRows();
+function renderList(f){
+  var rows=flatRows(f);
   $("resultCount").textContent=rows.length+"";
   if(!rows.length){ $("resultBox").innerHTML="<p class='hint'>"+esc(T[lang].errNone)+"</p>"; $("buildBtn").disabled=true; return; }
   var shown=rows.slice(0,MAX_RENDER);
@@ -1024,19 +1089,22 @@ function renderList(){
 
 function render(){
   renderFileCard();
-  $("buildMsg").textContent=state.buildMsg;
-  if(!state.fileName || state.loading || state.error || !state.parsed){
+  renderFileList();
+  renderZipBtn();
+  var f=cur();
+  $("buildMsg").textContent = f ? f.buildMsg : "";
+  if(!f || f.loading || f.error || !f.parsed){
     $("statsCard").style.display="none"; $("scopeCard").style.display="none"; $("listCard").style.display="none";
     return;
   }
-  $("scopeExternal").checked = state.scope==="external";
-  $("scopeAll").checked = state.scope==="all";
-  $("removeExtLinks").checked = state.removeExtLinks;
-  var stats=computeStats(state.parsed,state.scope);
-  var cleanup=computeCleanup(state.parsed,state.scope);
+  $("scopeExternal").checked = f.scope==="external";
+  $("scopeAll").checked = f.scope==="all";
+  $("removeExtLinks").checked = f.removeExtLinks;
+  var stats=computeStats(f.parsed,f.scope);
+  var cleanup=computeCleanup(f.parsed,f.scope);
   $("statsCard").style.display=""; renderStats(stats);
-  $("scopeCard").style.display=""; renderScopeSummary(stats); renderCleanup(cleanup);
-  $("listCard").style.display=""; renderList();
+  $("scopeCard").style.display=""; renderScopeSummary(f,stats); renderCleanup(f,cleanup);
+  $("listCard").style.display=""; renderList(f);
 }
 
 function suggestOutName(name){
@@ -1048,36 +1116,45 @@ function suggestOutName(name){
 var dz=$("dropzone");
 ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
-dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addFile(fs[0]); });
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) handleFiles(fs); });
 dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
-$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addFile(fs[0]); e.target.value=""; });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) handleFiles(fs); e.target.value=""; });
 
-$("scopeExternal").addEventListener("change",function(){ if(this.checked){ state.scope="external"; render(); } });
-$("scopeAll").addEventListener("change",function(){ if(this.checked){ state.scope="all"; render(); } });
-$("removeExtLinks").addEventListener("change",function(){ state.removeExtLinks=this.checked; });
+$("filesList").addEventListener("click",function(e){
+  var btn=e.target.closest ? e.target.closest(".filerow") : null;
+  if(!btn) return;
+  var idx=parseInt(btn.getAttribute("data-idx"),10);
+  if(!isNaN(idx) && state.files[idx]){ state.active=idx; render(); }
+});
+
+$("scopeExternal").addEventListener("change",function(){ var f=cur(); if(this.checked && f){ f.scope="external"; render(); } });
+$("scopeAll").addEventListener("change",function(){ var f=cur(); if(this.checked && f){ f.scope="all"; render(); } });
+$("removeExtLinks").addEventListener("change",function(){ var f=cur(); if(f) f.removeExtLinks=this.checked; });
 
 $("buildBtn").addEventListener("click",function(){
-  if(!state.parsed || state.building) return;
-  state.building=true; state.buildMsg=""; $("buildBtn").textContent=T[lang].buildBtnBusy; $("buildBtn").disabled=true;
-  buildValueXlsx(state.parsed,state.scope,state.removeExtLinks).then(function(outBytes){
-    var outName=suggestOutName(state.fileName);
+  var f=cur();
+  if(!f || !f.parsed || f.building) return;
+  f.building=true; f.buildMsg=""; $("buildBtn").textContent=T[lang].buildBtnBusy; $("buildBtn").disabled=true;
+  buildValueXlsx(f.parsed,f.scope,f.removeExtLinks).then(function(outBytes){
+    var outName=suggestOutName(f.name);
     var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a"); a.href=url; a.download=outName;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url)},2000);
-    state.buildMsg=T[lang].buildDone+outName;
+    f.buildMsg=T[lang].buildDone+outName;
   }).catch(function(){
-    state.buildMsg=T[lang].errBad;
+    f.buildMsg=T[lang].errBad;
   }).then(function(){
-    state.building=false; $("buildBtn").textContent=T[lang].buildBtn; $("buildBtn").disabled=false;
-    $("buildMsg").textContent=state.buildMsg;
+    f.building=false; $("buildBtn").textContent=T[lang].buildBtn; $("buildBtn").disabled=false;
+    $("buildMsg").textContent=f.buildMsg;
   });
 });
 
 $("csvBtn").addEventListener("click",function(){
-  var rows=flatRows();
+  var f=cur();
+  var rows=flatRows(f);
   if(!rows.length) return;
   var statusText=function(s){ return s==="convert"?T[lang].statusConvert:(s==="skip"?T[lang].statusSkipNoValue:T[lang].statusRemain); };
   var out=[[T[lang].csvHeaderSheet,T[lang].csvHeaderCell,T[lang].csvHeaderFormula,T[lang].csvHeaderCross,T[lang].csvHeaderExt,T[lang].csvHeaderStatus]];
@@ -1087,10 +1164,45 @@ $("csvBtn").addEventListener("click",function(){
   var bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3);
   var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
   var url=URL.createObjectURL(blob);
-  var base=(state.fileName||"formulas").replace(/\.[^.]+$/,"");
+  var base=(f.name||"formulas").replace(/\.[^.]+$/,"");
   var a=document.createElement("a"); a.href=url; a.download=base+"_数式一覧.csv";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+$("zipBtn").addEventListener("click",function(){
+  if(state.zipBuilding) return;
+  var targets=state.files.filter(function(f){return f.parsed && !f.loading && !f.error});
+  if(!targets.length) return;
+  state.zipBuilding=true; renderZipBtn();
+  Promise.all(targets.map(function(f){
+    return buildValueXlsx(f.parsed,f.scope,f.removeExtLinks).then(function(outBytes){
+      return {name:suggestOutName(f.name), bytes:outBytes};
+    });
+  })).then(function(outFiles){
+    var used={};
+    outFiles.forEach(function(o){
+      var name=o.name, i=2;
+      while(used[name]){
+        var m=/^(.*)(\.(xlsx|xlsm))$/i.exec(o.name);
+        name=m?(m[1]+"("+i+")"+m[2]):(o.name+"("+i+")");
+        i++;
+      }
+      used[name]=true; o.name=name;
+    });
+    return buildZip(outFiles);
+  }).then(function(zipBytes){
+    var blob=new Blob([zipBytes],{type:"application/zip"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download="値変換済みファイル一式.zip";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+    $("buildMsg").textContent=T[lang].zipDone+"値変換済みファイル一式.zip";
+  }).catch(function(){
+    $("buildMsg").textContent=T[lang].errBad;
+  }).then(function(){
+    state.zipBuilding=false; renderZipBtn();
+  });
 });
 
 function applyLang(){
@@ -1099,7 +1211,8 @@ function applyLang(){
   for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(typeof T[lang][k]==="string")els[i].textContent=T[lang][k]}
   var bs=document.querySelectorAll(".lang button");
   for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
-  $("buildBtn").textContent=state.building?T[lang].buildBtnBusy:T[lang].buildBtn;
+  var f=cur();
+  $("buildBtn").textContent=(f&&f.building)?T[lang].buildBtnBusy:T[lang].buildBtn;
   render();
 }
 var langBtns=document.querySelectorAll(".lang button");

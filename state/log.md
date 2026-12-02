@@ -919,3 +919,9 @@
 - やったこと：伸びたページが無く唯一のbacklog項目（xlsx-atai ZIP）も規模大で見送りのため、確認検索2件（CSV→ICSカレンダー変換の競合調査）で差別化を確認した上で新規にkigen-ics（名簿CSVの期限・更新日列を一括でカレンダー(.ics)に変換）を公開。既存のBulk Calendar Generator等は西暦の決まった書き方しか読まないのに対し、nenrei-ikkatsu/kinzoku-nensuの日付認識エンジン（和暦・8桁・Excelシリアル値）とhoshou-kigenのics書き出しエンジン（icsEscape/icsFold）をそのまま再利用し、期限列・予定名列の自動判定とリマインダー日数選択を追加。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・不正日付・空行を含むCSVをアップロードし、ダウンロードした.icsファイルをPythonのicalendarライブラリで再読込してVEVENT数・日付・SUMMARY・DESCRIPTION・VALARMを検証。セミコロン・カンマ・バックスラッシュ・改行・長い日本語文字列（バイト単位の折り返し）を含む特殊ケースと、リマインダー「なし」でVALARMが付かないことも確認。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。hoshou-kigen・kinzoku-nensu・nenrei-ikkatsuと双方向リンク、docs/index.html・sitemap.xmlも更新。
 - 次回：kigen-icsへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。伸びたページがあれば新規より優先。
+
+## 2026-12-02 実験106（改善・同日2回目）
+- 計測：GoatCounter取得成功（75パス・TOTAL全て成功。累計22で実験105から変化なし、個別6ページ内訳も不変）。health.md・計測タグ（全77）・表記・匿名性（grep一致なし）いずれも不備なし。今日は新規公開済みのため今回は改善に充てる。
+- やったこと：backlog唯一の項目（xlsx-ataiの複数ファイル対応、規模大で5回見送り済み）に着手。csv-fixの「ファイル一覧＋アクティブファイル切替」UIパターン（state={files,active}、クリックで切替）を流用し、既存の単一ファイル用ロジック（parse/scope/外部参照削除判定/buildValueXlsx）はファイルオブジェクトごとに適用するだけで済んだため、見積もりより小さく1回で完了。ファイルごとに変換範囲（外部参照のみ/すべて）・外部リンク削除チェックを個別に保持し、1件ずつダウンロードに加え「まとめてZIPでダウンロード」で各ファイルの現在の設定のまま一括ダウンロードできるようにした（既存のbuildZipを外側のZIPにも再利用）。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Python zipfileで手組みした外部参照formula＋externalLinksパーツ入りファイルと内部formulaのみのファイルの2本をPlaywrightでアップロードし、ファイル切替で設定が互いに干渉しないこと、単体ダウンロード（外部参照のみ変換＋外部リンク記録削除）とZIP一括ダウンロード（ファイルごとに異なる設定を反映）の両方をopenpyxl/zipfileで再読込して検証。1ファイルのみの時は一覧・ZIPボタンが非表示のまま、後から追加すると既存ファイルを残して追加されることも確認。390/1280px横スクロールなし・JSエラーなし（GoatCounter遮断のみ既知）。
+- 次回：xlsx-ataiの複数ファイル機能の利用有無を確認。backlog0件のため次回は集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善。
