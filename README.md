@@ -31,6 +31,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [表記ゆれ・全角半角チェッカー（サーバ/サーバーなどを検出して統一）](https://tenohira-tools.github.io/hyoki-yure/)
 - [はんこ・サインの写真を透明なPNGにする｜背景を消して朱色・黒に統一](https://tenohira-tools.github.io/insho-toka/)
 - [領収書のファイル名・まとめ方・経費精算で困ったときの対策まとめ｜症状から探す4ツール](https://tenohira-tools.github.io/keihi-trouble/)
+- [名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換](https://tenohira-tools.github.io/kigen-ics/)
 - [入社日から勤続年数をまとめて計算：名簿CSVに一括で列を追加](https://tenohira-tools.github.io/kinzoku-nensu/)
 - [交通費精算書メーカー｜区間・金額を入力してその場で集計・印刷](https://tenohira-tools.github.io/kotsuhi-seisan/)
 - [写真の一部をドラッグで黒塗り（マスキング）して保存｜身分証・書類の番号や住所を隠す](https://tenohira-tools.github.io/kuronuri/)
