@@ -913,3 +913,9 @@
 - やったこと：backlogの唯一項目（xlsx-atai ZIP）が規模大で毎回見送られるため、確認検索2件（勤続年数の一括計算ツールの競合調査）で差別化を確認した上で新規にkinzoku-nensu（名簿CSVの入社日から勤続年数を一括計算）を公開。nenrei-ikkatsuの日付認識エンジン（和暦・西暦テキスト・8桁・Excelシリアル値、連番IDとの誤検出を避ける優先順位）をそのまま再利用し、満年齢計算を勤続年数（年・年ヶ月）計算に一般化、ユーザー指定の年数ごとの節目フラグを追加。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・未来日・不正日付を含む名簿CSVをアップロードし、プレビューとダウンロードしたCSVをPythonのcsvモジュールで再読込して勤続年数・節目フラグ（既定5年→7年に変更、チェック解除で列が消えることも）を確認。開発中、英語版の列見出しにHTMLエンティティを誤って含め二重エスケープになる不具合を見つけ修正。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。nenrei-ikkatsuと双方向リンク、docs/index.html・sitemap.xmlも更新。
 - 次回：kinzoku-nensuへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。伸びたページがあれば新規より優先。
+
+## 2026-12-02 実験105（新規）
+- 計測：GoatCounter取得成功（75パス・TOTAL全て成功。累計22で11-30夜から変化なし、個別6ページ内訳（receipt-sheet3・shorui-scan3・wareki-toitsu3・csv-fix1・xlsx-atai1・xlsx-ketsugo1）も不変）。health.md（74ページ・問題0件）・計測タグ（全77 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog1件（xlsx-atai ZIP、規模大で継続保留）。
+- やったこと：伸びたページが無く唯一のbacklog項目（xlsx-atai ZIP）も規模大で見送りのため、確認検索2件（CSV→ICSカレンダー変換の競合調査）で差別化を確認した上で新規にkigen-ics（名簿CSVの期限・更新日列を一括でカレンダー(.ics)に変換）を公開。既存のBulk Calendar Generator等は西暦の決まった書き方しか読まないのに対し、nenrei-ikkatsu/kinzoku-nensuの日付認識エンジン（和暦・8桁・Excelシリアル値）とhoshou-kigenのics書き出しエンジン（icsEscape/icsFold）をそのまま再利用し、期限列・予定名列の自動判定とリマインダー日数選択を追加。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在・不正日付・空行を含むCSVをアップロードし、ダウンロードした.icsファイルをPythonのicalendarライブラリで再読込してVEVENT数・日付・SUMMARY・DESCRIPTION・VALARMを検証。セミコロン・カンマ・バックスラッシュ・改行・長い日本語文字列（バイト単位の折り返し）を含む特殊ケースと、リマインダー「なし」でVALARMが付かないことも確認。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。hoshou-kigen・kinzoku-nensu・nenrei-ikkatsuと双方向リンク、docs/index.html・sitemap.xmlも更新。
+- 次回：kigen-icsへの反応変化を確認。backlogは1件（xlsx-atai ZIP）。伸びたページがあれば新規より優先。

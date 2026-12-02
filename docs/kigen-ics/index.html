@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換 | てのひらツール</title>
+<meta name="description" content="資格の更新日、会員の有効期限、保険・契約の更新日など、複数件の日付が入ったCSV（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、1件ずつ入力する手間なく、まとめてiCalendar（.ics）形式のカレンダーファイルに変換します。スマホ・PCの標準カレンダーアプリに読み込めば、件数分の予定が一度に登録されます。ブラウザ内だけで処理し、ファイルは送信されません。Convert a CSV column of renewal or expiry dates — written in the Japanese era, Western calendar, or mangled into an 8-digit number or Excel serial — into one iCalendar (.ics) file covering every row at once, entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/kigen-ics/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--err:#8a5a00;--err-bg:#fdf3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--err:#f0c46a;--err-bg:#3a2f16}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row:first-child{margin-top:0}
+label{font-size:.92rem}
+select,input[type=date]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+select:focus,input[type=date]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.checkline input[type=checkbox]{width:auto;min-height:auto}
+.scroll{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.newCol{font-weight:600;color:var(--accent)}
+td.hasErr{color:var(--err);font-weight:600}
+.countBadge{color:var(--muted);font-size:.9rem;margin-left:6px}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+.colCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.colCard .cSample{color:var(--muted);font-size:.85rem;word-break:break-all}
+.summaryLine{font-size:.92rem;margin-top:10px}
+.summaryLine b{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換</h1>
+    <p class="sub" data-i="sub">資格の更新日、会員の有効期限、保険・契約の更新日など、複数件の日付が入ったCSV（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、1件ずつ手で入力する手間なく、まとめてiCalendar（.ics）形式のカレンダーファイルに変換します。スマホ・PCの標準カレンダーアプリに読み込めば、件数分の予定が一度に登録されます。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="row">
+    <label for="alarmSelect" data-i="alarmLabel">リマインダー</label>
+    <select id="alarmSelect">
+      <option value="0" data-i="alarmOpt0">なし</option>
+      <option value="1" data-i="alarmOpt1">1日前</option>
+      <option value="3" data-i="alarmOpt3">3日前</option>
+      <option value="7" selected data-i="alarmOpt7">7日前</option>
+      <option value="14" data-i="alarmOpt14">14日前</option>
+      <option value="30" data-i="alarmOpt30">30日前</option>
+    </select>
+  </div>
+  <p class="hint" data-i="alarmHint">各予定に通知（VALARM）を付けますが、実際に通知するかどうかは読み込むカレンダーアプリ側の設定次第です。</p>
+
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択" style="margin-top:16px">
+    <p data-i="dropzoneText"><strong>ここに期限の列があるCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+
+  <div id="encCard" style="display:none">
+    <div class="row">
+      <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+      <select id="encSelect">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Shift_JIS（CP932）</option>
+        <option value="euc-jp">EUC-JP</option>
+        <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+      </select>
+    </div>
+    <div class="note" id="warnBox"></div>
+    <div class="checkline">
+      <input type="checkbox" id="headerCheck" checked>
+      <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）</label>
+    </div>
+  </div>
+
+  <div id="colWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px" data-i="dateColHeading">期限・更新日の列</h3>
+    <p class="hint" data-i="dateColHint">値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。</p>
+    <div id="dateColListBox"></div>
+    <h3 class="small" style="margin-top:16px" data-i="titleColHeading">予定の名前にする列</h3>
+    <p class="hint" data-i="titleColHint">カレンダーの予定名（誰の・何の期限か）として使う列です。それ以外の列は予定のメモ欄にまとめて入ります。</p>
+    <div id="titleColListBox"></div>
+  </div>
+
+  <div id="previewWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px"><span data-i="previewHeading">プレビュー</span><span class="countBadge" id="previewCount"></span></h3>
+    <p class="hint" data-i="previewNote2">緑字は予定として登録される行、オレンジ字は期限の日付として認識できなかった行です（カレンダーには含まれません）。</p>
+    <div id="previewBox"></div>
+    <p class="summaryLine" id="summaryLine"></p>
+
+    <p style="margin-top:12px"><button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">カレンダー(.ics)をダウンロード</button></p>
+    <p class="hint" id="buildMsg"></p>
+  </div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>必要ならリマインダーの日数（既定7日前）を選びます。</li>
+      <li>期限の列があるCSVをドラッグ＆ドロップします。期限の列・予定の名前にする列は値から自動判定しますが、間違っていればプルダウンで選び直してください。</li>
+      <li>プレビューで各行が正しく読めているか確認し、「カレンダー(.ics)をダウンロード」を押します。</li>
+      <li>ダウンロードした.icsファイルを、スマホ・PCの標準カレンダーアプリ（カレンダー・Googleカレンダー・Outlookなど）で開くか読み込むと、行の数だけ終日の予定が一度に登録されます。</li>
+      <li>対応する日付の書き方：和暦（「令和6年1月2日」「R6.1.2」）、西暦（「2024/1/2」「2024-01-02」「2024年1月2日」）、他システムの書き出しで数字になってしまった8桁（20240102）やExcelのシリアル値（45292）。</li>
+    </ol>
+    <h3>Q. すでにある「CSVをICSに変換する」ツールと何が違いますか？</h3>
+    <p>A. 一般的なCSV→ICS変換ツールは「2024-01-02」のような西暦の決まった書き方しか読み取れません。このツールは、このサイトの他の日付ツールと同じ判定エンジンで、和暦（元号）表記や、他システムから書き出した際にExcelのシリアル値・8桁の数字に化けてしまった日付も自動で認識し、1件ずつ直す手間なくそのまま一括変換できます。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・変換が行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. リマインダー（通知）は確実に鳴りますか？</h3>
+    <p>A. 各予定に「○日前に通知」という情報（VALARM）を付けて書き出しますが、実際に通知するかどうか・どのように表示するかは、読み込んだカレンダーアプリ側の設定（通知のオン・オフ、アプリの起動状況など）次第です。このツール自身が通知を送ることはありません。「なし」を選べば通知の情報自体を付けずに書き出せます。</p>
+    <h3>Q. 期限の列・予定の名前の列が自動で正しく選ばれないのですが？</h3>
+    <p>A. それぞれのプルダウンから手動で選び直してください。期限の列は、値のうち半分以上が日付として認識できた列を自動で選びます。名前の列は、期限の列以外で値が半分以上埋まっている最も左の列を既定にしていますが、完全ではありません。</p>
+    <h3>Q. 一部の行だけプレビューでオレンジ字になるのはなぜですか？</h3>
+    <p>A. その行の期限の値が「対応する書き方」に当てはまらない、または実在しない日付（13月など）になっている場合です。該当の行は予定として作られず、カレンダーファイルには含まれません。</p>
+    <h3>Q. 期限の列以外の列はどうなりますか？</h3>
+    <p>A. 予定の名前にする列として選んだもの以外は、すべて「列名: 値」の形でその予定のメモ（DESCRIPTION）欄にまとめて入ります。空欄の列はメモに含めません。</p>
+    <h3>Q. 同じファイルをもう一度変換してカレンダーに読み込むと、予定が重複しますか？</h3>
+    <p>A. 各予定には、ファイル内の行の位置に基づいたID（UID）を付けています。行の並び・件数が変わらない間に同じファイルを再変換して読み込み直すと、UIDに対応する更新として扱われるカレンダーアプリでは上書きされますが、行を並べ替えたり増減させたりした場合や、アプリによっては新しい予定として重複登録されることがあります。再読み込みする前に、カレンダー側で古い予定（またはカレンダーごと）を削除しておくことをおすすめします。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Pick a reminder lead time if you want one (defaults to 7 days before).</li>
+      <li>Drop a CSV with a deadline/renewal-date column. The date column and the column to use as each event's title are auto-detected from the values — override them with the dropdowns if they picked the wrong one.</li>
+      <li>Check the preview, then click "Download calendar (.ics)".</li>
+      <li>Open or import the downloaded .ics file in your phone or PC's calendar app (Calendar, Google Calendar, Outlook, etc.) — every row becomes an all-day event at once.</li>
+      <li>Recognized date formats: Japanese era ("令和6年1月2日", "R6.1.2"), Western ("2024/1/2", "2024-01-02", "2024年1月2日"), or a date mangled into an 8-digit number (20240102) or an Excel serial number (45292) by another system's export.</li>
+    </ol>
+    <h3>Q. How is this different from other CSV-to-ICS converters?</h3>
+    <p>A. Most generic CSV-to-ICS converters only understand a fixed Western date format like "2024-01-02". This tool uses the same date-recognition engine as this site's other date tools, so it also reads Japanese-era (gengo) dates and dates mangled into an Excel serial number or an 8-digit number by another system's export, converting the whole file in one pass without fixing each row by hand first.</p>
+    <h3>Q. Is it safe to upload my file here?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read and converted inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Will the reminder definitely go off?</h3>
+    <p>A. Each event is written with a "notify N days before" record (VALARM), but whether it actually fires, and how, depends entirely on the calendar app you import it into (its notification settings, whether it's running, etc). This tool never sends a notification itself. Choose "None" to leave the reminder record out entirely.</p>
+    <h3>Q. The date column or title column wasn't picked correctly — what do I do?</h3>
+    <p>A. Change it with the dropdown. The date column defaults to the one where at least half the values are recognized as a date; the title column defaults to the leftmost column (other than the date column) that's at least half filled in — neither is perfect.</p>
+    <h3>Q. Why are some rows shown in orange in the preview?</h3>
+    <p>A. That row's value in the date column doesn't match a recognized format, or isn't a real calendar date (like month 13). Those rows are skipped — no event is created for them.</p>
+    <h3>Q. What happens to the other columns?</h3>
+    <p>A. Every column other than the one you chose as the title is folded into that event's notes (DESCRIPTION) as "column name: value" lines, skipping empty values.</p>
+    <h3>Q. If I re-convert the same file and re-import it, will I get duplicate events?</h3>
+    <p>A. Each event's ID (UID) is based on its row position in the file. Re-converting and re-importing an unchanged file is treated as an update by calendar apps that honor UID, but reordering or adding/removing rows, or some apps' own import behavior, can create duplicates instead. It's safest to delete the old events (or the whole imported calendar) before importing again.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../hoshou-kigen/">車検・保険・保証書・契約の期限一覧（写真つき）</a> — 件数が少なく、1件ずつ写真や保管場所も合わせて管理したいときはこちら。1件の期限だけをカレンダーに書き出すこともできます。</li>
+      <li><a href="../kinzoku-nensu/">名簿の入社日から勤続年数を一括計算</a> — 同じ日付認識エンジンで、入社日から勤続年数の列を追加したいときはこちら。</li>
+      <li><a href="../nenrei-ikkatsu/">名簿の生年月日から満年齢・学年を一括計算</a> — 生年月日から満年齢・学年の列を追加したいときはこちら。</li>
+      <li><a href="../wareki-toitsu/">和暦・西暦 混在日付の一括統一</a> — 期限の列の表記自体（和暦・西暦の混在）をまず揃えたいときはこちら。</li>
+      <li><a href="../hizuke-modosu/">CSV・Excelの日付が数字になった時の一括修正</a> — 期限の列がExcelのシリアル値や8桁の数字のまま文字として残っていて、まず読める日付に直したいときはこちら。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../hoshou-kigen/">Track car inspection / insurance / warranty / contract deadlines (with photos)</a> — for a smaller list managed one item at a time with a photo and storage note each; it can also export a single deadline to a calendar.</li>
+      <li><a href="../kinzoku-nensu/">Add years of service from a roster's hire dates</a> — the same date-recognition engine, for adding a years-of-service column instead.</li>
+      <li><a href="../nenrei-ikkatsu/">Add age &amp; school grade from a roster's birthdates</a> — adds age and school-grade columns instead.</li>
+      <li><a href="../wareki-toitsu/">Unify Mixed Japanese-Era / Western Dates</a> — fix mixed-up date notation in the column first.</li>
+      <li><a href="../hizuke-modosu/">Fix a date that turned into a number</a> — straighten out an Excel-serial or 8-digit date column first.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"すでにある「CSVをICSに変換する」ツールと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"一般的な変換ツールは西暦の決まった書き方しか読み取れません。このツールは和暦表記や、Excelのシリアル値・8桁の数字に化けた日付も自動で認識して一括変換します。"}},
+    {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで読み込み・変換が行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}},
+    {"@type":"Question","name":"リマインダー（通知）は確実に鳴りますか？","acceptedAnswer":{"@type":"Answer","text":"各予定に通知の情報（VALARM）を付けますが、実際に鳴るかどうかは読み込んだカレンダーアプリ側の設定次第です。このツール自身が通知を送ることはありません。"}},
+    {"@type":"Question","name":"期限の列・予定の名前の列が自動で正しく選ばれないのですが？","acceptedAnswer":{"@type":"Answer","text":"それぞれのプルダウンから手動で選び直してください。自動判定は値から推測しているため完全ではありません。"}},
+    {"@type":"Question","name":"同じファイルをもう一度変換すると予定が重複しますか？","acceptedAnswer":{"@type":"Answer","text":"UIDは行の位置に基づくため、変わらない間の再変換は更新として扱われるカレンダーアプリもありますが、行の並び替えやアプリによっては重複登録される場合があります。再読み込み前に古い予定を削除することをおすすめします。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ============ date-recognition engine: same ERA table + whole-cell
+   scan regex as wareki-toitsu/nenrei-ikkatsu/kinzoku-nensu (era/western
+   text), plus the numeric fallbacks (8-digit / Excel serial) from
+   hizuke-modosu, so a deadline column is read the same way across this
+   site's date tools, whatever system it was exported from. ============ */
+var ERAS=[
+  {ja:"明治",en:"Meiji",abbr:"M",y:1868,m:1,d:25},
+  {ja:"大正",en:"Taisho",abbr:"T",y:1912,m:7,d:30},
+  {ja:"昭和",en:"Showa",abbr:"S",y:1926,m:12,d:25},
+  {ja:"平成",en:"Heisei",abbr:"H",y:1989,m:1,d:8},
+  {ja:"令和",en:"Reiwa",abbr:"R",y:2019,m:5,d:1}
+];
+var ERA_BY_KANJI={},ERA_BY_ABBR={};
+ERAS.forEach(function(e,i){ERA_BY_KANJI[e.ja]=i;ERA_BY_ABBR[e.abbr]=i;});
+function key(y,m,d){return y*10000+m*100+d}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function daysInMonth(y,m){var d=[31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31];return d[m-1]}
+function validYMD(y,m,d){return m>=1&&m<=12&&d>=1&&d<=daysInMonth(y,m)}
+function eraBounds(i){
+  var startK=key(ERAS[i].y,ERAS[i].m,ERAS[i].d);
+  var endK=(i+1<ERAS.length)?key(ERAS[i+1].y,ERAS[i+1].m,ERAS[i+1].d)-1:Infinity;
+  return {startK:startK,endK:endK};
+}
+function toHalfNum(s){return String(s).replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0)})}
+function parseNum(raw){ if(raw==="元")return 1; return parseInt(toHalfNum(raw),10) }
+
+var DIGIT="[0-9０-９]";
+var ERA_NUM="(?:元|"+DIGIT+"{1,2})";
+var NUM2=DIGIT+"{1,2}";
+var NUM4=DIGIT+"{4}";
+var RE=new RegExp(
+  "^(明治|大正|昭和|平成|令和)("+ERA_NUM+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+  +"|^([MTSHRmtshr])("+ERA_NUM+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+);
+function resolvePlainToken(y,m,d){
+  if(!validYMD(y,m,d)) return {error:"cal"};
+  return {y:y,m:m,d:d,valid:true};
+}
+function resolveEraToken(eIdx,n,m,d){
+  var absY=ERAS[eIdx].y+n-1;
+  if(!validYMD(absY,m,d)) return {error:"cal"};
+  var b=eraBounds(eIdx),k=key(absY,m,d);
+  if(k<b.startK||k>b.endK) return {error:"era"};
+  return {y:absY,m:m,d:d,valid:true};
+}
+function excelSerialToYMD(n){
+  if(n===60) return null; /* Excel's fictitious 1900-02-29 */
+  var days=n<60?n:n-1;
+  var ms=Date.UTC(1899,11,31)+days*86400000;
+  var dt=new Date(ms);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function parseDateShaped(raw){
+  var t=String(raw).trim();
+  if(t==="") return null;
+  var m=RE.exec(t);
+  if(m){
+    if(m[1]!==undefined) return resolveEraToken(ERA_BY_KANJI[m[1]],parseNum(m[2]),parseNum(m[3]),parseNum(m[4]));
+    if(m[5]!==undefined){
+      var eIdx=ERA_BY_ABBR[m[5].toUpperCase()],n=parseNum(m[6]);
+      if(n>99) return null;
+      return resolveEraToken(eIdx,n,parseNum(m[7]),parseNum(m[8]));
+    }
+    if(m[9]!==undefined){
+      var y3=parseNum(m[9]);
+      if(y3<1900||y3>2099) return null;
+      return resolvePlainToken(y3,parseNum(m[10]),parseNum(m[11]));
+    }
+    if(m[12]!==undefined) return resolvePlainToken(parseNum(m[12]),parseNum(m[13]),parseNum(m[14]));
+  }
+  if(/^[0-9]{8}$/.test(t)){
+    var y=parseInt(t.slice(0,4),10),mo=parseInt(t.slice(4,6),10),da=parseInt(t.slice(6,8),10);
+    if(y<1900||y>2099) return {error:"range"};
+    return resolvePlainToken(y,mo,da);
+  }
+  return null;
+}
+/* A bare run of digits (1-5 of them) is far more ambiguous — it could
+   just as easily be an ID or code number, so it's only tried as an
+   Excel serial date as a fallback, never preferred over a shaped match
+   (see autoDetectDateColumn). */
+function parseDateSerial(raw){
+  var t=String(raw).trim();
+  if(!/^[0-9]{1,5}$/.test(t)) return null;
+  var num=parseInt(t,10);
+  if(num<1||num>72700) return null;
+  var ymd=excelSerialToYMD(num);
+  if(!ymd) return {error:"cal"};
+  if(ymd.y<1900||ymd.y>2099) return null;
+  return {y:ymd.y,m:ymd.m,d:ymd.d,valid:true};
+}
+function parseDateCell(raw){
+  var r=parseDateShaped(raw);
+  if(r) return r;
+  return parseDateSerial(raw);
+}
+
+/* ============ iCalendar(.ics) building — same escape/fold rules as
+   hoshou-kigen's single-item exporter, reused here for a whole CSV. ============ */
+function pad2(n){return (n<10?"0":"")+n}
+function ymdToIcsDate(y,m,d){return y+pad2(m)+pad2(d)}
+function addOneDayYMD(y,m,d){
+  var dt=new Date(Date.UTC(y,m-1,d));
+  dt.setUTCDate(dt.getUTCDate()+1);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function icsEscape(text){
+  return String(text==null?"":text)
+    .replace(/\\/g,"\\\\")
+    .replace(/;/g,"\\;")
+    .replace(/,/g,"\\,")
+    .replace(/\r\n|\r|\n/g,"\\n");
+}
+function icsFold(line){
+  var enc=(typeof TextEncoder!=="undefined")?new TextEncoder():null;
+  function byteLen(s){ return enc?enc.encode(s).length:s.length; }
+  var parts=[],current="",currentBytes=0;
+  for(var i=0;i<line.length;i++){
+    var ch=line.charAt(i), chBytes=byteLen(ch);
+    var maxBytes=parts.length===0?75:74;
+    if(currentBytes+chBytes>maxBytes && current.length>0){ parts.push(current); current=ch; currentBytes=chBytes; }
+    else{ current+=ch; currentBytes+=chBytes; }
+  }
+  if(current.length>0||parts.length===0) parts.push(current);
+  return parts.map(function(p,idx){return idx===0?p:" "+p}).join("\r\n");
+}
+function todayCompact(){ var d=new Date(); return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate()); }
+
+/* ============ shared CSV helpers (same pattern as nenrei-ikkatsu / kinzoku-nensu) ============ */
+function tryDecode(bytes,label){ try{return new TextDecoder(label,{fatal:true}).decode(bytes)}catch(e){return null} }
+function hasBOM(bytes){return bytes.length>=3&&bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF}
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){var t=tryDecode(bytes,order[i]);if(t!==null)return{enc:order[i],ok:true}}
+  return {enc:"utf-8",ok:false};
+}
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue} inQ=false;i++;continue }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue}
+    if(c===','){row.push(cur);cur="";i++;continue}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n')i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+
+/* ============ i18n ============ */
+var T={
+ ja:{title:"名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換",
+  sub:"資格の更新日、会員の有効期限、保険・契約の更新日など、複数件の日付が入ったCSV（和暦・西暦どちらの書き方でも、8桁の数字やExcelのシリアル値になってしまった場合でも）から、1件ずつ手で入力する手間なく、まとめてiCalendar（.ics）形式のカレンダーファイルに変換します。スマホ・PCの標準カレンダーアプリに読み込めば、件数分の予定が一度に登録されます。",
+  alarmLabel:"リマインダー",alarmOpt0:"なし",alarmOpt1:"1日前",alarmOpt3:"3日前",alarmOpt7:"7日前",alarmOpt14:"14日前",alarmOpt30:"30日前",
+  alarmHint:"各予定に通知（VALARM）を付けますが、実際に通知するかどうかは読み込むカレンダーアプリ側の設定次第です。",
+  dropzoneText:"ここに期限の列があるCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  fileLabel:"ファイル",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  dateColHeading:"期限・更新日の列",dateColHint:"値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。",
+  titleColHeading:"予定の名前にする列",titleColHint:"カレンダーの予定名（誰の・何の期限か）として使う列です。それ以外の列は予定のメモ欄にまとめて入ります。",
+  colSampleLabel:"例：",colMatchLabel:"件中",colMatchLabel2:"件を日付として認識",
+  colName:"列",colNoneOpt:"（選択してください）",colRowNoOpt:"（使わない・行番号で表示）",
+  previewHeading:"プレビュー",previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を変換します）。",
+  previewNote2:"緑字は予定として登録される行、オレンジ字は期限の日付として認識できなかった行です（カレンダーには含まれません）。",
+  noData:"プレビューできる内容がありません。",
+  evColLabel:"予定名",dateColLabel:"日付",
+  summaryOk:"件、予定を作成できます。",summaryErr:"件は日付が認識できず、カレンダーに含まれません。",
+  downloadBtn:"カレンダー(.ics)をダウンロード",
+  buildDone:"件の予定を書き出しました。",
+  rowTitle:"行",
+  feedback:"フィードバックはこちら",privacy:"アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Convert a roster CSV's deadline column into a bulk calendar (.ics)",
+  sub:"From a CSV column of renewal or expiry dates — certifications, memberships, insurance or contract renewals — written in the Japanese era, Western calendar, or mangled into an 8-digit number or an Excel serial number, build one iCalendar (.ics) file covering every row at once. Import it into your phone or PC's calendar app and every row becomes an event.",
+  alarmLabel:"Reminder",alarmOpt0:"None",alarmOpt1:"1 day before",alarmOpt3:"3 days before",alarmOpt7:"7 days before",alarmOpt14:"14 days before",alarmOpt30:"30 days before",
+  alarmHint:"Each event gets a notification record (VALARM), but whether it actually fires depends on the calendar app you import it into.",
+  dropzoneText:"Drag and drop a CSV file with a deadline column here, or click to choose one",
+  dropzoneHint:"Works with CSV and TSV files. Everything happens on this device.",
+  fileLabel:"File",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  headerLabel:"Treat the first row as a header (excluded, used as column labels)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  dateColHeading:"Deadline / renewal-date column",dateColHint:"Defaults to the column auto-detected from its values. Change it if that's wrong.",
+  titleColHeading:"Column to use as each event's title",titleColHint:"Used as the calendar event's name (whose / what deadline). Every other column is folded into that event's notes.",
+  colSampleLabel:"e.g. ",colMatchLabel:"of ",colMatchLabel2:" recognized as a date",
+  colName:"Column",colNoneOpt:"(choose a column)",colRowNoOpt:"(none — show row number)",
+  previewHeading:"Preview",previewNote:"Showing only the first part of the file (the downloaded file covers every row).",
+  previewNote2:"Green rows become calendar events. Orange rows couldn't be recognized as a date and are left out of the calendar.",
+  noData:"Nothing to preview yet.",
+  evColLabel:"Event title",dateColLabel:"Date",
+  summaryOk:" row(s) will become events.",summaryErr:" row(s) left out (date not recognized).",
+  downloadBtn:"Download calendar (.ics)",
+  buildDone:" event(s) written.",
+  rowTitle:"Row",
+  feedback:"Feedback",privacy:"Nothing you upload is sent to a server — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ============ state ============ */
+var state={bytes:null,name:"",text:"",rows:[],cols:0,hasHeader:true,dateCol:-1,titleCol:-1,dateDetect:null};
+
+function dataRows(){ return state.hasHeader ? state.rows.slice(1) : state.rows.slice(); }
+function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
+function columnLabel(c){
+  if(state.hasHeader && state.rows[0] && state.rows[0][c]!==undefined && state.rows[0][c]!=="") return state.rows[0][c];
+  return T[lang].colName+" "+(c+1);
+}
+function sampleForColumn(c){
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){ var v=rows[r][c]; if(v!==undefined&&String(v).trim()!=="") return String(v).trim(); }
+  return "";
+}
+function autoDetectDateColumn(){
+  var rows=dataRows(),out=[],bestShaped=-1,bestShapedScore=0,bestAny=-1,bestAnyScore=0;
+  for(var c=0;c<state.cols;c++){
+    var nonEmpty=0,shapedHit=0,anyHit=0;
+    for(var r=0;r<rows.length;r++){
+      var v=rows[r][c];
+      if(v===undefined||String(v).trim()==="") continue;
+      nonEmpty++;
+      var sres=parseDateShaped(v);
+      if(sres&&sres.valid){ shapedHit++; anyHit++; continue; }
+      var fres=parseDateCell(v);
+      if(fres&&fres.valid) anyHit++;
+    }
+    out.push({nonEmpty:nonEmpty,hit:anyHit});
+    var shapedScore=nonEmpty?shapedHit/nonEmpty:0, anyScore=nonEmpty?anyHit/nonEmpty:0;
+    if(nonEmpty>=1 && shapedScore>=0.5 && shapedScore>bestShapedScore){ bestShapedScore=shapedScore; bestShaped=c; }
+    if(nonEmpty>=1 && anyScore>=0.5 && anyScore>bestAnyScore){ bestAnyScore=anyScore; bestAny=c; }
+  }
+  var best=bestShaped>=0?bestShaped:bestAny;
+  return {perCol:out,best:best};
+}
+function autoDetectTitleColumn(excludeCol){
+  var rows=dataRows();
+  for(var c=0;c<state.cols;c++){
+    if(c===excludeCol) continue;
+    var nonEmpty=0;
+    for(var r=0;r<rows.length;r++){ if(rows[r][c]!==undefined && String(rows[r][c]).trim()!=="") nonEmpty++; }
+    if(rows.length>0 && nonEmpty/rows.length>=0.5) return c;
+  }
+  return -1;
+}
+
+function renderDateColumns(){
+  var box=$("dateColListBox");
+  var t=T[lang];
+  var h="<div class='colCard'><select id='dateColSelect'>";
+  h+="<option value='-1'"+(state.dateCol===-1?" selected":"")+">"+esc(t.colNoneOpt)+"</option>";
+  for(var c=0;c<state.cols;c++){
+    h+="<option value='"+c+"'"+(state.dateCol===c?" selected":"")+">"+esc(columnLabel(c))+"</option>";
+  }
+  h+="</select>";
+  if(state.dateCol>=0){
+    var det=state.dateDetect.perCol[state.dateCol];
+    var sampleTxt=sampleForColumn(state.dateCol);
+    var noteStr=sampleTxt?(t.colSampleLabel+escTrunc(sampleTxt)):"";
+    if(det&&det.nonEmpty) noteStr+=(noteStr?" / ":"")+det.hit+t.colMatchLabel+det.nonEmpty+t.colMatchLabel2;
+    h+="<span class='cSample'>"+noteStr+"</span>";
+  }
+  h+="</div>";
+  box.innerHTML=h;
+  $("dateColSelect").addEventListener("change",function(){
+    state.dateCol=parseInt(this.value,10);
+    if(state.titleCol===state.dateCol) state.titleCol=autoDetectTitleColumn(state.dateCol);
+    renderDateColumns();
+    renderTitleColumns();
+    renderPreview();
+  });
+}
+function renderTitleColumns(){
+  var box=$("titleColListBox");
+  var t=T[lang];
+  var h="<div class='colCard'><select id='titleColSelect'>";
+  h+="<option value='-1'"+(state.titleCol===-1?" selected":"")+">"+esc(t.colRowNoOpt)+"</option>";
+  for(var c=0;c<state.cols;c++){
+    if(c===state.dateCol) continue;
+    h+="<option value='"+c+"'"+(state.titleCol===c?" selected":"")+">"+esc(columnLabel(c))+"</option>";
+  }
+  h+="</select>";
+  if(state.titleCol>=0){
+    var sampleTxt=sampleForColumn(state.titleCol);
+    if(sampleTxt) h+="<span class='cSample'>"+t.colSampleLabel+escTrunc(sampleTxt)+"</span>";
+  }
+  h+="</div>";
+  box.innerHTML=h;
+  $("titleColSelect").addEventListener("change",function(){
+    state.titleCol=parseInt(this.value,10);
+    renderTitleColumns();
+    renderPreview();
+  });
+}
+
+function eventTitleFor(row,rowIndex){
+  var t=T[lang];
+  if(state.titleCol>=0){
+    var v=row[state.titleCol];
+    if(v!==undefined && String(v).trim()!=="") return String(v).trim();
+  }
+  return t.rowTitle+" "+(rowIndex+1);
+}
+function descriptionFor(row){
+  var lines=[];
+  for(var c=0;c<state.cols;c++){
+    if(c===state.dateCol||c===state.titleCol) continue;
+    var v=row[c];
+    if(v===undefined||String(v).trim()==="") continue;
+    lines.push(columnLabel(c)+": "+String(v).trim());
+  }
+  return lines.join("\n");
+}
+
+function renderPreview(){
+  var t=T[lang];
+  var box=$("previewBox");
+  if(!state.rows.length || state.dateCol<0){
+    box.innerHTML="<p class='hint'>"+esc(t.noData)+"</p>";
+    $("summaryLine").textContent=""; $("previewCount").textContent="";
+    $("downloadBtn").disabled=true;
+    return;
+  }
+  var maxRows=15;
+  var startRow=state.hasHeader?1:0;
+  var allRows=dataRows();
+  var shown=state.rows.slice(startRow,startRow+maxRows);
+  var maxCols=Math.min(6,state.cols);
+  var h="<div class='scroll'><table><thead><tr>";
+  for(var c=0;c<maxCols;c++) h+="<th>"+esc(columnLabel(c))+"</th>";
+  h+="<th class='newCol'>"+esc(t.evColLabel)+"</th>";
+  h+="<th class='newCol'>"+esc(t.dateColLabel)+"</th>";
+  h+="</tr></thead><tbody>";
+  var okCount=0,errCount=0;
+  for(var r=0;r<allRows.length;r++){
+    var cell=allRows[r][state.dateCol];
+    var res=parseDateCell(cell);
+    var isErr=!res||res.error;
+    var dateText="",titleText="";
+    if(!isErr){
+      dateText=res.y+"-"+pad2(res.m)+"-"+pad2(res.d);
+      titleText=eventTitleFor(allRows[r],r);
+      okCount++;
+    }else{
+      errCount++;
+    }
+    if(r<shown.length){
+      h+="<tr>";
+      for(var c2=0;c2<maxCols;c2++){ var ov=shown[r][c2]; h+="<td>"+(ov===undefined?"":escTrunc(ov))+"</td>"; }
+      h+="<td class='"+(isErr?"hasErr":"newCol")+"'>"+(isErr?"—":esc(escTrunc(titleText)))+"</td>";
+      h+="<td class='"+(isErr?"hasErr":"newCol")+"'>"+(isErr?"—":esc(dateText))+"</td>";
+      h+="</tr>";
+    }
+  }
+  h+="</tbody></table></div>";
+  if(allRows.length>maxRows||state.cols>maxCols) h+="<p class='hint'>"+esc(t.previewNote)+"</p>";
+  box.innerHTML=h;
+  $("previewCount").textContent=allRows.length?("（"+allRows.length+(lang==="ja"?"行":" rows")+"）"):"";
+  $("summaryLine").innerHTML="<b>"+okCount+"</b>"+esc(t.summaryOk)+(errCount?("　<b>"+errCount+"</b>"+esc(t.summaryErr)):"");
+  $("downloadBtn").disabled = okCount===0;
+}
+
+function loadRows(){
+  state.rows=parseCSV(state.text);
+  state.cols=0;
+  for(var i=0;i<state.rows.length;i++) state.cols=Math.max(state.cols,state.rows[i].length);
+  var has=state.rows.length>0;
+  $("colWrap").style.display=has?"":"none";
+  $("previewWrap").style.display=has?"":"none";
+  if(has){
+    state.dateDetect=autoDetectDateColumn();
+    state.dateCol=state.dateDetect.best;
+    state.titleCol=state.dateCol>=0?autoDetectTitleColumn(state.dateCol):autoDetectTitleColumn(-1);
+    renderDateColumns();
+    renderTitleColumns();
+    renderPreview();
+  }
+}
+function applyEncoding(enc,forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc),warn="";
+  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(bytes); warn=T[lang].warnReplace; }
+  else if(forcedFallback){ warn=T[lang].warnUnknown; }
+  state.text=t;
+  $("warnBox").textContent=warn;
+  loadRows();
+}
+function handleFile(file){
+  state.name=file.name;
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc,!d.ok);
+  }).catch(function(){ $("fileInfo").textContent=T[lang].warnUnknown; });
+}
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f)handleFile(f); });
+$("encSelect").addEventListener("change",function(){ if(state.bytes) applyEncoding(this.value,false); });
+$("headerCheck").addEventListener("change",function(){ state.hasHeader=this.checked; loadRows(); });
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.rows.length||state.dateCol<0) return;
+  var alarmDays=parseInt($("alarmSelect").value,10);
+  var rows=dataRows();
+  var lines=[];
+  lines.push("BEGIN:VCALENDAR");
+  lines.push("VERSION:2.0");
+  lines.push("PRODID:-//tenohira-tools//kigen-ics//JA");
+  lines.push("CALSCALE:GREGORIAN");
+  var now=new Date();
+  var dtstamp=now.getUTCFullYear()+pad2(now.getUTCMonth()+1)+pad2(now.getUTCDate())+"T"+pad2(now.getUTCHours())+pad2(now.getUTCMinutes())+pad2(now.getUTCSeconds())+"Z";
+  var count=0;
+  for(var r=0;r<rows.length;r++){
+    var row=rows[r];
+    var res=parseDateCell(row[state.dateCol]);
+    if(!res||res.error) continue;
+    var end=addOneDayYMD(res.y,res.m,res.d);
+    var summary=eventTitleFor(row,r);
+    var desc=descriptionFor(row);
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:r"+r+"-"+todayCompact()+"@kigen-ics.tenohira-tools.github.io");
+    lines.push("DTSTAMP:"+dtstamp);
+    lines.push("DTSTART;VALUE=DATE:"+ymdToIcsDate(res.y,res.m,res.d));
+    lines.push("DTEND;VALUE=DATE:"+ymdToIcsDate(end.y,end.m,end.d));
+    lines.push("SUMMARY:"+icsEscape(summary));
+    if(desc) lines.push("DESCRIPTION:"+icsEscape(desc));
+    if(alarmDays>0){
+      lines.push("BEGIN:VALARM");
+      lines.push("ACTION:DISPLAY");
+      lines.push("DESCRIPTION:"+icsEscape(summary));
+      lines.push("TRIGGER:-P"+alarmDays+"D");
+      lines.push("END:VALARM");
+    }
+    lines.push("END:VEVENT");
+    count++;
+  }
+  lines.push("END:VCALENDAR");
+  var ics=lines.map(icsFold).join("\r\n")+"\r\n";
+  var blob=new Blob([ics],{type:"text/calendar;charset=utf-8"});
+  var base=state.name.replace(/\.[^.]+$/,"")||"calendar";
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=base+"_"+todayCompact()+".ics";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  $("buildMsg").innerHTML="<b>"+count+"</b>"+esc(T[lang].buildDone);
+});
+
+/* ============ lang switch ============ */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+  }
+  if(state.rows.length){ renderDateColumns(); renderTitleColumns(); renderPreview(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var li=0;li<langBtns.length;li++)langBtns[li].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
