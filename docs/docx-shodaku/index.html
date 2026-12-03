@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>複数のWordファイルの変更履歴（校閲）を一括で確定・反映：挿入・削除・移動をすべて承諾 | てのひらツール</title>
-<meta name="description" content="Wordの「変更履歴の記録（校閲）」が付いたままの複数ファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくし、まとめて確定したいときに。挿入は本文として確定、削除された文字は除去、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注が対象。コメントも一括で削除できます（オプション）。ファイルはサーバーに送らずブラウザの中だけで処理します。Accept every tracked change (insertions, deletions, moves, formatting) across multiple Word files at once, without opening each one — entirely in your browser.">
+<title>複数のWordファイルの変更履歴（校閲）を一括で確定・反映／元に戻す：挿入・削除・移動の承諾・取り消し | てのひらツール</title>
+<meta name="description" content="Wordの「変更履歴の記録（校閲）」が付いたままの複数ファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくし、まとめて確定したいときに。挿入は本文として確定、削除された文字は除去、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注が対象。「元に戻す」を選ぶと逆に、挿入を削除・削除を復元・移動を元の位置に戻します。コメントも一括で削除できます（オプション）。ファイルはサーバーに送らずブラウザの中だけで処理します。Accept — or revert — every tracked change (insertions, deletions, moves) across multiple Word files at once, without opening each one, entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/docx-shodaku/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -42,6 +42,8 @@ label{font-size:.92rem}
 .detectBox .v.empty{color:var(--muted)}
 .optRow{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0}
 .optRow label{display:flex;align-items:center;gap:6px}
+.modeRow{display:flex;flex-wrap:wrap;gap:6px 20px;margin:4px 0 2px}
+.modeRow label{display:flex;align-items:center;gap:6px;cursor:pointer}
 button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
 button.primary:disabled{opacity:.45;cursor:not-allowed}
 .okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
@@ -62,14 +64,23 @@ html[lang=en] .en-only{display:block}
 <p class="top"><a href="../">← てのひらツール</a></p>
 <header>
   <div>
-    <h1 data-i="title">複数のWordファイルの変更履歴（校閲）を一括で確定</h1>
-    <p class="sub" data-i="sub">「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+    <h1 data-i="title">複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す</h1>
+    <p class="sub" data-i="sub">「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
     <button type="button" data-lang="en" aria-pressed="false">English</button>
   </div>
 </header>
+
+<section class="card">
+  <h2 data-i="modeSectionTitle">処理方法</h2>
+  <div class="modeRow" role="radiogroup" aria-label="処理方法">
+    <label><input type="radio" name="mode" value="accept" checked> <span data-i="modeAcceptLabel">確定する（変更をすべて反映）</span></label>
+    <label><input type="radio" name="mode" value="reject"> <span data-i="modeRejectLabel">元に戻す（変更をすべて取り消す）</span></label>
+  </div>
+  <p class="hint" data-i="modeHint">これから書き出すすべてのファイルに同じ方法が使われます。あとから切り替えても構いません。</p>
+</section>
 
 <section class="card">
   <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
@@ -95,6 +106,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Wordの校閲タブにある「すべての変更を反映（承諾）」をファイルを開かずにまとめて行うものです。挿入された文字・図は本文として確定し、削除された文字は実際に取り除き、移動（ドラッグ等で場所を変えた文章）は移動後の位置の内容として確定します。段落・表・文字単位の書式変更の記録（元の書式を記憶している部分）も、現在の書式を残したまま履歴だけ消します。対象は本文・ヘッダー・フッター・脚注・文末脚注です。</p>
     <h3>Q. 表の行・列の挿入・削除やセルの結合の履歴はどうなりますか？</h3>
     <p>A. 対象外です。表の行・列が「挿入・削除として記録されたまま」になっている場合や、セル結合の履歴は、このツールでは変更しません（安全のため、行・列ごと削除するような構造的な書き換えは行いません）。文章の挿入・削除・移動・書式変更の履歴だけを対象にしています。該当する表がある場合は、Word上で「すべての変更を反映」を実行してから使うか、このツール適用後にWordで確認してください。</p>
+    <h3>Q. 「元に戻す」を選ぶと何が起きますか？確定とは逆のことができますか？</h3>
+    <p>A. はい。「元に戻す」を選ぶと、挿入された文字・図はすべて削除され、削除された文字は復元され、移動した文章は元の場所に戻ります（対象は本文・ヘッダー・フッター・脚注・文末脚注）。変更履歴を付ける前の状態に近づけたいときにお使いください。ただし、書式変更の記録（フォント・段落書式などの変更履歴）は、確定・元に戻すのどちらを選んでも履歴だけが消えて現在の書式が残るため、元に戻した場合でも書式そのものは変更前の状態には戻りません。表の行・列の挿入・削除、セルの結合の履歴も、確定と同様に対象外です。</p>
     <h3>Q. コメントは消えますか？</h3>
     <p>A. 既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文・コメントへの吹き出しの印（コメント範囲の開始・終了・参照マーク）をすべて削除します。チェックを入れなければ、変更履歴だけを確定し、コメントはそのまま残ります。</p>
     <h3>Q. 変更履歴が無いファイルを処理すると何が起きますか？</h3>
@@ -116,6 +129,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes — it performs Word's Review-tab "Accept All Changes" across every file at once, without opening each one. Inserted text/objects become permanent body content, deleted text is actually removed, and moved text (dragged to a new location) is finalized at its new location. Formatting-change records on paragraphs, tables and runs (which store the previous formatting) are cleared while the current formatting stays. This covers the document body, headers, footers, footnotes and endnotes.</p>
     <h3>Q. What about tracked row/column insertions, deletions or cell merges in a table?</h3>
     <p>A. These are not handled. If a table has rows/columns recorded as tracked insertions or deletions, or a tracked cell merge, this tool leaves them as-is (it never deletes a whole row or column structurally, for safety). Only text-level insertions, deletions, moves and formatting-change records are accepted. If your file has this, run Word's own "Accept All Changes" first, or check the result in Word afterwards.</p>
+    <h3>Q. What does "Revert" do — is it the opposite of accepting?</h3>
+    <p>A. Yes. Choosing "Revert" removes every inserted piece of text/object, restores every deleted piece of text, and moves text back to its original location (covering the document body, headers, footers, footnotes and endnotes) — closer to the state before Track Changes was turned on. However, formatting-change records (font/paragraph formatting history) are cleared either way, leaving the current formatting in place, so reverting does not restore the original formatting. Tracked row/column insertions or deletions in tables, and tracked cell merges, are also left untouched in either mode.</p>
     <h3>Q. Are comments removed?</h3>
     <p>A. Not by default. Only when you check "Also delete comments" are the comment bodies and their anchors (range start/end and reference marks) removed. Leave it unchecked to accept tracked changes while keeping comments intact.</p>
     <h3>Q. What happens if a file has no tracked changes?</h3>
@@ -170,6 +185,7 @@ html[lang=en] .en-only{display:block}
   "mainEntity": [
     {"@type":"Question","name":"具体的に何をしますか？Wordの「すべての変更を反映」と同じですか？","acceptedAnswer":{"@type":"Answer","text":"Wordの「すべての変更を反映（承諾）」をファイルを開かずにまとめて行います。挿入は本文として確定、削除は実際に取り除き、移動は移動後の位置で確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注が対象です。"}},
     {"@type":"Question","name":"表の行・列の挿入・削除やセルの結合の履歴はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"対象外です。安全のため、表の行・列を構造的に削除するような変更は行いません。文章レベルの挿入・削除・移動・書式変更の履歴だけを確定します。"}},
+    {"@type":"Question","name":"「元に戻す」を選ぶと何が起きますか？","acceptedAnswer":{"@type":"Answer","text":"挿入された文字・図はすべて削除され、削除された文字は復元され、移動した文章は元の場所に戻ります。変更履歴を付ける前の状態に近づけますが、書式変更の記録は確定・元に戻すのどちらでも履歴だけが消えて現在の書式が残るため、書式そのものは変更前には戻りません。"}},
     {"@type":"Question","name":"コメントは消えますか？","acceptedAnswer":{"@type":"Answer","text":"既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文とその印をすべて削除します。"}},
     {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。確定後の内容は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
   ]
@@ -387,13 +403,22 @@ function parseXmlNodes(xml){
 }
 function localName(name){ var p=name.indexOf(":"); return p===-1?name:name.slice(p+1); }
 /* Classification of one element, by its tracked-change meaning.
-   "unwrap": accept — drop the wrapper tags, keep its children.
-   "delete": reject-away — drop the element and everything inside it.
-   "pass"  : leave completely untouched. */
+   "unwrap": keep this wrapper's content in the final document (drop just the tags).
+   "delete": discard this wrapper and everything inside it.
+   "pass"  : leave completely untouched.
+   In "accept" mode (opts.mode!=="reject"), ins/moveTo (added/moved-to content) is
+   kept (unwrap) and del/moveFrom (removed/moved-from content) is discarded (delete)
+   — i.e. Word's "Accept All Changes". In "reject" mode the two swap: ins/moveTo is
+   discarded and del/moveFrom is kept, which reconstructs the pre-review text (see
+   state/log.md for the hand-built ins-inside-del / del-inside-ins fixtures used to
+   verify both directions). Formatting-change records (*PrChange, tblGridChange) and
+   the empty move-range bookmarks are always dropped in both modes — restoring the
+   prior formatting itself is not attempted; this is documented in the page's FAQ. */
 function classifyNode(name, opts){
   var local=localName(name);
-  if(local==="ins" || local==="moveTo") return "unwrap";
-  if(local==="del" || local==="moveFrom") return "delete";
+  var reject=opts.mode==="reject";
+  if(local==="ins" || local==="moveTo") return reject?"delete":"unwrap";
+  if(local==="del" || local==="moveFrom") return reject?"unwrap":"delete";
   if(local==="moveFromRangeStart"||local==="moveFromRangeEnd"||local==="moveToRangeStart"||local==="moveToRangeEnd") return "delete";
   if(/PrChange$/.test(local) || local==="tblGridChange") return "delete";
   if(opts.removeComments && (local==="commentRangeStart"||local==="commentRangeEnd"||local==="commentReference")) return "delete";
@@ -479,7 +504,7 @@ function acceptChanges(entries, opts){
     if(!DOCX_REVISION_FILE_RE.test(e.name)) return e;
     var xml=dec.decode(e.bytes);
     var nodes=parseXmlNodes(xml);
-    var newXml=serializeNodes(nodes,{removeComments:!!opts.removeComments},null);
+    var newXml=serializeNodes(nodes,{removeComments:!!opts.removeComments,mode:opts.mode==="reject"?"reject":"accept"},null);
     return {name:e.name, bytes:enc.encode(newXml)};
   });
   if(opts.removeComments){
@@ -499,8 +524,12 @@ function fmtBytes(n){
 }
 var T={
  ja:{
-  title:"複数のWordファイルの変更履歴（校閲）を一括で確定",
-  sub:"「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  title:"複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す",
+  sub:"「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  modeSectionTitle:"処理方法",
+  modeAcceptLabel:"確定する（変更をすべて反映）",
+  modeRejectLabel:"元に戻す（変更をすべて取り消す）",
+  modeHint:"これから書き出すすべてのファイルに同じ方法が使われます。あとから切り替えても構いません。",
   dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
   dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
   listHeading:"読み込んだファイル",
@@ -508,15 +537,19 @@ var T={
   changesDetail:function(c){return "挿入"+c.ins+"・削除"+c.del+"・移動"+c.move+"・書式変更の記録"+c.prchange+"（件）"},
   noneChanges:"（変更履歴なし）",noneComments:"（コメントなし）",
   optRemoveComments:"コメントも削除する",
-  buildBtn:"確定して書き出す",buildBtnBusy:"書き出し中…",
+  buildBtnAccept:"確定して書き出す",buildBtnReject:"元に戻して書き出す",buildBtnBusy:"書き出し中…",
   doneMsg:"ダウンロードしました：",
   errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
   loadingLabel:"読み込み中…",removeLabel:"削除",
   limitNote:"表の行・列の挿入・削除、セルの結合の履歴は対象外です（安全のため構造的な削除は行いません）。文章レベルの挿入・削除・移動・書式変更の履歴とコメントだけを対象にしています。",
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
  en:{
-  title:"Accept all tracked changes across multiple Word files at once",
-  sub:"For Word files that still carry \"Track Changes\" history, when you don't want to open each one and click \"Accept All Changes\" yourself. Insertions become permanent body text, deleted text is removed, moved text is finalized at its new location, and formatting-change records are cleared. This covers the document body, headers, footers, footnotes and endnotes. Comments can also be removed in bulk (optional). Process multiple files at once — files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  title:"Accept — or revert — all tracked changes across multiple Word files at once",
+  sub:"For Word files that still carry \"Track Changes\" history, when you don't want to open each one and click \"Accept All Changes\" yourself. Insertions become permanent body text, deleted text is removed, moved text is finalized at its new location, and formatting-change records are cleared. This covers the document body, headers, footers, footnotes and endnotes. Choose \"Revert\" instead to remove every insertion, restore every deletion, and move text back to its original location — closer to the state before Track Changes was turned on. Comments can also be removed in bulk (optional). Process multiple files at once — files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  modeSectionTitle:"What to do",
+  modeAcceptLabel:"Accept (apply every change)",
+  modeRejectLabel:"Revert (undo every change)",
+  modeHint:"The same mode is used for every file you build from here on. You can switch it at any time.",
   dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
   dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
   listHeading:"Loaded files",
@@ -524,7 +557,7 @@ var T={
   changesDetail:function(c){return "insertions "+c.ins+" / deletions "+c.del+" / moves "+c.move+" / formatting-change records "+c.prchange},
   noneChanges:"(no tracked changes)",noneComments:"(no comments)",
   optRemoveComments:"Also delete comments",
-  buildBtn:"Accept & build",buildBtnBusy:"Building…",
+  buildBtnAccept:"Accept & build",buildBtnReject:"Revert & build",buildBtnBusy:"Building…",
   doneMsg:"Downloaded: ",
   errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
   loadingLabel:"Loading…",removeLabel:"Remove",
@@ -536,6 +569,7 @@ try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"
 
 var files=[]; // {id,name,size,loading,error,info,entries,removeComments,outBytes,outName,building}
 var seq=0;
+var mode="accept"; // "accept" or "reject" — applies to every file built from here on
 
 function addFiles(fileList){
   Array.prototype.slice.call(fileList).forEach(function(file){
@@ -563,11 +597,11 @@ function removeFile(id){ files=files.filter(function(r){return r.id!==id}); rend
 async function buildOne(rec){
   rec.building=true; render();
   try{
-    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments});
+    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,mode:mode});
     var outBytes=await buildZip(outEntries);
     var dot=rec.name.lastIndexOf(".");
     var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
-    var suffix=lang==="ja"?"_確定済み":"_accepted";
+    var suffix=mode==="reject"?(lang==="ja"?"_元に戻した":"_reverted"):(lang==="ja"?"_確定済み":"_accepted");
     var outName=base+suffix+ext;
     var blob=new Blob([outBytes],{type:"application/octet-stream"});
     var url=URL.createObjectURL(blob);
@@ -601,7 +635,7 @@ function fileCardHtml(rec){
     +'<div class="optRow">'
     +'<label class="'+(info.commentCount?'':'disabled')+'"><input type="checkbox" data-opt="removeComments" data-id="'+rec.id+'" '+(rec.removeComments?'checked':'')+' '+(info.commentCount?'':'disabled')+'>'+t.optRemoveComments+'</label>'
     +'</div>'
-    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+(rec.building?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:t.buildBtn)+'</button></p>'
+    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+(rec.building?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:(mode==="reject"?t.buildBtnReject:t.buildBtnAccept))+'</button></p>'
     +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
     +'</div>';
   return html;
@@ -629,7 +663,9 @@ document.addEventListener("change",function(e){
     var id=parseInt(e.target.getAttribute("data-id"),10);
     var rec=files.filter(function(r){return r.id===id})[0];
     if(rec){ rec[optName]=e.target.checked; }
+    return;
   }
+  if(e.target.name==="mode"){ mode=e.target.value==="reject"?"reject":"accept"; render(); }
 });
 
 var dz=$("dropzone"), fi=$("fileInput");

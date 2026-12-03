@@ -925,3 +925,9 @@
 - やったこと：backlog唯一の項目（xlsx-ataiの複数ファイル対応、規模大で5回見送り済み）に着手。csv-fixの「ファイル一覧＋アクティブファイル切替」UIパターン（state={files,active}、クリックで切替）を流用し、既存の単一ファイル用ロジック（parse/scope/外部参照削除判定/buildValueXlsx）はファイルオブジェクトごとに適用するだけで済んだため、見積もりより小さく1回で完了。ファイルごとに変換範囲（外部参照のみ/すべて）・外部リンク削除チェックを個別に保持し、1件ずつダウンロードに加え「まとめてZIPでダウンロード」で各ファイルの現在の設定のまま一括ダウンロードできるようにした（既存のbuildZipを外側のZIPにも再利用）。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Python zipfileで手組みした外部参照formula＋externalLinksパーツ入りファイルと内部formulaのみのファイルの2本をPlaywrightでアップロードし、ファイル切替で設定が互いに干渉しないこと、単体ダウンロード（外部参照のみ変換＋外部リンク記録削除）とZIP一括ダウンロード（ファイルごとに異なる設定を反映）の両方をopenpyxl/zipfileで再読込して検証。1ファイルのみの時は一覧・ZIPボタンが非表示のまま、後から追加すると既存ファイルを残して追加されることも確認。390/1280px横スクロールなし・JSエラーなし（GoatCounter遮断のみ既知）。
 - 次回：xlsx-ataiの複数ファイル機能の利用有無を確認。backlog0件のため次回は集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善。
+
+## 2026-12-03 実験107（改善）
+- 計測：GoatCounter取得成功（75パス・TOTAL全て成功。累計22→25（+3）。トップ10→12、docx-shodaku0→1（公開以来初の閲覧）。他（receipt-sheet3・shorui-scan3・wareki-toitsu3・csv-fix1・xlsx-atai1・xlsx-ketsugo1）は不変）。health.md（75ページ・問題0件）・計測タグ（全77 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。backlog0件。
+- やったこと：初めて閲覧が出たdocx-shodaku（Wordの変更履歴を一括確定）を優先して改善。既存の確定（accept）一本だったのに加え、「元に戻す（reject）」モードを追加（ラジオボタンで切替、挿入/moveToと削除/moveFromの判定を入れ替えるだけで既存のXML木構造エンジンを再利用）。title・h1・meta description・FAQ・JSON-LDにも両方向対応を追記し、docs/index.htmlの説明も更新。書式変更の記録は確定・元に戻すのどちらでも履歴だけ消し現在の書式を残す（元に戻しても書式自体は戻らない）既存の制限はFAQに明記。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。python-docxで作成し挿入・削除・移動（移動元/移動先）・入れ子（削除の中に挿入）を手組みXMLで注入したfixture.docxを用意し、Node.jsで実際のclassifyNode/serializeNodesを抽出して両モードを実行、結果をpython-docxで再読込して文字列を検証（確定＝従来通りの挙動を維持、元に戻す＝挿入除去・削除復元・移動を元の位置に戻す・入れ子も正しく処理）。Playwright（ja/en・390/1280px）でも実際にアップロード→reject選択→ダウンロードしたファイルを同様に検証し、ボタン表記の切替・横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。
+- 次回：docx-shodakuのreject利用有無・docx-shodaku自体の閲覧継続を確認。backlogは0件のため次回は集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善を優先。

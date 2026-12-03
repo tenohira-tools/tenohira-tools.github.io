@@ -18,6 +18,8 @@
 
 ### 実施済みの記録
 
+（2026-12-03実施済み：改善：docx-shodakuに「元に戻す（reject）」モードを追加。backlog外・初めて閲覧が出たページを優先。詳細はexperiments.json・log.md参照。）
+
 （2026-12-02実施済み（同日2回目）：改善：xlsx-ataiに複数ファイル対応（ファイルごとの一覧・切替・個別の変換範囲設定）と「まとめてZIPでダウンロード」を追加。backlog1番（唯一の項目、規模大のため5回見送られていたものに着手）。csv-fixの「ファイル一覧＋アクティブ切替」UIパターンを再利用し、既存の単一ファイル用の判定・書き出しロジック（scope/外部参照削除判定/buildValueXlsx）はそのまま各ファイルオブジェクトに適用するだけで済んだため、見積もりより小さく1回で完了。詳細はexperiments.json・log.md参照。）
 
 （2026-12-02実施済み：新規：名簿CSVの期限・更新日列を一括でカレンダー(.ics)に変換するツール（kigen-ics）を公開。backlog外・確認検索2件で新規補充。nenrei-ikkatsu・kinzoku-nensu・hoshou-kigenと双方向リンク。詳細はexperiments.json参照。）
