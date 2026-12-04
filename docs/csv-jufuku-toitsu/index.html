@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール | てのひらツール</title>
+<meta name="description" content="名簿・顧客リストなどのCSVに同じ人が重複して複数行あるとき、氏名やメールアドレスなど指定したキー列で重複を検出し、空欄は他の行の値で補い、値が食い違う列は一覧で知らせてから1行に統合します。どちらが正しいかは自動で判断せず、食い違いは必ず確認できます。ファイルはサーバーに送信されません。When a roster or customer CSV has the same person listed more than once, detect duplicates by the key columns you choose, fill blanks from the other rows, and flag any column where values disagree — entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/csv-jufuku-toitsu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--ok:#2f6f4f;--ok-bg:#e8f2ec;--brk:#c0392b;--brk-bg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--ok:#7cc39c;--ok-bg:#1f3328;--brk:#e08a7a;--brk-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.45;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+label{font-size:.92rem}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:100%}
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:flex-start;gap:8px;margin-top:10px}
+.checkline input{width:auto;min-height:auto;margin-top:3px}
+.colList{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.colChip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:.88rem;background:var(--bg)}
+.colChip input{width:auto;min-height:auto}
+.colChip.active{border-color:var(--accent);background:var(--accent-bg)}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat .num{font-size:1.4rem;font-weight:700}
+.stat.ok .num{color:var(--ok)}
+.stat.warn .num{color:var(--brk)}
+.okBanner{padding:12px 14px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.scroll{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.val{max-width:320px;word-break:break-all}
+.conflictLine{display:block;margin:2px 0}
+.conflictCol{color:var(--brk);font-weight:600}
+.fillTag{color:var(--ok);font-size:.82rem}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール</h1>
+    <p class="sub" data-i="sub">名簿や顧客リストのCSVに同じ人が重複して複数行あるとき、氏名やメールアドレスなど指定したキー列で重複を検出します。空欄はほかの行の値で補い、値が食い違う列は一覧で知らせます。どちらの値が正しいかは自動で判断しません。ファイルはどこにも送信されません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p data-i="dropzoneText"><strong>ここにCSVをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSV・テキストファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+  <div class="checkline">
+    <input type="checkbox" id="headerCheck" checked>
+    <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（列の選択・結果には反映、統合の対象にはしない）</label>
+  </div>
+</section>
+
+<section class="card" id="encCard" style="display:none">
+  <h2 data-i="detectedLabel">検出した文字コード</h2>
+  <p id="encStatus" aria-live="polite"></p>
+  <div class="row">
+    <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+    <select id="encSelect">
+      <option value="utf-8">UTF-8</option>
+      <option value="shift_jis">Shift_JIS（CP932）</option>
+      <option value="euc-jp">EUC-JP</option>
+      <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+    </select>
+  </div>
+  <div class="note" id="warnBox"></div>
+</section>
+
+<section class="card" id="keyCard" style="display:none">
+  <h2 data-i="keyHeading">重複を判定する列を選ぶ</h2>
+  <p class="hint" data-i="keyHint">選んだ列（複数可）の値がすべて同じ行を「同じ人・同じデータ」の重複とみなします。氏名だけだと別人を誤って同一視する可能性があるため、メールアドレスや会員番号、または氏名＋生年月日など複数列の組み合わせがおすすめです。</p>
+  <div class="colList" id="colList"></div>
+  <div class="checkline">
+    <input type="checkbox" id="normalizeCheck" checked>
+    <label for="normalizeCheck" data-i="normalizeLabel">比較のときだけ、全角半角の違いと前後の空白を無視する（出力される値は元のまま変えません）</label>
+  </div>
+</section>
+
+<section class="card" id="resultCard" style="display:none">
+  <h2 data-i="resultHeading">検出結果</h2>
+  <p class="hint ja-only" id="noKeyNote">上で重複を判定する列を1つ以上選んでください。</p>
+  <p class="hint en-only" id="noKeyNoteEn" style="display:none">Choose one or more key columns above.</p>
+  <div id="resultBody" style="display:none">
+    <div class="statGrid">
+      <div class="stat"><div class="num" id="statRows">0</div><div data-i="statRowsLabel">対象の行数</div></div>
+      <div class="stat warn"><div class="num" id="statGroups">0</div><div data-i="statGroupsLabel">重複グループ数</div></div>
+      <div class="stat ok"><div class="num" id="statAfter">0</div><div data-i="statAfterLabel">統合後の行数</div></div>
+      <div class="stat"><div class="num" id="statFilled">0</div><div data-i="statFilledLabel">空欄を補ったセル数</div></div>
+      <div class="stat warn"><div class="num" id="statConflict">0</div><div data-i="statConflictLabel">値が食い違った列（要確認）</div></div>
+    </div>
+    <p id="okBanner" class="okBanner" style="display:none" data-i="okBanner">選んだ列で重複している行は見つかりませんでした。統合の必要はありません。</p>
+    <div id="groupBox" style="display:none">
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th data-i="thRows">元の行</th><th data-i="thKey">キーの値</th><th data-i="thDetail">補完・食い違いの内容</th>
+          </tr></thead>
+          <tbody id="groupBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="groupNote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="outCard" style="display:none">
+  <h2 data-i="outputHeading">ダウンロード設定</h2>
+  <div class="checkline">
+    <input type="checkbox" id="bomCheck" checked>
+    <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+  </div>
+  <p style="margin-top:16px"><button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">統合してCSVをダウンロード</button></p>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にCSVファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
+      <li>「重複を判定する列」で、氏名・メールアドレス・会員番号など、同じ人を特定できる列にチェックを入れます（複数選択可）。</li>
+      <li>選んだ列の値が全て一致する行をまとめて検出し、重複グループ数・統合後の行数・空欄を補ったセル数・食い違った列数が表示されます。</li>
+      <li>一覧で、どの行が統合されたか、どの列の値が食い違っていたかを確認します。</li>
+      <li>内容を確認したら「統合してCSVをダウンロード」を押します。</li>
+    </ol>
+    <h3>Q. 重複の統合は具体的に何をしますか？</h3>
+    <p>A. 選んだキー列が一致する複数行を1行にまとめます。各列について、どの行にも値が1つしかない場合はその値を使い、片方の行だけ空欄の場合はもう片方の値で埋めます。複数の行で値が違う（食い違っている）場合は、最初に見つかった値を仮に採用した上で、その列を一覧に表示して知らせます。</p>
+    <h3>Q. 値が食い違っている場合、どちらが正しいか判定してくれますか？</h3>
+    <p>A. いいえ。このツールはどちらが正しいかを判定しません。食い違った列と全ての値を一覧に表示するので、ダウンロード後に手元で確認・修正してください。誤った値をそのまま確定させないための設計です。</p>
+    <h3>Q. 「全角半角の違いを無視する」はどんな時に使いますか？</h3>
+    <p>A. 同じ人のメールアドレスや名前が、半角と全角、前後の空白の有無などの違いだけで別の行として登録されているときに有効です。チェックを入れると、比較のときだけ全角・半角を揃えて（Unicode正規化）前後の空白を取り除いた上で同一かどうかを判定します。実際に出力される値は元の表記のまま変更しません。チェックを外すと、1文字でも違えば別の行として扱います。</p>
+    <h3>Q. キー列は1つだけでも大丈夫ですか？</h3>
+    <p>A. 動作はしますが、氏名だけなど同姓同名が存在しうる列1つだけだと別人を誤って1行にまとめてしまう可能性があります。メールアドレスや会員番号のような一意性が高い列、またはキー列を複数（例：氏名＋生年月日）選ぶことをおすすめします。</p>
+    <h3>Q. 統合でまとまらなかった行の順番は変わりますか？</h3>
+    <p>A. 変わりません。重複していない行はそのままの順番で残り、重複した行は最初に出てきた行の位置に、統合された1行として置き換わります。</p>
+    <h3>Q. アップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・個人を特定しない方法で数えるGoatCounterの通信のみ発生し、入力内容は送られません）。</p>
+    <h3>Q. 大きなファイルは扱えますか？</h3>
+    <p>A. ブラウザのメモリ上で処理するため、数万行程度までを想定しています。あまりに大きいファイルでは動作が遅くなる場合があります。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop a CSV file into the box above, or click it to choose one.</li>
+      <li>Under "key columns", check the columns that identify the same person — a name, email address, or member ID (you can pick more than one).</li>
+      <li>Rows where every checked column matches are grouped as duplicates, and you'll see the duplicate group count, the row count after merging, how many blanks were filled, and how many columns disagreed.</li>
+      <li>Review the list to see which rows were merged and which columns had conflicting values.</li>
+      <li>Click "Merge and download CSV".</li>
+    </ol>
+    <h3>Q. What exactly does the merge do?</h3>
+    <p>A. Rows whose chosen key columns all match are combined into one row. For each column, if only one of the rows has a value, that value is used; if one row is blank and another has a value, the blank is filled from the other row. If two rows disagree with different non-blank values, the first value found is used provisionally and that column is listed so you can check it.</p>
+    <h3>Q. If values disagree, does it decide which one is correct?</h3>
+    <p>A. No. This tool never decides which value is correct. Every disagreeing column and all of its values are listed so you can review and fix them yourself after downloading — this is by design, so a wrong value is never silently locked in.</p>
+    <h3>Q. When should I use "ignore full/half-width differences and surrounding spaces"?</h3>
+    <p>A. Use it when the same person's email or name was entered as separate rows only because of full-width vs half-width characters, or stray leading/trailing spaces. With it checked, comparison (only) normalizes width (Unicode NFKC) and trims whitespace before matching; the values actually written to the output are never changed. With it unchecked, even a one-character difference is treated as a different row.</p>
+    <h3>Q. Is one key column enough?</h3>
+    <p>A. It works, but a single column like "name" alone can wrongly merge two different people who share a name. A column with high uniqueness (email, member ID) or a combination of columns (e.g. name + date of birth) is recommended.</p>
+    <h3>Q. Does the order of non-duplicate rows change?</h3>
+    <p>A. No. Rows without duplicates keep their original position. A group of duplicate rows is replaced by a single merged row at the position of the first occurrence.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded — everything is processed inside this browser (only an anonymous, cookie-free page-view count for this site is sent via GoatCounter; your input is never sent).</p>
+    <h3>Q. Can it handle large files?</h3>
+    <p>A. Everything runs in browser memory, so it's built for up to tens of thousands of rows. Very large files may run slowly.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../csv-trouble/">CSVのトラブル解決ガイド（症状から探す）</a> — 文字化け・結合できない・表記ゆれ・重複など、症状からCSV系ツールを選べる案内ページ。</li>
+      <li><a href="../csv-merge/">文字コードがバラバラな複数のCSVを結合できない：複数CSV結合ツール</a> — 複数のCSVファイルを1つに結合する段階で先に使うツール。結合後に本ツールで重複を統合できます。</li>
+      <li><a href="../csv-seiri/">全角半角・カナ・郵便番号の表記ゆれをまとめて統一：CSV書式統一ツール</a> — 統合前に列の表記を揃えておくと、本ツールでの重複検出の精度が上がります。</li>
+      <li><a href="../csv-master-replace/">CSVのコード→名称 一括変換ツール（対応表・マスタ結合）</a> — 別の対応表CSVと突き合わせて列を追加する、似た「複数CSVを1つにする」系のツール。</li>
+      <li><a href="../nenrei-ikkatsu/">名簿CSVの生年月日から満年齢・学年を一括計算</a> — 名簿CSVを扱う同系統のツール。重複統合後の名簿にも使えます。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../csv-trouble/">CSV Troubleshooting Guide</a> — Find the right CSV tool by symptom: mojibake, merge failures, inconsistent notation, duplicates and more.</li>
+      <li><a href="../csv-merge/">Multi-CSV Merge Tool</a> — Merge multiple CSV files first; then use this tool to merge duplicate rows within the result.</li>
+      <li><a href="../csv-seiri/">CSV Column Formatter</a> — Normalize notation before merging duplicates, for more accurate detection.</li>
+      <li><a href="../csv-master-replace/">CSV Code-to-Name Bulk Converter</a> — Another "combine with another CSV" tool, using a lookup table instead of duplicate keys.</li>
+      <li><a href="../nenrei-ikkatsu/">Roster CSV Age/School-Year Calculator</a> — Another roster-CSV tool; useful on the roster after merging duplicates here.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"重複の統合は具体的に何をしますか？","acceptedAnswer":{"@type":"Answer","text":"選んだキー列が一致する複数行を1行にまとめます。どの行にも値が1つしかない列はその値を使い、片方だけ空欄の列はもう片方の値で埋めます。値が食い違う列は最初に見つかった値を仮に採用し、一覧に表示して知らせます。"}},
+    {"@type":"Question","name":"値が食い違っている場合、どちらが正しいか判定してくれますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。どちらが正しいかは判定しません。食い違った列と全ての値を一覧に表示するので、ダウンロード後に手元で確認・修正してください。"}},
+    {"@type":"Question","name":"キー列は1つだけでも大丈夫ですか？","acceptedAnswer":{"@type":"Answer","text":"動作しますが、氏名だけなど同姓同名が存在しうる列1つだけだと別人を誤って1行にまとめる可能性があります。メールアドレスや会員番号、または複数列の組み合わせを推奨します。"}},
+    {"@type":"Question","name":"アップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・個人を特定しない方法で数えるGoatCounterの通信のみ発生します）。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var ENC_LABEL={
+  "utf-8":{ja:"UTF-8",en:"UTF-8"},
+  "shift_jis":{ja:"Shift_JIS（CP932）",en:"Shift_JIS (CP932)"},
+  "euc-jp":{ja:"EUC-JP",en:"EUC-JP"},
+  "iso-2022-jp":{ja:"ISO-2022-JP（JIS）",en:"ISO-2022-JP (JIS)"}
+};
+
+var T={
+ ja:{title:"名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール",
+  sub:"名簿や顧客リストのCSVに同じ人が重複して複数行あるとき、氏名やメールアドレスなど指定したキー列で重複を検出します。空欄はほかの行の値で補い、値が食い違う列は一覧で知らせます。どちらの値が正しいかは自動で判断しません。ファイルはどこにも送信されません。",
+  dropzoneText:"ここにCSVをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSV・テキストファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（列の選択・結果には反映、統合の対象にはしない）",
+  fileLabel:"ファイル",detectedLabel:"検出した文字コード",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  keyHeading:"重複を判定する列を選ぶ",
+  keyHint:"選んだ列（複数可）の値がすべて同じ行を「同じ人・同じデータ」の重複とみなします。氏名だけだと別人を誤って同一視する可能性があるため、メールアドレスや会員番号、または氏名＋生年月日など複数列の組み合わせがおすすめです。",
+  normalizeLabel:"比較のときだけ、全角半角の違いと前後の空白を無視する（出力される値は元のまま変えません）",
+  colFallback:"列",
+  resultHeading:"検出結果",
+  statRowsLabel:"対象の行数",statGroupsLabel:"重複グループ数",statAfterLabel:"統合後の行数",statFilledLabel:"空欄を補ったセル数",statConflictLabel:"値が食い違った列（要確認）",
+  okBanner:"選んだ列で重複している行は見つかりませんでした。統合の必要はありません。",
+  thRows:"元の行",thKey:"キーの値",thDetail:"補完・食い違いの内容",
+  groupNoteMore:"件中、先頭",groupNoteMore2:"件のみ表示しています（ダウンロードするファイルは全てのグループが統合されます）。",
+  fillTag:"件の空欄を補完",
+  conflictTag:"食い違い：",
+  outputHeading:"ダウンロード設定",
+  bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  downloadBtn:"統合してCSVをダウンロード",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Roster CSV Duplicate Merger — Detect by Key Columns, Merge into One Row",
+  sub:"When a roster or customer CSV lists the same person more than once, detect duplicates by the key columns you choose — a name, email address, and so on. Blanks are filled from the other duplicate rows, and any column where values disagree is flagged, never auto-resolved. Nothing is uploaded.",
+  dropzoneText:"Drag and drop a CSV here, or click to choose one",
+  dropzoneHint:"Works with CSV, TSV and plain text files. Everything happens on this device.",
+  headerLabel:"Treat the first row as a header (used for column labels and kept as-is; never merged)",
+  fileLabel:"File",detectedLabel:"Detected encoding",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  keyHeading:"Choose the key column(s) for detecting duplicates",
+  keyHint:"Rows where every checked column matches are treated as the same person. A name alone can mis-merge two different people with the same name — an email, member ID, or a combination such as name + date of birth is recommended.",
+  normalizeLabel:"For comparison only, ignore full/half-width differences and surrounding spaces (output values stay exactly as entered)",
+  colFallback:"Column",
+  resultHeading:"Scan results",
+  statRowsLabel:"Rows scanned",statGroupsLabel:"Duplicate groups",statAfterLabel:"Rows after merging",statFilledLabel:"Blanks filled",statConflictLabel:"Columns with disagreeing values",
+  okBanner:"No duplicate rows were found for the chosen columns — nothing needs merging.",
+  thRows:"Original rows",thKey:"Key value",thDetail:"What was filled / disagreed",
+  groupNoteMore:"Showing the first ",groupNoteMore2:" of all groups (the downloaded file merges every one).",
+  fillTag:" blank(s) filled",
+  conflictTag:"Disagreement: ",
+  outputHeading:"Download options",
+  bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  downloadBtn:"Merge and download CSV",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ---- encoding ---- */
+function tryDecode(bytes,label){
+  try{ return new TextDecoder(label,{fatal:true}).decode(bytes); }
+  catch(e){ return null; }
+}
+function hasBOM(bytes){ return bytes.length>=3 && bytes[0]===0xEF && bytes[1]===0xBB && bytes[2]===0xBF; }
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){
+    var t=tryDecode(bytes,order[i]);
+    if(t!==null) return {enc:order[i], ok:true};
+  }
+  return {enc:"utf-8", ok:false};
+}
+
+/* ---- CSV parse/serialize (quote-aware) ---- */
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue;}
+        inQ=false;i++;continue;
+      }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue;}
+    if(c===','){row.push(cur);cur="";i++;continue;}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n') i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function csvField(v){
+  v=String(v);
+  if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function serializeCSV(rows){
+  return rows.map(function(r){ return r.map(csvField).join(","); }).join("\r\n");
+}
+
+/* ---- dedup/merge logic ---- */
+function buildKey(row, keyCols, normalize){
+  return keyCols.map(function(i){
+    var v = row[i]!==undefined ? row[i] : "";
+    if(normalize){ v = v.normalize("NFKC").trim(); }
+    return v;
+  }).join("\u0001");
+}
+function mergeDuplicates(dataRows, keyCols, normalize){
+  var order=[], map=Object.create(null);
+  dataRows.forEach(function(row, idx){
+    var key = buildKey(row, keyCols, normalize);
+    if(!map[key]){ map[key]={rows:[], indices:[]}; order.push(key); }
+    map[key].rows.push(row);
+    map[key].indices.push(idx);
+  });
+  var outputRows=[], groups=[];
+  order.forEach(function(key){
+    var g=map[key];
+    if(g.rows.length===1){
+      outputRows.push(g.rows[0]);
+      return;
+    }
+    var maxCols=0;
+    g.rows.forEach(function(r){ maxCols=Math.max(maxCols, r.length); });
+    var merged=[], conflicts=[];
+    for(var c=0;c<maxCols;c++){
+      var distinct=[], firstNonEmpty=null;
+      g.rows.forEach(function(r){
+        var v = r[c]!==undefined ? r[c] : "";
+        if(v.trim()!==""){
+          if(firstNonEmpty===null) firstNonEmpty=v;
+          if(distinct.indexOf(v)===-1) distinct.push(v);
+        }
+      });
+      if(distinct.length===0){ merged[c]=""; }
+      else if(distinct.length===1){ merged[c]=distinct[0]; }
+      else { merged[c]=firstNonEmpty; conflicts.push({col:c, chosen:firstNonEmpty, values:distinct}); }
+    }
+    var filledCount=0;
+    for(var c2=0;c2<maxCols;c2++){
+      var orig = g.rows[0][c2]!==undefined ? g.rows[0][c2] : "";
+      if(orig.trim()==="" && merged[c2] && merged[c2].trim()!=="") filledCount++;
+    }
+    outputRows.push(merged);
+    groups.push({indices:g.indices, key:key, filledCount:filledCount, conflicts:conflicts, size:g.rows.length});
+  });
+  return {outputRows:outputRows, groups:groups};
+}
+
+/* ---- state ---- */
+var state={bytes:null, name:"", rows:[], enc:"utf-8", forcedFallback:false, keyCols:[], lastResult:null};
+
+function escTrunc(s,max){ s=String(s); max=max||80; var t = s.length>max ? s.slice(0,max)+"…" : s; return esc(t); }
+
+function headerArr(rows, hasHeader){
+  var n=0; for(var i=0;i<rows.length;i++) n=Math.max(n,rows[i].length);
+  if(hasHeader && rows[0]){
+    var out=[];
+    for(var j=0;j<n;j++){ var v=rows[0][j]; out.push(v!==undefined && v!=="" ? v : (T[lang].colFallback+(j+1))); }
+    return out;
+  }
+  var out2=[]; for(var k=0;k<n;k++) out2.push(T[lang].colFallback+(k+1));
+  return out2;
+}
+
+function renderColList(){
+  var hasHeader=$("headerCheck").checked;
+  var dataRows = hasHeader ? state.rows.slice(1) : state.rows.slice();
+  var headers = headerArr(state.rows, hasHeader);
+  var box=$("colList");
+  var prevSelected=state.keyCols.slice();
+  var html="";
+  for(var i=0;i<headers.length;i++){
+    var checked = prevSelected.indexOf(i)!==-1 ? "checked" : "";
+    html+='<label class="colChip'+(checked?" active":"")+'" data-idx="'+i+'">'+
+      '<input type="checkbox" data-idx="'+i+'" '+checked+'><span>'+escTrunc(headers[i],40)+'</span></label>';
+  }
+  box.innerHTML=html;
+  var chips=box.querySelectorAll('input[type=checkbox]');
+  for(var j=0;j<chips.length;j++){
+    chips[j].addEventListener("change", onKeyColsChange);
+  }
+  syncKeyColsFromDOM();
+  computeAndRender();
+}
+function syncKeyColsFromDOM(){
+  var chips=document.querySelectorAll('#colList input[type=checkbox]');
+  var sel=[];
+  for(var i=0;i<chips.length;i++){
+    var idx=parseInt(chips[i].getAttribute("data-idx"),10);
+    if(chips[i].checked){ sel.push(idx); chips[i].closest(".colChip").classList.add("active"); }
+    else { chips[i].closest(".colChip").classList.remove("active"); }
+  }
+  state.keyCols=sel;
+}
+function onKeyColsChange(){
+  syncKeyColsFromDOM();
+  computeAndRender();
+}
+
+function computeAndRender(){
+  if(!state.rows.length){ return; }
+  var hasHeader=$("headerCheck").checked;
+  var dataRows = hasHeader ? state.rows.slice(1) : state.rows.slice();
+  var headers = headerArr(state.rows, hasHeader);
+  var resultBody=$("resultBody");
+  var noKeyJa=$("noKeyNote"), noKeyEn=$("noKeyNoteEn");
+
+  if(!state.keyCols.length){
+    resultBody.style.display="none";
+    noKeyJa.style.display= lang==="en" ? "none" : "";
+    noKeyEn.style.display= lang==="en" ? "" : "none";
+    $("outCard").style.display="none";
+    $("downloadBtn").disabled=true;
+    state.lastResult=null;
+    return;
+  }
+  noKeyJa.style.display="none"; noKeyEn.style.display="none";
+  resultBody.style.display="";
+
+  var normalize=$("normalizeCheck").checked;
+  var result=mergeDuplicates(dataRows, state.keyCols, normalize);
+  state.lastResult={result:result, hasHeader:hasHeader, headers:headers};
+
+  $("statRows").textContent=dataRows.length;
+  $("statGroups").textContent=result.groups.length;
+  $("statAfter").textContent=result.outputRows.length;
+  var filledTotal=0, conflictCols=0;
+  result.groups.forEach(function(g){ filledTotal+=g.filledCount; conflictCols+=g.conflicts.length; });
+  $("statFilled").textContent=filledTotal;
+  $("statConflict").textContent=conflictCols;
+
+  var ok=$("okBanner"), groupBox=$("groupBox");
+  if(!result.groups.length){
+    ok.style.display=""; groupBox.style.display="none";
+    $("outCard").style.display="none"; $("downloadBtn").disabled=true;
+    return;
+  }
+  ok.style.display="none"; groupBox.style.display="";
+  $("outCard").style.display=""; $("downloadBtn").disabled=false;
+  renderGroupTable(result.groups, headers, hasHeader);
+}
+
+function renderGroupTable(groups, headers, hasHeader){
+  var max=150;
+  var shown=groups.slice(0,max);
+  var body="";
+  shown.forEach(function(g){
+    var rowNums=g.indices.map(function(i){ return i+1+(hasHeader?1:0); }).join(", ");
+    var keyVal=g.key.split("\u0001").join(" ／ ");
+    var detail="";
+    if(g.filledCount>0){
+      detail+='<span class="fillTag">'+g.filledCount+T[lang].fillTag+'</span>';
+    }
+    g.conflicts.forEach(function(cf){
+      var colName = headers[cf.col]!==undefined ? headers[cf.col] : (T[lang].colFallback+(cf.col+1));
+      detail+='<span class="conflictLine"><span class="conflictCol">'+escTrunc(colName,30)+'</span>: '+
+        cf.values.map(function(v){return escTrunc(v,40)}).join(" / ")+'</span>';
+    });
+    if(!detail) detail="—";
+    body+="<tr><td>"+esc(rowNums)+"</td><td class='val'>"+escTrunc(keyVal,80)+"</td><td class='val'>"+detail+"</td></tr>";
+  });
+  $("groupBody").innerHTML=body;
+  var note=$("groupNote");
+  if(groups.length>max){
+    note.textContent = T[lang].groupNoteMore + max + T[lang].groupNoteMore2;
+  } else {
+    note.textContent="";
+  }
+}
+
+function applyEncoding(enc, forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc);
+  var warn="";
+  if(t===null){
+    t=new TextDecoder(enc,{fatal:false}).decode(bytes);
+    warn=T[lang].warnReplace;
+  } else if(forcedFallback){
+    warn=T[lang].warnUnknown;
+  }
+  state.enc=enc; state.forcedFallback=forcedFallback;
+  state.rows=parseCSV(t);
+  var label=ENC_LABEL[enc]?ENC_LABEL[enc][lang]:enc;
+  $("encStatus").innerHTML="<span>"+esc(label)+"</span>";
+  $("warnBox").textContent=warn;
+  if(state.rows.length){
+    $("keyCard").style.display="";
+    renderColList();
+  } else {
+    $("keyCard").style.display="none";
+    $("resultCard").style.display="none";
+  }
+}
+
+function handleFile(file){
+  state.name=file.name;
+  state.keyCols=[];
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    $("resultCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc, !d.ok);
+  }).catch(function(){
+    $("fileInfo").textContent=T[lang].warnUnknown;
+  });
+}
+
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){
+  var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){
+  var f=e.target.files && e.target.files[0];
+  if(f) handleFile(f);
+});
+$("encSelect").addEventListener("change",function(){
+  if(state.bytes) applyEncoding(this.value,false);
+});
+$("headerCheck").addEventListener("change",function(){ if(state.rows.length) renderColList(); });
+$("normalizeCheck").addEventListener("change",function(){ if(state.rows.length) computeAndRender(); });
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.lastResult) return;
+  var hasHeader=state.lastResult.hasHeader;
+  var outputRows=state.lastResult.result.outputRows;
+  var finalRows = hasHeader ? [state.rows[0]].concat(outputRows) : outputRows;
+  var csvText=serializeCSV(finalRows);
+  var addBom=$("bomCheck").checked;
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes;
+  if(addBom){
+    bytes=new Uint8Array(encoded.length+3);
+    bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF;
+    bytes.set(encoded,3);
+  } else bytes=encoded;
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var base=(state.name||"file").replace(/\.[^.]+$/,"")||"file";
+  var outName=base+"_jufuku_toitsu.csv";
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=outName;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].textContent=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+    var label=ENC_LABEL[state.enc]?ENC_LABEL[state.enc][lang]:state.enc;
+    $("encStatus").innerHTML="<span>"+esc(label)+"</span>";
+  }
+  if(state.rows.length){ renderColList(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var i=0;i<langBtns.length;i++)langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
