@@ -66,6 +66,7 @@ html[lang=en] .en-only{display:block}
   <ol>
     <li><a href="#mojibake"><span class="ja-only">開くと文字化けする（□□□になる）</span><span class="en-only" style="display:none">It turns into mojibake when opened</span></a></li>
     <li><a href="#notation"><span class="ja-only">列の表記（全角半角・カナ・郵便番号・ハイフン）がバラバラ</span><span class="en-only" style="display:none">A column's notation is inconsistent</span></a></li>
+    <li><a href="#phone"><span class="ja-only">電話番号のハイフンの位置がバラバラ（市外局番の桁数が違う）</span><span class="en-only" style="display:none">Phone-number hyphens are inconsistent (area-code digit lengths differ)</span></a></li>
     <li><a href="#merge"><span class="ja-only">複数のCSVを結合できない</span><span class="en-only" style="display:none">Can't merge multiple CSV files</span></a></li>
     <li><a href="#split"><span class="ja-only">列の値ごとに複数ファイルへ分けたい</span><span class="en-only" style="display:none">Want to split by a column's value</span></a></li>
     <li><a href="#lookup"><span class="ja-only">コード列を名称などに一括変換したい</span><span class="en-only" style="display:none">Want to convert codes to names in bulk</span></a></li>
@@ -89,6 +90,14 @@ html[lang=en] .en-only{display:block}
   <h2 class="en-only" style="display:none">A column's notation is inconsistent</h2>
   <ul class="tools">
     <li><a href="../csv-seiri/">全角半角・カナ・郵便番号の表記ゆれをまとめて統一：CSV書式統一ツール</a><p class="ja-only">列ごとに「全角英数字→半角」「半角カナ→全角カナ」「郵便番号を123-4567に統一」「ハイフン類の統一」を選んで適用。</p><p class="en-only" style="display:none">Normalize full/half-width characters, katakana, postal codes and hyphen styles, column by column.</p></li>
+  </ul>
+</section>
+
+<section class="card" id="phone">
+  <h2 class="ja-only">電話番号のハイフンの位置がバラバラ（市外局番の桁数が違う）</h2>
+  <h2 class="en-only" style="display:none">Phone-number hyphens are inconsistent (area-code digit lengths differ)</h2>
+  <ul class="tools">
+    <li><a href="../denwa-toitsu/">電話番号のハイフンの位置がバラバラ：市外局番ごとに正しく一括統一するCSVツール</a><p class="ja-only">固定電話は市外局番ごとの正しい桁位置、携帯・フリーダイヤル・050のIP電話もそれぞれの桁ルールで自動判定してハイフンを打ち直す。桁数が合わない番号は変換せず一覧で知らせる。</p><p class="en-only" style="display:none">Rewrites the hyphen to the correct position based on area code, mobile, toll-free or VoIP rules — numbers with the wrong digit count are flagged instead of guessed.</p></li>
   </ul>
 </section>
 

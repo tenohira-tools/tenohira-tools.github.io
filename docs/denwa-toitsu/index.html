@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>電話番号のハイフンの位置がバラバラ：市外局番ごとに正しく一括統一するCSVツール | てのひらツール</title>
+<meta name="description" content="名簿CSVの電話番号列を一括でハイフン統一。固定電話は市外局番ごとに正しい桁位置、携帯・フリーダイヤル・050のIP電話もそれぞれの桁ルールで自動判定して03-1234-5678のように整えます。桁数が不正な番号は変換せず一覧で知らせるので誤変換なし。ファイルはサーバーに送信されません。Bulk-fix inconsistent hyphen placement in a roster CSV's phone column: fixed lines get the correct area-code split, and mobile/toll-free/VoIP numbers are handled too, entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/denwa-toitsu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--ok:#2f6f4f;--ok-bg:#e8f2ec;--brk:#c0392b;--brk-bg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--ok:#7cc39c;--ok-bg:#1f3328;--brk:#e08a7a;--brk-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.45;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+label{font-size:.92rem}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:100%}
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:flex-start;gap:8px;margin-top:10px}
+.checkline input{width:auto;min-height:auto;margin-top:3px}
+.colList{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.colChip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:.88rem;background:var(--bg)}
+.colChip input{width:auto;min-height:auto}
+.colChip.active{border-color:var(--accent);background:var(--accent-bg)}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px}
+.stat .num{font-size:1.4rem;font-weight:700}
+.stat.ok .num{color:var(--ok)}
+.stat.warn .num{color:var(--brk)}
+.okBanner{padding:12px 14px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.scroll{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.val{max-width:260px;word-break:break-all}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;margin-left:4px}
+.tagOk{background:var(--ok-bg);color:var(--ok)}
+.tagReview{background:var(--brk-bg);color:var(--brk)}
+.typeTag{color:var(--muted);font-size:.78rem}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">電話番号のハイフンの位置がバラバラ：市外局番ごとに正しく一括統一するCSVツール</h1>
+    <p class="sub" data-i="sub">名簿CSVの電話番号列（固定電話・携帯・フリーダイヤル・050のIP電話など）を、番号の種類と市外局番の桁数ルールに基づいて正しい位置でハイフン統一します。桁数が合わない・判定できない番号は変換せず一覧で知らせます。ファイルはどこにも送信されません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p data-i="dropzoneText"><strong>ここにCSVをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSV・テキストファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+  <div class="checkline">
+    <input type="checkbox" id="headerCheck" checked>
+    <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（列の選択・結果に反映、変換の対象にはしない）</label>
+  </div>
+</section>
+
+<section class="card" id="encCard" style="display:none">
+  <h2 data-i="detectedLabel">検出した文字コード</h2>
+  <p id="encStatus" aria-live="polite"></p>
+  <div class="row">
+    <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+    <select id="encSelect">
+      <option value="utf-8">UTF-8</option>
+      <option value="shift_jis">Shift_JIS（CP932）</option>
+      <option value="euc-jp">EUC-JP</option>
+      <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+    </select>
+  </div>
+  <div class="note" id="warnBox"></div>
+</section>
+
+<section class="card" id="keyCard" style="display:none">
+  <h2 data-i="keyHeading">ハイフンを統一する電話番号の列を選ぶ（複数可）</h2>
+  <p class="hint" data-i="keyHint">「電話」「TEL」「携帯」「FAX」などを含む見出しの列は自動でチェックされます。必要に応じて選び直してください。</p>
+  <div class="colList" id="colList"></div>
+</section>
+
+<section class="card" id="resultCard" style="display:none">
+  <h2 data-i="resultHeading">変換結果</h2>
+  <p class="hint ja-only" id="noKeyNote">上で電話番号の列を1つ以上選んでください。</p>
+  <p class="hint en-only" id="noKeyNoteEn" style="display:none">Choose one or more phone-number columns above.</p>
+  <div id="resultBody" style="display:none">
+    <div class="statGrid">
+      <div class="stat"><div class="num" id="statRows">0</div><div data-i="statRowsLabel">対象の件数</div></div>
+      <div class="stat ok"><div class="num" id="statChanged">0</div><div data-i="statChangedLabel">ハイフンを直した件数</div></div>
+      <div class="stat"><div class="num" id="statSame">0</div><div data-i="statSameLabel">すでに正しい表記</div></div>
+      <div class="stat warn"><div class="num" id="statReview">0</div><div data-i="statReviewLabel">要確認（変換せず維持）</div></div>
+    </div>
+    <p id="okBanner" class="okBanner" style="display:none" data-i="okBanner">選んだ列はすべてすでに正しいハイフン表記でした。変換の必要はありません。</p>
+    <div id="groupBox" style="display:none">
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th data-i="thRow">行</th><th data-i="thCol">列</th><th data-i="thBefore">元の値</th><th data-i="thAfter">結果</th>
+          </tr></thead>
+          <tbody id="groupBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="groupNote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="outCard" style="display:none">
+  <h2 data-i="outputHeading">ダウンロード設定</h2>
+  <div class="checkline">
+    <input type="checkbox" id="bomCheck" checked>
+    <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+  </div>
+  <p style="margin-top:16px"><button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">ハイフンを統一してCSVをダウンロード</button></p>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にCSVファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
+      <li>「電話番号の列」で、固定電話・携帯・FAXなど対象の列にチェックを入れます（複数選択可）。電話らしい見出しは自動でチェックされます。</li>
+      <li>対象の件数、ハイフンを直した件数、すでに正しかった件数、要確認（変換できなかった）件数が表示されます。</li>
+      <li>一覧で、どの値がどう変わったか、どの値が要確認かを確認します。</li>
+      <li>内容を確認したら「ハイフンを統一してCSVをダウンロード」を押します。</li>
+    </ol>
+    <h3>Q. どんな電話番号に対応していますか？</h3>
+    <p>A. 固定電話（市外局番の桁数は地域ごとに2〜5桁とバラバラ）、携帯電話（090/080/070）、050のIP電話、0120・0800のフリーダイヤル、0570のナビダイヤルなど、日本国内で使われる番号の構成パターンに対応しています。海外の電話番号（+1、+86など）は対象外です。</p>
+    <h3>Q. 全角半角やハイフンの統一ができる別ツール（CSV書式統一ツール）と何が違いますか？</h3>
+    <p>A. 別ツールの「ハイフン類の統一」は全角ハイフンや長音記号を半角の「-」に統一するだけで、ハイフンの位置自体は変えません。本ツールは市外局番や番号の種類ごとの正しい桁数ルールに基づいて、ハイフンを正しい位置に打ち直します（例：0466123456 → 0466-12-3456、0312345678 → 03-1234-5678）。表記の統一だけなら別ツールを、桁位置の補正まで必要なら本ツールをお使いください。</p>
+    <h3>Q. 桁数が合わない・判定できない番号はどうなりますか？</h3>
+    <p>A. 自動では変換せず、元の値をそのまま残して「要確認」に表示します。内線番号が付いている、桁数が極端に少ない・多い、文字が混ざっているなどの番号が対象です。ダウンロード後も元の値のままなので、安全に手元で確認・修正できます。</p>
+    <h3>Q. 先頭の0が消えている番号（Excelで数値として保存されていた等）も直せますか？</h3>
+    <p>A. はい。9012345678のように先頭の0が無い状態でも、残りの桁数と番号のパターンから判定できる場合は0を補って正しい形式（090-1234-5678）に変換します。</p>
+    <h3>Q. 固定電話・携帯・FAXなど複数の列をまとめて処理できますか？</h3>
+    <p>A. はい。列のチェックボックスで複数選択できます。選んだ列はすべて同じ基準で変換されます。</p>
+    <h3>Q. 一覧に表示される「種別」は何ですか？</h3>
+    <p>A. 固定電話・携帯・フリーダイヤルなど、番号から判定した種類を参考として表示しています。ダウンロードされるCSVの値には影響しません。</p>
+    <h3>Q. アップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・個人を特定しない方法で数えるGoatCounterの通信のみ発生し、入力内容は送られません）。電話番号の桁数ルールのデータもこのページ自体に埋め込まれており、判定のために外部へ問い合わせることはありません。</p>
+    <h3>Q. 大きなファイルは扱えますか？</h3>
+    <p>A. ブラウザのメモリ上で処理するため、数万行程度までを想定しています。あまりに大きいファイルでは動作が遅くなる場合があります。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop a CSV file into the box above, or click it to choose one.</li>
+      <li>Under "phone-number columns", check the columns to fix — fixed line, mobile, fax, etc. (you can pick more than one). Phone-like headers are checked automatically.</li>
+      <li>You'll see how many values were scanned, how many had their hyphens corrected, how many were already correct, and how many need review.</li>
+      <li>Review the list to see exactly what changed, and which values need a manual check.</li>
+      <li>Click "Unify hyphens and download CSV".</li>
+    </ol>
+    <h3>Q. Which kinds of phone numbers are supported?</h3>
+    <p>A. Fixed-line numbers (whose area code length varies by region, from 2 to 5 digits), mobile numbers (090/080/070), 050 VoIP numbers, 0120/0800 toll-free numbers, and 0570 "navi-dial" numbers — the number structures used within Japan. International numbers (+1, +86, etc.) are not handled.</p>
+    <h3>Q. How is this different from the general CSV formatter's "unify hyphen style"?</h3>
+    <p>A. That tool only converts full-width hyphens and dash-like characters to a half-width "-"; it never moves the hyphen's position. This tool rewrites the hyphen into the correct position based on the area code and number type (e.g. 0466123456 → 0466-12-3456, 0312345678 → 03-1234-5678). Use the other tool for style only; use this one when the digit grouping itself needs fixing.</p>
+    <h3>Q. What happens to numbers that can't be matched, or have the wrong digit count?</h3>
+    <p>A. They are left exactly as entered and listed under "needs review" instead of being guessed. This includes numbers with an extension, numbers that are too short or too long, and values containing letters. Your original value is never altered for these.</p>
+    <h3>Q. Can it fix numbers that lost a leading zero (e.g. saved as a number in Excel)?</h3>
+    <p>A. Yes. Even written as 9012345678 with no leading zero, if the remaining digits and pattern are recognizable it restores the zero and formats it as 090-1234-5678.</p>
+    <h3>Q. Can I process several columns at once (phone, mobile, fax)?</h3>
+    <p>A. Yes — check as many columns as you like; the same rules are applied to all of them.</p>
+    <h3>Q. What does the "type" shown in the list mean?</h3>
+    <p>A. It's a reference label (fixed line, mobile, toll-free, etc.) detected from the number. It has no effect on the value written to the downloaded CSV.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded — everything, including the phone-numbering-rule data itself, is bundled into this page and runs inside your browser (only an anonymous, cookie-free page-view count for this site is sent via GoatCounter; your input is never sent).</p>
+    <h3>Q. Can it handle large files?</h3>
+    <p>A. Everything runs in browser memory, so it's built for up to tens of thousands of rows. Very large files may run slowly.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../csv-trouble/">CSVのトラブル解決ガイド（症状から探す）</a> — 文字化け・結合できない・表記ゆれ・重複など、症状からCSV系ツールを選べる案内ページ。</li>
+      <li><a href="../csv-seiri/">全角半角・カナ・郵便番号の表記ゆれをまとめて統一：CSV書式統一ツール</a> — 全角半角やハイフン記号の見た目を揃えるツール。ハイフンの位置自体は変えないため、桁位置の補正は本ツールと使い分けてください。</li>
+      <li><a href="../csv-jufuku-toitsu/">名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール</a> — 電話番号の表記を揃えたあとに使うと、同じ人が別表記のまま重複判定から漏れることを防げます。</li>
+      <li><a href="../nenrei-ikkatsu/">名簿CSVの生年月日から満年齢・学年を一括計算</a> — 名簿CSVを扱う同系統のツール。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../csv-trouble/">CSV Troubleshooting Guide</a> — Find the right CSV tool by symptom: mojibake, merge failures, inconsistent notation, duplicates and more.</li>
+      <li><a href="../csv-seiri/">CSV Column Formatter</a> — Normalizes full/half-width characters and hyphen style, but never moves the hyphen's position — use this tool when the digit grouping itself is wrong.</li>
+      <li><a href="../csv-jufuku-toitsu/">Roster CSV Duplicate Merger</a> — Run this after unifying phone formatting, so the same person isn't missed as a duplicate due to formatting differences.</li>
+      <li><a href="../nenrei-ikkatsu/">Roster CSV Age/School-Year Calculator</a> — Another roster-CSV tool.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"どんな電話番号に対応していますか？","acceptedAnswer":{"@type":"Answer","text":"固定電話（市外局番の桁数は地域ごとに2〜5桁）、携帯電話（090/080/070）、050のIP電話、0120・0800のフリーダイヤル、0570のナビダイヤルなど、日本国内の番号構成パターンに対応しています。海外の電話番号は対象外です。"}},
+    {"@type":"Question","name":"全角半角やハイフンの統一ができる別ツールと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"別ツールの「ハイフン類の統一」は全角ハイフンを半角の「-」に統一するだけで位置は変えません。本ツールは市外局番や番号の種類ごとの桁数ルールに基づいて、ハイフンを正しい位置に打ち直します。"}},
+    {"@type":"Question","name":"桁数が合わない・判定できない番号はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"自動では変換せず、元の値をそのまま残して「要確認」に表示します。内線番号付きや桁数が極端な番号などが対象です。"}},
+    {"@type":"Question","name":"アップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、電話番号の桁数ルールのデータも含めてすべてこのブラウザの中だけで処理されます。"}}
+  ]
+}
+</script>
+<!--
+  Phone-number formatting rules (national format patterns and digit lengths for Japan)
+  are derived from the libphonenumber-js project's metadata:
+  https://github.com/catamphetamine/libphonenumber-js (MIT License)
+  Copyright (c) 2016 @catamphetamine <purecatamphetamine@gmail.com>
+  Only the core parsing/formatting logic and Japan-only metadata are bundled below
+  (minified, no network access, no other countries' data included).
+-->
+<script>
+(function(){
+"use strict";
+function j(e){"@babel/helpers - typeof";return j=typeof Symbol=="function"&&typeof Symbol.iterator=="symbol"?function(r){return typeof r}:function(r){return r&&typeof Symbol=="function"&&r.constructor===Symbol&&r!==Symbol.prototype?"symbol":typeof r},j(e)}function ge(e,r){for(var t=0;t<r.length;t++){var n=r[t];n.enumerable=n.enumerable||!1,n.configurable=!0,"value"in n&&(n.writable=!0),Object.defineProperty(e,n.key,n)}}function ir(e,r,t){return r&&ge(e.prototype,r),t&&ge(e,t),Object.defineProperty(e,"prototype",{writable:!1}),e}function ar(e,r){if(!(e instanceof r))throw new TypeError("Cannot call a class as a function")}function or(e,r){if(typeof r!="function"&&r!==null)throw new TypeError("Super expression must either be null or a function");e.prototype=Object.create(r&&r.prototype,{constructor:{value:e,writable:!0,configurable:!0}}),Object.defineProperty(e,"prototype",{writable:!1}),r&&E(e,r)}function ur(e){var r=ve();return function(){var n=I(e),i;if(r){var a=I(this).constructor;i=Reflect.construct(n,arguments,a)}else i=n.apply(this,arguments);return fr(this,i)}}function fr(e,r){if(r&&(j(r)==="object"||typeof r=="function"))return r;if(r!==void 0)throw new TypeError("Derived constructors may only return object or undefined");return de(e)}function de(e){if(e===void 0)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return e}function U(e){var r=typeof Map=="function"?new Map:void 0;return U=function(n){if(n===null||!lr(n))return n;if(typeof n!="function")throw new TypeError("Super expression must either be null or a function");if(typeof r<"u"){if(r.has(n))return r.get(n);r.set(n,i)}function i(){return T(n,arguments,I(this).constructor)}return i.prototype=Object.create(n.prototype,{constructor:{value:i,enumerable:!1,writable:!0,configurable:!0}}),E(i,n)},U(e)}function T(e,r,t){return ve()?T=Reflect.construct:T=function(i,a,o){var u=[null];u.push.apply(u,a);var l=Function.bind.apply(i,u),f=new l;return o&&E(f,o.prototype),f},T.apply(null,arguments)}function ve(){if(typeof Reflect>"u"||!Reflect.construct||Reflect.construct.sham)return!1;if(typeof Proxy=="function")return!0;try{return Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],function(){})),!0}catch{return!1}}function lr(e){return Function.toString.call(e).indexOf("[native code]")!==-1}function E(e,r){return E=Object.setPrototypeOf||function(n,i){return n.__proto__=i,n},E(e,r)}function I(e){return I=Object.setPrototypeOf?Object.getPrototypeOf:function(t){return t.__proto__||Object.getPrototypeOf(t)},I(e)}var h=(function(e){or(t,e);var r=ur(t);function t(n){var i;return ar(this,t),i=r.call(this,n),Object.setPrototypeOf(de(i),t.prototype),i.name=i.constructor.name,i}return ir(t)})(U(Error));var F=2,be=17,Pe=3,c="0-9\uFF10-\uFF19\u0660-\u0669\u06F0-\u06F9",sr="-\u2010-\u2015\u2212\u30FC\uFF0D",cr="\uFF0F/",mr="\uFF0E.",yr=" \xA0\xAD\u200B\u2060\u3000",hr="()\uFF08\uFF09\uFF3B\uFF3D\\[\\]",pr="~\u2053\u223C\uFF5E",_="".concat(sr).concat(cr).concat(mr).concat(yr).concat(hr).concat(pr),w="+\uFF0B";function G(e,r){e=e.split("-"),r=r.split("-");for(var t=e[0].split("."),n=r[0].split("."),i=0;i<3;i++){var a=Number(t[i]),o=Number(n[i]);if(a>o)return 1;if(o>a)return-1;if(!isNaN(a)&&isNaN(o))return 1;if(isNaN(a)&&!isNaN(o))return-1}return e[1]&&r[1]?e[1]>r[1]?1:e[1]<r[1]?-1:0:!e[1]&&r[1]?1:e[1]&&!r[1]?-1:0}var gr={}.constructor;function v(e){return e!=null&&e.constructor===gr}function $(e){"@babel/helpers - typeof";return $=typeof Symbol=="function"&&typeof Symbol.iterator=="symbol"?function(r){return typeof r}:function(r){return r&&typeof Symbol=="function"&&r.constructor===Symbol&&r!==Symbol.prototype?"symbol":typeof r},$(e)}function R(e,r){if(!(e instanceof r))throw new TypeError("Cannot call a class as a function")}function Ne(e,r){for(var t=0;t<r.length;t++){var n=r[t];n.enumerable=n.enumerable||!1,n.configurable=!0,"value"in n&&(n.writable=!0),Object.defineProperty(e,n.key,n)}}function L(e,r,t){return r&&Ne(e.prototype,r),t&&Ne(e,t),Object.defineProperty(e,"prototype",{writable:!1}),e}var dr="1.2.0",vr="1.7.35",_e=" ext. ",br=/^\d+$/,s=(function(){function e(r){R(this,e),xr(r),this.metadata=r,Ee.call(this,r)}return L(e,[{key:"getCountries",value:function(){return Object.keys(this.metadata.countries).filter(function(t){return t!=="001"})}},{key:"getCountryMetadata",value:function(t){return this.metadata.countries[t]}},{key:"nonGeographic",value:function(){if(!(this.v1||this.v2||this.v3))return this.metadata.nonGeographic||this.metadata.nonGeographical}},{key:"hasCountry",value:function(t){return this.getCountryMetadata(t)!==void 0}},{key:"hasCallingCode",value:function(t){if(this.getCountryCodesForCallingCode(t))return!0;if(this.nonGeographic()){if(this.nonGeographic()[t])return!0}else{var n=this.countryCallingCodes()[t];if(n&&n.length===1&&n[0]==="001")return!0}}},{key:"isNonGeographicCallingCode",value:function(t){return this.nonGeographic()?!!this.nonGeographic()[t]:!this.getCountryCodesForCallingCode(t)}},{key:"country",value:function(t){return this.selectNumberingPlan(t)}},{key:"selectNumberingPlan",value:function(t,n){if(t&&br.test(t)&&(n=t,t=null),t&&t!=="001"){if(!this.hasCountry(t))throw new Error("Unknown country: ".concat(t));this.numberingPlan=new xe(this.getCountryMetadata(t),this)}else if(n){if(!this.hasCallingCode(n))throw new Error("Unknown calling code: ".concat(n));this.numberingPlan=new xe(this.getNumberingPlanMetadata(n),this)}else this.numberingPlan=void 0;return this}},{key:"getCountryCodesForCallingCode",value:function(t){var n=this.countryCallingCodes()[t];if(n)return n.length===1&&n[0].length===3?void 0:n}},{key:"getCountryCodeForCallingCode",value:function(t){var n=this.getCountryCodesForCallingCode(t);if(n)return n[0]}},{key:"getNumberingPlanMetadata",value:function(t){var n=this.getCountryCodeForCallingCode(t);if(n)return this.getCountryMetadata(n);if(this.nonGeographic()){var i=this.nonGeographic()[t];if(i)return i}else{var a=this.countryCallingCodes()[t];if(a&&a.length===1&&a[0]==="001")return this.metadata.countries["001"]}}},{key:"countryCallingCode",value:function(){return this.numberingPlan.callingCode()}},{key:"IDDPrefix",value:function(){return this.numberingPlan.IDDPrefix()}},{key:"defaultIDDPrefix",value:function(){return this.numberingPlan.defaultIDDPrefix()}},{key:"nationalNumberPattern",value:function(){return this.numberingPlan.nationalNumberPattern()}},{key:"possibleLengths",value:function(){return this.numberingPlan.possibleLengths()}},{key:"formats",value:function(){return this.numberingPlan.formats()}},{key:"nationalPrefixForParsing",value:function(){return this.numberingPlan.nationalPrefixForParsing()}},{key:"nationalPrefixTransformRule",value:function(){return this.numberingPlan.nationalPrefixTransformRule()}},{key:"leadingDigits",value:function(){return this.numberingPlan.leadingDigits()}},{key:"hasTypes",value:function(){return this.numberingPlan.hasTypes()}},{key:"type",value:function(t){return this.numberingPlan.type(t)}},{key:"ext",value:function(){return this.numberingPlan.ext()}},{key:"countryCallingCodes",value:function(){return this.v1?this.metadata.country_phone_code_to_countries:this.metadata.country_calling_codes}},{key:"chooseCountryByCountryCallingCode",value:function(t){return this.selectNumberingPlan(t)}},{key:"hasSelectedNumberingPlan",value:function(){return this.numberingPlan!==void 0}}]),e})();var xe=(function(){function e(r,t){R(this,e),this.globalMetadataObject=t,this.metadata=r,Ee.call(this,t.metadata)}return L(e,[{key:"callingCode",value:function(){return this.metadata[0]}},{key:"getDefaultCountryMetadataForRegion",value:function(){return this.globalMetadataObject.getNumberingPlanMetadata(this.callingCode())}},{key:"IDDPrefix",value:function(){if(!(this.v1||this.v2))return this.metadata[1]}},{key:"defaultIDDPrefix",value:function(){if(!(this.v1||this.v2))return this.metadata[12]}},{key:"nationalNumberPattern",value:function(){return this.v1||this.v2?this.metadata[1]:this.metadata[2]}},{key:"possibleLengths",value:function(){if(!this.v1)return this.metadata[this.v2?2:3]}},{key:"_getFormats",value:function(t){return t[this.v1?2:this.v2?3:4]}},{key:"formats",value:function(){var t=this,n=this._getFormats(this.metadata)||this._getFormats(this.getDefaultCountryMetadataForRegion())||[];return n.map(function(i){return new Pr(i,t)})}},{key:"nationalPrefix",value:function(){return this.metadata[this.v1?3:this.v2?4:5]}},{key:"_getNationalPrefixFormattingRule",value:function(t){return t[this.v1?4:this.v2?5:6]}},{key:"nationalPrefixFormattingRule",value:function(){return this._getNationalPrefixFormattingRule(this.metadata)||this._getNationalPrefixFormattingRule(this.getDefaultCountryMetadataForRegion())}},{key:"_nationalPrefixForParsing",value:function(){return this.metadata[this.v1?5:this.v2?6:7]}},{key:"nationalPrefixForParsing",value:function(){return this._nationalPrefixForParsing()||this.nationalPrefix()}},{key:"nationalPrefixTransformRule",value:function(){return this.metadata[this.v1?6:this.v2?7:8]}},{key:"_getNationalPrefixIsOptionalWhenFormatting",value:function(){return!!this.metadata[this.v1?7:this.v2?8:9]}},{key:"nationalPrefixIsOptionalWhenFormattingInNationalFormat",value:function(){return this._getNationalPrefixIsOptionalWhenFormatting(this.metadata)||this._getNationalPrefixIsOptionalWhenFormatting(this.getDefaultCountryMetadataForRegion())}},{key:"leadingDigits",value:function(){return this.metadata[this.v1?8:this.v2?9:10]}},{key:"types",value:function(){return this.metadata[this.v1?9:this.v2?10:11]}},{key:"hasTypes",value:function(){return this.types()&&this.types().length===0?!1:!!this.types()}},{key:"type",value:function(t){if(this.hasTypes()&&Ce(this.types(),t))return new _r(Ce(this.types(),t),this)}},{key:"ext",value:function(){return this.v1||this.v2?_e:this.metadata[13]||_e}}]),e})(),Pr=(function(){function e(r,t){R(this,e),this._format=r,this.metadata=t}return L(e,[{key:"pattern",value:function(){return this._format[0]}},{key:"format",value:function(){return this._format[1]}},{key:"leadingDigitsPatterns",value:function(){return this._format[2]||[]}},{key:"nationalPrefixFormattingRule",value:function(){return this._format[3]||this.metadata.nationalPrefixFormattingRule()}},{key:"nationalPrefixIsOptionalWhenFormattingInNationalFormat",value:function(){return!!this._format[4]||this.metadata.nationalPrefixIsOptionalWhenFormattingInNationalFormat()}},{key:"nationalPrefixIsMandatoryWhenFormattingInNationalFormat",value:function(){return this.usesNationalPrefix()&&!this.nationalPrefixIsOptionalWhenFormattingInNationalFormat()}},{key:"usesNationalPrefix",value:function(){return!!(this.nationalPrefixFormattingRule()&&!Nr.test(this.nationalPrefixFormattingRule()))}},{key:"internationalFormat",value:function(){return this._format[5]||this.format()}}]),e})(),Nr=/^\(?\$1\)?$/,_r=(function(){function e(r,t){R(this,e),this.type=r,this.metadata=t}return L(e,[{key:"pattern",value:function(){return this.metadata.v1?this.type:this.type[0]}},{key:"possibleLengths",value:function(){if(!this.metadata.v1)return this.type[1]||this.metadata.possibleLengths()}}]),e})();function Ce(e,r){switch(r){case"FIXED_LINE":return e[0];case"MOBILE":return e[1];case"TOLL_FREE":return e[2];case"PREMIUM_RATE":return e[3];case"PERSONAL_NUMBER":return e[4];case"VOICEMAIL":return e[5];case"UAN":return e[6];case"PAGER":return e[7];case"VOIP":return e[8];case"SHARED_COST":return e[9]}}function xr(e){if(!e)throw new Error("[libphonenumber-js] `metadata` argument not passed. Check your arguments.");if(!v(e)||!v(e.countries))throw new Error("[libphonenumber-js] `metadata` argument was passed but it's not a valid metadata. Must be an object having `.countries` child object property. Got ".concat(v(e)?"an object of shape: { "+Object.keys(e).join(", ")+" }":"a "+Cr(e)+": "+e,"."))}var Cr=function(r){return $(r)};function b(e,r){if(r=new s(r),r.hasCountry(e))return r.country(e).countryCallingCode();throw new Error("Unknown country: ".concat(e))}function Oe(e,r){return r.countries.hasOwnProperty(e)}function Ee(e){var r=e.version;typeof r=="number"?(this.v1=r===1,this.v2=r===2,this.v3=r===3,this.v4=r===4):r?G(r,dr)===-1?this.v2=!0:G(r,vr)===-1?this.v3=!0:this.v4=!0:this.v1=!0}var Or=";ext=",x=function(r){return"([".concat(c,"]{1,").concat(r,"})")};function A(e){var r="20",t="15",n="9",i="6",a="[ \xA0\\t,]*",o="[:\\.\uFF0E]?[ \xA0\\t,-]*",u="#?",l="(?:e?xt(?:ensi(?:o\u0301?|\xF3))?n?|\uFF45?\uFF58\uFF54\uFF4E?|\u0434\u043E\u0431|anexo)",f="(?:[x\uFF58#\uFF03~\uFF5E]|int|\uFF49\uFF4E\uFF54)",y="[- ]+",g="[ \xA0\\t]*",p="(?:,{2}|;)",d=Or+x(r),O=a+l+o+x(r)+u,er=a+f+o+x(n)+u,rr=y+x(i)+"#",tr=g+p+o+x(t)+u,nr=g+"(?:,)+"+o+x(n)+u;return d+"|"+O+"|"+er+"|"+rr+"|"+tr+"|"+nr}var Er="["+c+"]{"+F+"}",Ir="["+w+"]{0,1}(?:["+_+"]*["+c+"]){3,}["+_+c+"]*",Fr=new RegExp("^["+w+"]{0,1}(?:["+_+"]*["+c+"]){1,2}$","i"),wr=Ir+"(?:"+A()+")?",Ar=new RegExp("^"+Er+"$|^"+wr+"$","i");function H(e){return e.length>=F&&Ar.test(e)}function Ie(e){return Fr.test(e)}var Fe=new RegExp("(?:"+A()+")$","i");function B(e){var r=e.search(Fe);if(r<0)return{};for(var t=e.slice(0,r),n=e.match(Fe),i=1;i<n.length;){if(n[i])return{number:t,ext:n[i]};i++}}var Sr={0:"0",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9","\uFF10":"0","\uFF11":"1","\uFF12":"2","\uFF13":"3","\uFF14":"4","\uFF15":"5","\uFF16":"6","\uFF17":"7","\uFF18":"8","\uFF19":"9","\u0660":"0","\u0661":"1","\u0662":"2","\u0663":"3","\u0664":"4","\u0665":"5","\u0666":"6","\u0667":"7","\u0668":"8","\u0669":"9","\u06F0":"0","\u06F1":"1","\u06F2":"2","\u06F3":"3","\u06F4":"4","\u06F5":"5","\u06F6":"6","\u06F7":"7","\u06F8":"8","\u06F9":"9"};function we(e){return Sr[e]}function Tr(e,r){var t=typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t)return(t=t.call(e)).next.bind(t);if(Array.isArray(e)||(t=Rr(e))||r&&e&&typeof e.length=="number"){t&&(e=t);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError(`Invalid attempt to iterate non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function Rr(e,r){if(e){if(typeof e=="string")return Ae(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return Ae(e,r)}}function Ae(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}function D(e){for(var r="",t=Tr(e.split("")),n;!(n=t()).done;){var i=n.value;r+=Lr(i,r)||""}return r}function Lr(e,r,t){if(e==="+"){if(r){typeof t=="function"&&t("end");return}return"+"}return we(e)}function Dr(e,r){var t=typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t)return(t=t.call(e)).next.bind(t);if(Array.isArray(e)||(t=Mr(e))||r&&e&&typeof e.length=="number"){t&&(e=t);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError(`Invalid attempt to iterate non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function Mr(e,r){if(e){if(typeof e=="string")return Se(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return Se(e,r)}}function Se(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}function V(e,r){for(var t=e.slice(),n=Dr(r),i;!(i=n()).done;){var a=i.value;e.indexOf(a)<0&&t.push(a)}return t.sort(function(o,u){return o-u})}function P(e,r){return Te(e,void 0,r)}function Te(e,r,t){var n=t.type(r),i=n&&n.possibleLengths()||t.possibleLengths();if(!i)return"IS_POSSIBLE";if(r==="FIXED_LINE_OR_MOBILE"){if(!t.type("FIXED_LINE"))return Te(e,"MOBILE",t);var a=t.type("MOBILE");a&&(i=V(i,a.possibleLengths()))}else if(r&&!n)return"INVALID_LENGTH";var o=e.length,u=i[0];return u===o?"IS_POSSIBLE":u>o?"TOO_SHORT":i[i.length-1]<o?"TOO_LONG":i.indexOf(o,1)>=0?"IS_POSSIBLE":"INVALID_LENGTH"}function X(e,r,t){if(r===void 0&&(r={}),t=new s(t),r.v2){if(!e.countryCallingCode)throw new Error("Invalid phone number object passed");t.selectNumberingPlan(e.countryCallingCode)}else{if(!e.phone)return!1;if(e.country){if(!t.hasCountry(e.country))throw new Error("Unknown country: ".concat(e.country));t.country(e.country)}else{if(!e.countryCallingCode)throw new Error("Invalid phone number object passed");t.selectNumberingPlan(e.countryCallingCode)}}if(t.possibleLengths())return W(e.phone||e.nationalNumber,t);if(e.countryCallingCode&&t.isNonGeographicCallingCode(e.countryCallingCode))return!0;throw new Error('Missing "possibleLengths" in metadata. Perhaps the metadata has been generated before v1.0.18.')}function W(e,r){return P(e,r)==="IS_POSSIBLE"}function m(e,r){return e=e||"",new RegExp("^(?:"+r+")$").test(e)}function kr(e,r){var t=typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t)return(t=t.call(e)).next.bind(t);if(Array.isArray(e)||(t=jr(e))||r&&e&&typeof e.length=="number"){t&&(e=t);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError(`Invalid attempt to iterate non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function jr(e,r){if(e){if(typeof e=="string")return Re(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return Re(e,r)}}function Re(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}var Ur=["MOBILE","PREMIUM_RATE","TOLL_FREE","SHARED_COST","VOIP","PERSONAL_NUMBER","PAGER","UAN","VOICEMAIL"];function N(e,r,t){if(r=r||{},!(!e.country&&!e.countryCallingCode)){t=new s(t),t.selectNumberingPlan(e.country,e.countryCallingCode);var n=r.v2?e.nationalNumber:e.phone;if(m(n,t.nationalNumberPattern())){if(Y(n,"FIXED_LINE",t))return t.type("MOBILE")&&t.type("MOBILE").pattern()===""||!t.type("MOBILE")||Y(n,"MOBILE",t)?"FIXED_LINE_OR_MOBILE":"FIXED_LINE";for(var i=kr(Ur),a;!(a=i()).done;){var o=a.value;if(Y(n,o,t))return o}}}}function Y(e,r,t){return r=t.type(r),!r||!r.pattern()||r.possibleLengths()&&r.possibleLengths().indexOf(e.length)<0?!1:m(e,r.pattern())}function K(e,r,t){if(r=r||{},t=new s(t),t.selectNumberingPlan(e.country,e.countryCallingCode),t.hasTypes())return N(e,r,t.metadata)!==void 0;var n=r.v2?e.nationalNumber:e.phone;return m(n,t.nationalNumberPattern())}function z(e,r,t){var n=new s(t),i=n.getCountryCodesForCallingCode(e);return i?i.filter(function(a){return Gr(r,a,t)}):[]}function Gr(e,r,t){var n=new s(t);return n.selectNumberingPlan(r),n.numberingPlan.possibleLengths().indexOf(e.length)>=0}function J(e){return e.replace(new RegExp("[".concat(_,"]+"),"g")," ").trim()}var $r=/(\$\d)/;function q(e,r,t){var n=t.useInternationalFormat,i=t.withNationalPrefix,a=t.carrierCode,o=t.metadata,u=e.replace(new RegExp(r.pattern()),n?r.internationalFormat():i&&r.nationalPrefixFormattingRule()?r.format().replace($r,r.nationalPrefixFormattingRule()):r.format());return n?J(u):u}var Hr=/^[\d]+(?:[~\u2053\u223C\uFF5E][\d]+)?$/;function Z(e,r,t){var n=new s(t);if(n.selectNumberingPlan(e,r),n.defaultIDDPrefix())return n.defaultIDDPrefix();if(Hr.test(n.IDDPrefix()))return n.IDDPrefix()}function Le(e){var r=e.number,t=e.ext;if(!r)return"";if(r[0]!=="+")throw new Error('"formatRFC3966()" expects "number" to be in E.164 format.');return"tel:".concat(r).concat(t?";ext="+t:"")}function Br(e,r){var t=typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t)return(t=t.call(e)).next.bind(t);if(Array.isArray(e)||(t=Vr(e))||r&&e&&typeof e.length=="number"){t&&(e=t);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError(`Invalid attempt to iterate non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function Vr(e,r){if(e){if(typeof e=="string")return De(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return De(e,r)}}function De(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}function Me(e,r){var t=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);r&&(n=n.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),t.push.apply(t,n)}return t}function ke(e){for(var r=1;r<arguments.length;r++){var t=arguments[r]!=null?arguments[r]:{};r%2?Me(Object(t),!0).forEach(function(n){Xr(e,n,t[n])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(t)):Me(Object(t)).forEach(function(n){Object.defineProperty(e,n,Object.getOwnPropertyDescriptor(t,n))})}return e}function Xr(e,r,t){return r in e?Object.defineProperty(e,r,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[r]=t,e}var je={formatExtension:function(r,t,n){return"".concat(r).concat(n.ext()).concat(t)}};function ee(e,r,t,n){if(t?t=ke(ke({},je),t):t=je,n=new s(n),e.country&&e.country!=="001"){if(!n.hasCountry(e.country))throw new Error("Unknown country: ".concat(e.country));n.country(e.country)}else if(e.countryCallingCode)n.selectNumberingPlan(e.countryCallingCode);else return e.phone||"";var i=n.countryCallingCode(),a=t.v2?e.nationalNumber:e.phone,o;switch(r){case"NATIONAL":return a?(o=M(a,e.carrierCode,"NATIONAL",n,t),Q(o,e.ext,n,t.formatExtension)):"";case"INTERNATIONAL":return a?(o=M(a,null,"INTERNATIONAL",n,t),o="+".concat(i," ").concat(o),Q(o,e.ext,n,t.formatExtension)):"+".concat(i);case"E.164":return"+".concat(i).concat(a);case"RFC3966":return Le({number:"+".concat(i).concat(a),ext:e.ext});case"IDD":if(!t.fromCountry)return;var u=Yr(a,e.carrierCode,i,t.fromCountry,n);return Q(u,e.ext,n,t.formatExtension);default:throw new Error('Unknown "format" argument passed to "formatNumber()": "'.concat(r,'"'))}}function M(e,r,t,n,i){var a=Wr(n.formats(),e);return a?q(e,a,{useInternationalFormat:t==="INTERNATIONAL",withNationalPrefix:!(a.nationalPrefixIsOptionalWhenFormattingInNationalFormat()&&i&&i.nationalPrefix===!1),carrierCode:r,metadata:n}):e}function Wr(e,r){for(var t=Br(e),n;!(n=t()).done;){var i=n.value;if(i.leadingDigitsPatterns().length>0){var a=i.leadingDigitsPatterns()[i.leadingDigitsPatterns().length-1];if(r.search(a)!==0)continue}if(m(r,i.pattern()))return i}}function Q(e,r,t,n){return r?n(e,r,t):e}function Yr(e,r,t,n,i){var a=b(n,i.metadata);if(a===t){var o=M(e,r,"NATIONAL",i);return t==="1"?t+" "+o:o}var u=Z(n,void 0,i.metadata);if(u)return"".concat(u," ").concat(t," ").concat(M(e,null,"INTERNATIONAL",i))}function Ue(e,r){var t=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);r&&(n=n.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),t.push.apply(t,n)}return t}function Ge(e){for(var r=1;r<arguments.length;r++){var t=arguments[r]!=null?arguments[r]:{};r%2?Ue(Object(t),!0).forEach(function(n){Kr(e,n,t[n])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(t)):Ue(Object(t)).forEach(function(n){Object.defineProperty(e,n,Object.getOwnPropertyDescriptor(t,n))})}return e}function Kr(e,r,t){return r in e?Object.defineProperty(e,r,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[r]=t,e}function zr(e,r){if(!(e instanceof r))throw new TypeError("Cannot call a class as a function")}function $e(e,r){for(var t=0;t<r.length;t++){var n=r[t];n.enumerable=n.enumerable||!1,n.configurable=!0,"value"in n&&(n.writable=!0),Object.defineProperty(e,n.key,n)}}function Jr(e,r,t){return r&&$e(e.prototype,r),t&&$e(e,t),Object.defineProperty(e,"prototype",{writable:!1}),e}var qr=!1,He=(function(){function e(r,t,n){if(zr(this,e),!r)throw new TypeError("`country` or `countryCallingCode` not passed");if(!t)throw new TypeError("`nationalNumber` not passed");if(!n)throw new TypeError("`metadata` not passed");var i=Qr(r,n),a=i.country,o=i.countryCallingCode;this.country=a,this.countryCallingCode=o,this.nationalNumber=t,this.number="+"+this.countryCallingCode+this.nationalNumber,this.getMetadata=function(){return n}}return Jr(e,[{key:"setExt",value:function(t){this.ext=t}},{key:"getPossibleCountries",value:function(){return this.country?[this.country]:z(this.countryCallingCode,this.nationalNumber,this.getMetadata())}},{key:"isPossible",value:function(){return X(this,{v2:!0},this.getMetadata())}},{key:"isValid",value:function(){return K(this,{v2:!0},this.getMetadata())}},{key:"isNonGeographic",value:function(){var t=new s(this.getMetadata());return t.isNonGeographicCallingCode(this.countryCallingCode)}},{key:"isEqual",value:function(t){return this.number===t.number&&this.ext===t.ext}},{key:"getType",value:function(){return N(this,{v2:!0},this.getMetadata())}},{key:"format",value:function(t,n){return ee(this,t,n?Ge(Ge({},n),{},{v2:!0}):{v2:!0},this.getMetadata())}},{key:"formatNational",value:function(t){return this.format("NATIONAL",t)}},{key:"formatInternational",value:function(t){return this.format("INTERNATIONAL",t)}},{key:"getURI",value:function(t){return this.format("RFC3966",t)}}]),e})();var Zr=function(r){return/^[A-Z]{2}$/.test(r)};function Qr(e,r){var t,n,i=new s(r);return Zr(e)?(t=e,i.selectNumberingPlan(t),n=i.countryCallingCode()):(n=e,qr&&i.isNonGeographicCallingCode(n)&&(t="001")),{country:t,countryCallingCode:n}}var et=new RegExp("(["+c+"])");function re(e,r,t,n){if(r){var i=new s(n);i.selectNumberingPlan(r,t);var a=new RegExp(i.IDDPrefix());if(e.search(a)===0){e=e.slice(e.match(a)[0].length);var o=e.match(et);if(!(o&&o[1]!=null&&o[1].length>0&&o[1]==="0"))return e}}}function te(e,r){if(e&&r.numberingPlan.nationalPrefixForParsing()){var t=new RegExp("^(?:"+r.numberingPlan.nationalPrefixForParsing()+")"),n=t.exec(e);if(n){var i,a,o=n.length-1,u=o>0&&n[o];if(r.nationalPrefixTransformRule()&&u)i=e.replace(t,r.nationalPrefixTransformRule()),o>1&&(a=n[1]);else{var l=n[0];i=e.slice(l.length),u&&(a=n[1])}var f;if(u){var y=e.indexOf(n[1]),g=e.slice(0,y);g===r.numberingPlan.nationalPrefix()&&(f=r.numberingPlan.nationalPrefix())}else f=n[0];return{nationalNumber:i,nationalPrefix:f,carrierCode:a}}}return{nationalNumber:e}}function C(e,r){var t=te(e,r),n=t.carrierCode,i=t.nationalNumber;if(i!==e){if(!rt(e,i,r))return{nationalNumber:e};if(r.possibleLengths()&&!tt(i,r))return{nationalNumber:e}}return{nationalNumber:i,carrierCode:n}}function rt(e,r,t){return!(m(e,t.nationalNumberPattern())&&!m(r,t.nationalNumberPattern()))}function tt(e,r){switch(P(e,r)){case"TOO_SHORT":case"INVALID_LENGTH":return!1;default:return!0}}function ne(e,r,t,n){var i=r?b(r,n):t;if(e.indexOf(i)===0){n=new s(n),n.selectNumberingPlan(r,t);var a=e.slice(i.length),o=C(a,n),u=o.nationalNumber,l=C(e,n),f=l.nationalNumber;if(!m(f,n.nationalNumberPattern())&&m(u,n.nationalNumberPattern())||P(f,n)==="TOO_LONG")return{countryCallingCode:i,number:a}}return{number:e}}function ie(e,r,t,n){if(!e)return{};var i;if(e[0]!=="+"){var a=re(e,r,t,n);if(a&&a!==e)i=!0,e="+"+a;else{if(r||t){var o=ne(e,r,t,n),u=o.countryCallingCode,l=o.number;if(u)return{countryCallingCodeSource:"FROM_NUMBER_WITHOUT_PLUS_SIGN",countryCallingCode:u,number:l}}return{number:e}}}if(e[1]==="0")return{};n=new s(n);for(var f=2;f-1<=Pe&&f<=e.length;){var y=e.slice(1,f);if(n.hasCallingCode(y))return n.selectNumberingPlan(y),{countryCallingCodeSource:i?"FROM_NUMBER_WITH_IDD":"FROM_NUMBER_WITH_PLUS_SIGN",countryCallingCode:y,number:e.slice(f)};f++}return{}}function nt(e,r){var t=typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t)return(t=t.call(e)).next.bind(t);if(Array.isArray(e)||(t=it(e))||r&&e&&typeof e.length=="number"){t&&(e=t);var n=0;return function(){return n>=e.length?{done:!0}:{done:!1,value:e[n++]}}}throw new TypeError(`Invalid attempt to iterate non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function it(e,r){if(e){if(typeof e=="string")return Be(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return Be(e,r)}}function Be(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}function ae(e,r){var t=r.countries,n=r.defaultCountry,i=r.metadata;i=new s(i);for(var a=nt(t),o;!(o=a()).done;){var u=o.value;if(i.country(u),i.leadingDigits()){if(e&&e.search(i.leadingDigits())===0)return u}else if(N({phone:e,country:u},void 0,i.metadata))return u}}var at=!1;function oe(e,r){var t=r.nationalNumber,n=r.defaultCountry,i=r.metadata;if(at&&i.isNonGeographicCallingCode(e))return"001";var a=i.getCountryCodesForCallingCode(e);if(a)return a.length===1?a[0]:ae(t,{countries:a,defaultCountry:n,metadata:i.metadata})}var fe="+",ot="[\\-\\.\\(\\)]?",Ve="(["+c+"]|"+ot+")",ut="^\\"+fe+Ve+"*["+c+"]"+Ve+"*$",ft=new RegExp(ut,"g"),ue=c,lt="["+ue+"]+((\\-)*["+ue+"])*",st="a-zA-Z",ct="["+st+"]+((\\-)*["+ue+"])*",mt="^("+lt+"\\.)*"+ct+"\\.?$",yt=new RegExp(mt,"g"),le="tel:",k=";phone-context=",Xe=";isub=";function se(e){var r=e.indexOf(k);if(r<0)return null;var t=r+k.length;if(t>=e.length)return"";var n=e.indexOf(";",t);return n>=0?e.substring(t,n):e.substring(t)}function We(e){return e===null?!0:e.length===0?!1:ft.test(e)||yt.test(e)}function ce(e,r){var t=r.extractFormattedPhoneNumber,n=se(e);if(!We(n))throw new h("NOT_A_NUMBER");var i;if(n===null)i=t(e)||"";else{i="",n.charAt(0)===fe&&(i+=n);var a=e.indexOf(le),o;a>=0?o=a+le.length:o=0;var u=e.indexOf(k);i+=e.substring(o,u)}var l=i.indexOf(Xe);if(l>0&&(i=i.substring(0,l)),i!=="")return i}var ht=250,pt=new RegExp("["+w+c+"]"),gt=new RegExp("[^"+c+"#]+$"),dt=!1;function me(e,r,t){if(r=r||{},t=new s(t),r.defaultCountry&&!t.hasCountry(r.defaultCountry))throw r.v2?new h("INVALID_COUNTRY"):new Error("Unknown country: ".concat(r.defaultCountry));var n=bt(e,r.v2,r.extract),i=n.number,a=n.ext,o=n.error;if(!i){if(r.v2)throw o==="TOO_SHORT"?new h("TOO_SHORT"):new h("NOT_A_NUMBER");return{}}var u=Nt(i,r.defaultCountry,r.defaultCallingCode,t),l=u.country,f=u.nationalNumber,y=u.countryCallingCode,g=u.countryCallingCodeSource,p=u.carrierCode;if(!t.hasSelectedNumberingPlan()){if(r.v2)throw new h("INVALID_COUNTRY");return{}}if(!f||f.length<F){if(r.v2)throw new h("TOO_SHORT");return{}}if(f.length>be){if(r.v2)throw new h("TOO_LONG");return{}}if(r.v2){var d=new He(y,f,t.metadata);return l&&(d.country=l),p&&(d.carrierCode=p),a&&(d.ext=a),d.__countryCallingCodeSource=g,d}var O=(r.extended?t.hasSelectedNumberingPlan():l)?m(f,t.nationalNumberPattern()):!1;return r.extended?{country:l,countryCallingCode:y,carrierCode:p,valid:O,possible:O?!0:!!(r.extended===!0&&t.possibleLengths()&&W(f,t)),phone:f,ext:a}:O?Pt(l,f,a):{}}function vt(e,r,t){if(e){if(e.length>ht){if(t)throw new h("TOO_LONG");return}if(r===!1)return e;var n=e.search(pt);if(!(n<0))return e.slice(n).replace(gt,"")}}function bt(e,r,t){var n=ce(e,{extractFormattedPhoneNumber:function(o){return vt(o,t,r)}});if(!n)return{};if(!H(n))return Ie(n)?{error:"TOO_SHORT"}:{};var i=B(n);return i.ext?i:{number:n}}function Pt(e,r,t){var n={country:e,phone:r};return t&&(n.ext=t),n}function Nt(e,r,t,n){var i=ie(D(e),r,t,n.metadata),a=i.countryCallingCodeSource,o=i.countryCallingCode,u=i.number,l;if(o)n.selectNumberingPlan(o);else if(u&&(r||t))n.selectNumberingPlan(r,t),r?l=r:dt&&n.isNonGeographicCallingCode(t)&&(l="001"),o=t||b(r,n.metadata);else return{};if(!u)return{countryCallingCodeSource:a,countryCallingCode:o};var f=C(D(u),n),y=f.nationalNumber,g=f.carrierCode,p=oe(o,{nationalNumber:y,defaultCountry:r,metadata:n});return p&&(l=p,p==="001"||n.country(l)),{country:l,countryCallingCode:o,countryCallingCodeSource:a,nationalNumber:y,carrierCode:g}}function Ye(e,r){var t=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);r&&(n=n.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),t.push.apply(t,n)}return t}function Ke(e){for(var r=1;r<arguments.length;r++){var t=arguments[r]!=null?arguments[r]:{};r%2?Ye(Object(t),!0).forEach(function(n){_t(e,n,t[n])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(t)):Ye(Object(t)).forEach(function(n){Object.defineProperty(e,n,Object.getOwnPropertyDescriptor(t,n))})}return e}function _t(e,r,t){return r in e?Object.defineProperty(e,r,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[r]=t,e}function ye(e,r,t){return me(e,Ke(Ke({},r),{},{v2:!0}),t)}function ze(e,r){var t=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);r&&(n=n.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),t.push.apply(t,n)}return t}function xt(e){for(var r=1;r<arguments.length;r++){var t=arguments[r]!=null?arguments[r]:{};r%2?ze(Object(t),!0).forEach(function(n){Ct(e,n,t[n])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(t)):ze(Object(t)).forEach(function(n){Object.defineProperty(e,n,Object.getOwnPropertyDescriptor(t,n))})}return e}function Ct(e,r,t){return r in e?Object.defineProperty(e,r,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[r]=t,e}function Ot(e,r){return wt(e)||Ft(e,r)||It(e,r)||Et()}function Et(){throw new TypeError(`Invalid attempt to destructure non-iterable instance.
+In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}function It(e,r){if(e){if(typeof e=="string")return Je(e,r);var t=Object.prototype.toString.call(e).slice(8,-1);if(t==="Object"&&e.constructor&&(t=e.constructor.name),t==="Map"||t==="Set")return Array.from(e);if(t==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t))return Je(e,r)}}function Je(e,r){(r==null||r>e.length)&&(r=e.length);for(var t=0,n=new Array(r);t<r;t++)n[t]=e[t];return n}function Ft(e,r){var t=e==null?null:typeof Symbol<"u"&&e[Symbol.iterator]||e["@@iterator"];if(t!=null){var n=[],i=!0,a=!1,o,u;try{for(t=t.call(e);!(i=(o=t.next()).done)&&(n.push(o.value),!(r&&n.length===r));i=!0);}catch(l){a=!0,u=l}finally{try{!i&&t.return!=null&&t.return()}finally{if(a)throw u}}return n}}function wt(e){if(Array.isArray(e))return e}function he(e){var r=Array.prototype.slice.call(e),t=Ot(r,4),n=t[0],i=t[1],a=t[2],o=t[3],u,l,f;if(typeof n=="string")u=n;else throw new TypeError("A text for parsing must be a string.");if(!i||typeof i=="string")o?(l=a,f=o):(l=void 0,f=a),i&&(l=xt({defaultCountry:i},l));else if(v(i))a?(l=i,f=a):f=i;else throw new Error("Invalid second argument: ".concat(i));return{text:u,options:l,metadata:f}}function qe(e,r){var t=Object.keys(e);if(Object.getOwnPropertySymbols){var n=Object.getOwnPropertySymbols(e);r&&(n=n.filter(function(i){return Object.getOwnPropertyDescriptor(e,i).enumerable})),t.push.apply(t,n)}return t}function Ze(e){for(var r=1;r<arguments.length;r++){var t=arguments[r]!=null?arguments[r]:{};r%2?qe(Object(t),!0).forEach(function(n){At(e,n,t[n])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(t)):qe(Object(t)).forEach(function(n){Object.defineProperty(e,n,Object.getOwnPropertyDescriptor(t,n))})}return e}function At(e,r,t){return r in e?Object.defineProperty(e,r,{value:t,enumerable:!0,configurable:!0,writable:!0}):e[r]=t,e}function pe(e,r,t){r&&r.defaultCountry&&!Oe(r.defaultCountry,t)&&(r=Ze(Ze({},r),{},{defaultCountry:void 0}));try{return ye(e,r,t)}catch(n){if(!(n instanceof h))throw n}}function S(){var e=he(arguments),r=e.text,t=e.options,n=e.metadata;return pe(r,t,n)}var Qe={version:4,country_calling_codes:{"81":["JP"]},countries:{JP:["81","010","00[1-9]\\d{6,14}|[257-9]\\d{9}|(?:00|[1-9]\\d\\d)\\d{6}",[8,9,10,11,12,13,14,15,16,17],[["(\\d{3})(\\d{3})(\\d{3})","$1-$2-$3",["(?:12|57|99)0"],"0$1"],["(\\d{4})(\\d)(\\d{4})","$1-$2-$3",["1(?:26|3[79]|4[56]|5[4-68]|6[3-5])|499|5(?:76|97)|746|8(?:3[89]|47|51)|9(?:80|9[16])","1(?:267|3(?:7[247]|9[278])|466|5(?:47|58|64)|6(?:3[245]|48|5[4-68]))|499[2468]|5(?:76|97)9|7468|8(?:3(?:8[7-9]|96)|477|51[2-9])|9(?:802|9(?:1[23]|69))|1(?:45|58)[67]","1(?:267|3(?:7[247]|9[278])|466|5(?:47|58|64)|6(?:3[245]|48|5[4-68]))|499[2468]|5(?:769|979[2-69])|7468|8(?:3(?:8[7-9]|96[2457-9])|477|51[2-9])|9(?:802|9(?:1[23]|69))|1(?:45|58)[67]"],"0$1"],["(\\d{2})(\\d{3})(\\d{4})","$1-$2-$3",["60"],"0$1"],["(\\d)(\\d{4})(\\d{4})","$1-$2-$3",["[36]|4(?:2[09]|7[01])","[36]|4(?:2(?:0|9[02-69])|7(?:0[019]|1))"],"0$1"],["(\\d{2})(\\d{3})(\\d{4})","$1-$2-$3",["1(?:1|5[45]|77|88|9[69])|2(?:2[1-37]|3[0-269]|4[59]|5|6[24]|7[1-358]|8[1369]|9[0-38])|4(?:[28][1-9]|3[0-57]|[45]|6[248]|7[2-579]|9[29])|5(?:2|3[0459]|4[0-369]|5[29]|8[02389]|9[0-389])|7(?:2[02-46-9]|34|[58]|6[0249]|7[57]|9[2-6])|8(?:2[124589]|3[26-9]|49|51|6|7[0-468]|8[68]|9[019])|9(?:[23][1-9]|4[15]|5[138]|6[1-3]|7[156]|8[189]|9[1-489])","1(?:1|5(?:4[018]|5[017])|77|88|9[69])|2(?:2(?:[127]|3[014-9])|3[0-269]|4[59]|5(?:[1-3]|5[0-69]|9[19])|62|7(?:[1-35]|8[0189])|8(?:[16]|3[0134]|9[0-5])|9(?:[028]|17))|4(?:2(?:[13-79]|8[014-6])|3[0-57]|[45]|6[248]|7[2-47]|8[1-9]|9[29])|5(?:2|3(?:[045]|9[0-8])|4[0-369]|5[29]|8[02389]|9[0-3])|7(?:2[02-46-9]|34|[58]|6[0249]|7[57]|9(?:[23]|4[0-59]|5[01569]|6[0167]))|8(?:2(?:[1258]|4[0-39]|9[0-2469])|3(?:[29]|60)|49|51|6(?:[0-24]|36|5[0-3589]|7[23]|9[01459])|7[0-468]|8[68])|9(?:[23][1-9]|4[15]|5[138]|6[1-3]|7[156]|8[189]|9(?:[1289]|3[34]|4[0178]))|(?:264|837)[016-9]|2(?:57|93)[015-9]|(?:25[0468]|422|838)[01]|(?:47[59]|59[89]|8(?:6[68]|9))[019]","1(?:1|5(?:4[018]|5[017])|77|88|9[69])|2(?:2[127]|3[0-269]|4[59]|5(?:[1-3]|5[0-69]|9(?:17|99))|6(?:2|4[016-9])|7(?:[1-35]|8[0189])|8(?:[16]|3[0134]|9[0-5])|9(?:[028]|17))|4(?:2(?:[13-79]|8[014-6])|3[0-57]|[45]|6[248]|7[2-47]|9[29])|5(?:2|3(?:[045]|9(?:[0-58]|6[4-9]|7[0-35689]))|4[0-369]|5[29]|8[02389]|9[0-3])|7(?:2[02-46-9]|34|[58]|6[0249]|7[57]|9(?:[23]|4[0-59]|5[01569]|6[0167]))|8(?:2(?:[1258]|4[0-39]|9[0169])|3(?:[29]|60|7(?:[017-9]|6[6-8]))|49|51|6(?:[0-24]|36[2-57-9]|5(?:[0-389]|5[23])|6(?:[01]|9[178])|7(?:2[2-468]|3[78])|9[0145])|7[0-468]|8[68])|9(?:4[15]|5[138]|7[156]|8[189]|9(?:[1289]|3(?:31|4[357])|4[0178]))|(?:8294|96)[1-3]|2(?:57|93)[015-9]|(?:223|8699)[014-9]|(?:25[0468]|422|838)[01]|(?:48|8292|9[23])[1-9]|(?:47[59]|59[89]|8(?:68|9))[019]"],"0$1"],["(\\d{3})(\\d{2})(\\d{4})","$1-$2-$3",["[14]|[289][2-9]|5[3-9]|7[2-4679]"],"0$1"],["(\\d{3})(\\d{3})(\\d{4})","$1-$2-$3",["800"],"0$1"],["(\\d{2})(\\d{4})(\\d{4})","$1-$2-$3",["[257-9]"],"0$1"]],"0",0,"(000[259]\\d{6})$|(?:(?:003768)0?)|0","$1",0,0,[["(?:1(?:1[235-8]|2[3-6]|3[3-9]|4[2-6]|[58][2-8]|6[2-7]|7[2-9]|9[1-9])|(?:2[2-9]|[36][1-9])\\d|4(?:[2-578]\\d|6[02-8]|9[2-59])|5(?:[2-589]\\d|6[1-9]|7[2-8])|7(?:[25-9]\\d|3[4-9]|4[02-9])|8(?:[2679]\\d|3[2-9]|4[5-9]|5[1-9]|8[03-9])|9(?:[2-58]\\d|[679][1-9]))\\d{6}",[9]],["[7-9]0[1-9]\\d{7}",[10]],["00777(?:[01]|5\\d)\\d\\d|(?:00(?:7778|882[1245])|(?:120|800\\d)\\d\\d)\\d{4}|00(?:37|66|78)\\d{6,13}"],["990\\d{6}",[9]],["60\\d{7}",[9]],0,["570\\d{6}",[9]],["20\\d{8}",[10]],["50[1-9]\\d{7}",[10]]]]}};function Tt(e){if(typeof e!="string")return{kind:"empty"};var r=e.trim();if(r==="")return{kind:"empty"};var t;try{t=S(r,"JP",Qe)}catch{t=null}return t&&t.isValid()?{kind:"ok",formatted:t.formatNational(),type:t.getType()||""}:{kind:"review"}}window.tenohiraFormatJPPhone=Tt;
+})();
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var ENC_LABEL={
+  "utf-8":{ja:"UTF-8",en:"UTF-8"},
+  "shift_jis":{ja:"Shift_JIS（CP932）",en:"Shift_JIS (CP932)"},
+  "euc-jp":{ja:"EUC-JP",en:"EUC-JP"},
+  "iso-2022-jp":{ja:"ISO-2022-JP（JIS）",en:"ISO-2022-JP (JIS)"}
+};
+
+var TYPE_LABEL={
+  FIXED_LINE:{ja:"固定電話",en:"Fixed line"},
+  MOBILE:{ja:"携帯",en:"Mobile"},
+  TOLL_FREE:{ja:"フリーダイヤル",en:"Toll-free"},
+  UAN:{ja:"ナビダイヤル等",en:"UAN"},
+  VOIP:{ja:"IP電話(050)",en:"VoIP (050)"},
+  PAGER:{ja:"ポケベル",en:"Pager"},
+  PREMIUM_RATE:{ja:"有料番号",en:"Premium rate"},
+  PERSONAL_NUMBER:{ja:"パーソナル番号",en:"Personal number"},
+  SHARED_COST:{ja:"共通料金",en:"Shared cost"},
+  VOICEMAIL:{ja:"ボイスメール",en:"Voicemail"}
+};
+
+var T={
+ ja:{title:"電話番号のハイフンの位置がバラバラ：市外局番ごとに正しく一括統一するCSVツール",
+  sub:"名簿CSVの電話番号列（固定電話・携帯・フリーダイヤル・050のIP電話など）を、番号の種類と市外局番の桁数ルールに基づいて正しい位置でハイフン統一します。桁数が合わない・判定できない番号は変換せず一覧で知らせます。ファイルはどこにも送信されません。",
+  dropzoneText:"ここにCSVをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSV・テキストファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（列の選択・結果に反映、変換の対象にはしない）",
+  fileLabel:"ファイル",detectedLabel:"検出した文字コード",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  keyHeading:"ハイフンを統一する電話番号の列を選ぶ（複数可）",
+  keyHint:"「電話」「TEL」「携帯」「FAX」などを含む見出しの列は自動でチェックされます。必要に応じて選び直してください。",
+  colFallback:"列",
+  resultHeading:"変換結果",
+  statRowsLabel:"対象の件数",statChangedLabel:"ハイフンを直した件数",statSameLabel:"すでに正しい表記",statReviewLabel:"要確認（変換せず維持）",
+  okBanner:"選んだ列はすべてすでに正しいハイフン表記でした。変換の必要はありません。",
+  thRow:"行",thCol:"列",thBefore:"元の値",thAfter:"結果",
+  groupNoteMore:"件中、先頭",groupNoteMore2:"件のみ表示しています（ダウンロードするファイルは全件に適用されます）。",
+  reviewTag:"要確認",
+  outputHeading:"ダウンロード設定",
+  bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  downloadBtn:"ハイフンを統一してCSVをダウンロード",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Inconsistent Phone-Number Hyphens — Fix the Digit Grouping by Area Code (CSV)",
+  sub:"Unifies the phone-number columns in a roster CSV (fixed line, mobile, toll-free, 050 VoIP, etc.), placing the hyphen at the correct position based on the number's type and area code. Numbers with the wrong digit count, or that can't be matched, are flagged instead of guessed. Nothing is uploaded.",
+  dropzoneText:"Drag and drop a CSV here, or click to choose one",
+  dropzoneHint:"Works with CSV, TSV and plain text files. Everything happens on this device.",
+  headerLabel:"Treat the first row as a header (used for column labels and kept as-is; never converted)",
+  fileLabel:"File",detectedLabel:"Detected encoding",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  keyHeading:"Choose the phone-number column(s) to unify",
+  keyHint:"Columns whose header contains words like \"phone\", \"tel\", \"mobile\" or \"fax\" are checked automatically — adjust as needed.",
+  colFallback:"Column",
+  resultHeading:"Results",
+  statRowsLabel:"Values scanned",statChangedLabel:"Hyphens corrected",statSameLabel:"Already correct",statReviewLabel:"Needs review (left as-is)",
+  okBanner:"Every value in the chosen columns already had correct hyphens — nothing to convert.",
+  thRow:"Row",thCol:"Column",thBefore:"Original",thAfter:"Result",
+  groupNoteMore:"Showing the first ",groupNoteMore2:" of all matches (the downloaded file applies to every one).",
+  reviewTag:"Needs review",
+  outputHeading:"Download options",
+  bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  downloadBtn:"Unify hyphens and download CSV",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ---- encoding ---- */
+function tryDecode(bytes,label){
+  try{ return new TextDecoder(label,{fatal:true}).decode(bytes); }
+  catch(e){ return null; }
+}
+function hasBOM(bytes){ return bytes.length>=3 && bytes[0]===0xEF && bytes[1]===0xBB && bytes[2]===0xBF; }
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){
+    var t=tryDecode(bytes,order[i]);
+    if(t!==null) return {enc:order[i], ok:true};
+  }
+  return {enc:"utf-8", ok:false};
+}
+
+/* ---- CSV parse/serialize (quote-aware) ---- */
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue;}
+        inQ=false;i++;continue;
+      }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue;}
+    if(c===','){row.push(cur);cur="";i++;continue;}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n') i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function csvField(v){
+  v=String(v);
+  if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function serializeCSV(rows){
+  return rows.map(function(r){ return r.map(csvField).join(","); }).join("\r\n");
+}
+
+/* ---- phone conversion logic ---- */
+var PHONE_HEADER_RE=/(電話|ＴＥＬ|tel|phone|携帯|ケータイ|モバイル|mobile|fax|ＦＡＸ|ファックス)/i;
+
+function classifyCell(raw){
+  var r = window.tenohiraFormatJPPhone(raw);
+  return r;
+}
+
+function convertAll(dataRows, cols){
+  var items=[]; // {rowIdx, colIdx, before, after, type, status: 'changed'|'same'|'review'}
+  var changed=0, same=0, review=0, total=0;
+  dataRows.forEach(function(row, rIdx){
+    cols.forEach(function(cIdx){
+      var raw = row[cIdx]!==undefined ? row[cIdx] : "";
+      var res = classifyCell(raw);
+      if(res.kind==="empty") return;
+      total++;
+      if(res.kind==="review"){
+        review++;
+        items.push({rowIdx:rIdx, colIdx:cIdx, before:raw, after:null, type:"", status:"review"});
+        return;
+      }
+      if(res.formatted === raw.trim()){
+        same++;
+      } else {
+        changed++;
+        items.push({rowIdx:rIdx, colIdx:cIdx, before:raw, after:res.formatted, type:res.type||"", status:"changed"});
+      }
+    });
+  });
+  return {items:items, changed:changed, same:same, review:review, total:total};
+}
+
+/* ---- state ---- */
+var state={bytes:null, name:"", rows:[], enc:"utf-8", forcedFallback:false, cols:[], lastResult:null, autoApplied:false};
+
+function escTrunc(s,max){ s=String(s); max=max||80; var t = s.length>max ? s.slice(0,max)+"…" : s; return esc(t); }
+
+function headerArr(rows, hasHeader){
+  var n=0; for(var i=0;i<rows.length;i++) n=Math.max(n,rows[i].length);
+  if(hasHeader && rows[0]){
+    var out=[];
+    for(var j=0;j<n;j++){ var v=rows[0][j]; out.push(v!==undefined && v!=="" ? v : (T[lang].colFallback+(j+1))); }
+    return out;
+  }
+  var out2=[]; for(var k=0;k<n;k++) out2.push(T[lang].colFallback+(k+1));
+  return out2;
+}
+
+function renderColList(){
+  var hasHeader=$("headerCheck").checked;
+  var headers = headerArr(state.rows, hasHeader);
+  var box=$("colList");
+  var prevSelected=state.cols.slice();
+  var html="";
+  for(var i=0;i<headers.length;i++){
+    var autoCheck = (!state.autoApplied) && hasHeader && PHONE_HEADER_RE.test(headers[i]);
+    var checked = prevSelected.length ? (prevSelected.indexOf(i)!==-1) : autoCheck;
+    html+='<label class="colChip'+(checked?" active":"")+'" data-idx="'+i+'">'+
+      '<input type="checkbox" data-idx="'+i+'" '+(checked?"checked":"")+'><span>'+escTrunc(headers[i],40)+'</span></label>';
+  }
+  box.innerHTML=html;
+  state.autoApplied=true;
+  var chips=box.querySelectorAll('input[type=checkbox]');
+  for(var j=0;j<chips.length;j++){
+    chips[j].addEventListener("change", onColsChange);
+  }
+  syncColsFromDOM();
+  computeAndRender();
+}
+function syncColsFromDOM(){
+  var chips=document.querySelectorAll('#colList input[type=checkbox]');
+  var sel=[];
+  for(var i=0;i<chips.length;i++){
+    var idx=parseInt(chips[i].getAttribute("data-idx"),10);
+    if(chips[i].checked){ sel.push(idx); chips[i].closest(".colChip").classList.add("active"); }
+    else { chips[i].closest(".colChip").classList.remove("active"); }
+  }
+  state.cols=sel;
+}
+function onColsChange(){
+  syncColsFromDOM();
+  computeAndRender();
+}
+
+function computeAndRender(){
+  if(!state.rows.length){ return; }
+  var hasHeader=$("headerCheck").checked;
+  var dataRows = hasHeader ? state.rows.slice(1) : state.rows.slice();
+  var headers = headerArr(state.rows, hasHeader);
+  var resultBody=$("resultBody");
+  var noKeyJa=$("noKeyNote"), noKeyEn=$("noKeyNoteEn");
+
+  if(!state.cols.length){
+    resultBody.style.display="none";
+    noKeyJa.style.display= lang==="en" ? "none" : "";
+    noKeyEn.style.display= lang==="en" ? "" : "none";
+    $("outCard").style.display="none";
+    $("downloadBtn").disabled=true;
+    state.lastResult=null;
+    return;
+  }
+  noKeyJa.style.display="none"; noKeyEn.style.display="none";
+  resultBody.style.display="";
+
+  var result=convertAll(dataRows, state.cols);
+  state.lastResult={result:result, hasHeader:hasHeader, headers:headers, dataRows:dataRows};
+
+  $("statRows").textContent=result.total;
+  $("statChanged").textContent=result.changed;
+  $("statSame").textContent=result.same;
+  $("statReview").textContent=result.review;
+
+  var ok=$("okBanner"), groupBox=$("groupBox");
+  if(!result.items.length){
+    ok.style.display=""; groupBox.style.display="none";
+    $("outCard").style.display = result.total>0 ? "" : "none";
+    $("downloadBtn").disabled = result.total<=0;
+    return;
+  }
+  ok.style.display="none"; groupBox.style.display="";
+  $("outCard").style.display=""; $("downloadBtn").disabled=false;
+  renderTable(result.items, headers, hasHeader);
+}
+
+function renderTable(items, headers, hasHeader){
+  var max=250;
+  var shown=items.slice(0,max);
+  var body="";
+  shown.forEach(function(it){
+    var rowNum = it.rowIdx+1+(hasHeader?1:0);
+    var colName = headers[it.colIdx]!==undefined ? headers[it.colIdx] : (T[lang].colFallback+(it.colIdx+1));
+    var after;
+    if(it.status==="review"){
+      after='<span class="tag tagReview">'+T[lang].reviewTag+'</span>';
+    } else {
+      var typeLbl = it.type && TYPE_LABEL[it.type] ? TYPE_LABEL[it.type][lang] : "";
+      after=esc(it.after)+(typeLbl?' <span class="typeTag">'+esc(typeLbl)+'</span>':'')+' <span class="tag tagOk">OK</span>';
+    }
+    body+="<tr><td>"+rowNum+"</td><td class='val'>"+escTrunc(colName,30)+"</td><td class='val'>"+escTrunc(it.before,40)+"</td><td class='val'>"+after+"</td></tr>";
+  });
+  $("groupBody").innerHTML=body;
+  var note=$("groupNote");
+  if(items.length>max){
+    note.textContent = T[lang].groupNoteMore + max + T[lang].groupNoteMore2;
+  } else {
+    note.textContent="";
+  }
+}
+
+function applyEncoding(enc, forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc);
+  var warn="";
+  if(t===null){
+    t=new TextDecoder(enc,{fatal:false}).decode(bytes);
+    warn=T[lang].warnReplace;
+  } else if(forcedFallback){
+    warn=T[lang].warnUnknown;
+  }
+  state.enc=enc; state.forcedFallback=forcedFallback;
+  state.rows=parseCSV(t);
+  var label=ENC_LABEL[enc]?ENC_LABEL[enc][lang]:enc;
+  $("encStatus").innerHTML="<span>"+esc(label)+"</span>";
+  $("warnBox").textContent=warn;
+  if(state.rows.length){
+    $("keyCard").style.display="";
+    renderColList();
+  } else {
+    $("keyCard").style.display="none";
+    $("resultCard").style.display="none";
+  }
+}
+
+function handleFile(file){
+  state.name=file.name;
+  state.cols=[];
+  state.autoApplied=false;
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    $("resultCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc, !d.ok);
+  }).catch(function(){
+    $("fileInfo").textContent=T[lang].warnUnknown;
+  });
+}
+
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){
+  var f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleFile(f);
+});
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){
+  var f=e.target.files && e.target.files[0];
+  if(f) handleFile(f);
+});
+$("encSelect").addEventListener("change",function(){
+  if(state.bytes) applyEncoding(this.value,false);
+});
+$("headerCheck").addEventListener("change",function(){ if(state.rows.length){ state.autoApplied=false; state.cols=[]; renderColList(); } });
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!state.lastResult) return;
+  var hasHeader=state.lastResult.hasHeader;
+  var dataRows=state.lastResult.dataRows.map(function(r){ return r.slice(); });
+  state.lastResult.result.items.forEach(function(it){
+    if(it.status==="changed"){
+      dataRows[it.rowIdx][it.colIdx]=it.after;
+    }
+  });
+  var finalRows = hasHeader ? [state.rows[0]].concat(dataRows) : dataRows;
+  var csvText=serializeCSV(finalRows);
+  var addBom=$("bomCheck").checked;
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes;
+  if(addBom){
+    bytes=new Uint8Array(encoded.length+3);
+    bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF;
+    bytes.set(encoded,3);
+  } else bytes=encoded;
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var base=(state.name||"file").replace(/\.[^.]+$/,"")||"file";
+  var outName=base+"_denwa_toitsu.csv";
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=outName;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].textContent=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+    var label=ENC_LABEL[state.enc]?ENC_LABEL[state.enc][lang]:state.enc;
+    $("encStatus").innerHTML="<span>"+esc(label)+"</span>";
+  }
+  if(state.rows.length){ renderColList(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var i=0;i<langBtns.length;i++)langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
