@@ -56,7 +56,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [書類写真のスキャン風補正｜四隅をドラッグして台形補正・影を消して白く・白黒くっきり化](https://tenohira-tools.github.io/shorui-scan/)
 - [名簿CSVの生年月日から誕生日が近い人を一括抽出：還暦・古希などの節目も表示](https://tenohira-tools.github.io/tanjobi-chikai/)
 - [名簿の生年月日から定年退職予定日をまとめて計算：CSVに一括で列を追加](https://tenohira-tools.github.io/teinen-ikkatsu/)
-- [Excel 和暦 西暦 一括変換｜和暦・西暦 混在日付の一括統一（文章・CSV対応）](https://tenohira-tools.github.io/wareki-toitsu/)
+- [Excel 和暦 西暦 一括変換｜和暦・西暦 混在日付の一括統一（複数ファイル一括・ZIP対応）](https://tenohira-tools.github.io/wareki-toitsu/)
 - [和暦・西暦・年齢 変換と早見表（令和・平成・昭和・大正・明治）｜入学・卒業年も](https://tenohira-tools.github.io/wareki/)
 - [Excelの数式を値に変換（複数ファイル一括・ZIP対応）：外部ファイルへのリンクが解除できないときに](https://tenohira-tools.github.io/xlsx-atai/)
 - [Excelのシートを1枚ずつ別ファイルに分けて保存：一括分割ツール](https://tenohira-tools.github.io/xlsx-bunkatsu/)
