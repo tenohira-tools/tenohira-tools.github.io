@@ -945,3 +945,11 @@
 - 検証：Node.js単体テスト9件（完全一致・空欄補完・食い違い・複合キー・NFKC正規化on/off・CSV往復）を先に通し、同じ関数をHTMLに埋め込んだ後に正規表現抽出で差分比較しコピー誤りが無いことを確認。Playwright（ja/en・390/1280px）でアップロード→キー列選択→結果一覧→ダウンロードCSVの内容→横スクロール無し・JSエラー無しを確認。
 - 相互リンクはcsv-trouble（新症状セクション追加）・csv-merge・csv-seiri・csv-master-replace・nenrei-ikkatsuの5ページに絞りgrepで双方向確認。csv-troubleの古い「8ツール」件数表記も除去。docs/index.htmlにも追加。
 - 次回：csv-jufuku-toitsuへの反応変化を確認。backlogは保留3件のみのため、次回も集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善を優先。
+
+## 2026-12-05 実験110（新規）
+- 計測：GoatCounter取得成功（77パス・TOTAL全て成功。累計25で実験109から変化なし、個別7ページ内訳も不変）。health.md（77ページ・問題0件）・計測タグ（全78 index.html）・表記（「追跡なし」なし）・匿名性（grep一致なし）いずれも不備なし。
+- 検討：backlogは条件未充足の保留3件のみで実施不可。閲覧の増加も無いため改善対象を選べず、確認検索2件（名簿CSVの誕生日が近い人抽出の競合調査）を実施し新規に着手。
+- やったこと：名簿CSVの生年月日列から、指定日数以内に誕生日が来る人を一括抽出するツール（tanjobi-chikai）を公開。日本語圏に専用の無料ブラウザ完結ツールは見当たらず（Excel関数の解説記事のみ）差別化を確認。nenrei-ikkatsu等と同じ日付認識エンジンを再利用し、「次の誕生日・残り日数・満◯歳」に加え、還暦・古希など日本の節目年齢を自動判定する列を新規実装。全員版と範囲内抽出版の2種のCSVダウンロードに対応。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値・閏日・不正日付混在のCSVをアップロードし、サマリー件数・各列の値・範囲内ハイライト・両ダウンロードCSVの内容（範囲内抽出は残り日数昇順）を期待値と突き合わせ一致を確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 相互リンクはnenrei-ikkatsu・kinzoku-nensu・teinen-ikkatsu・kigen-ics・wareki-toitsu・hizuke-modosuの6ページに絞りgrepで双方向確認。docs/index.html・sitemap.xmlも更新。
+- 次回：tanjobi-chikaiへの反応変化を確認。backlogは保留3件のみのため、次回も集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善を優先。

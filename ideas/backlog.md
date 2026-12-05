@@ -19,6 +19,8 @@
 
 ### 実施済みの記録
 
+（2026-12-05実施済み：新規：名簿CSVの生年月日から誕生日が近い人を一括抽出するツール（tanjobi-chikai）を公開。還暦・古希等の節目も自動判定。backlog保留のみのため確認検索2件で新規補充。nenrei-ikkatsu等6ページと双方向リンク。詳細はexperiments.json参照。）
+
 （2026-12-04実施済み：新規：名簿CSVに同じ人が複数行ある（重複）を、指定したキー列で検出して1行に統合するツール（csv-jufuku-toitsu）を公開。backlog保留のみのため集中分野でWebSearch2件を実施して新規補充。csv-trouble（新症状セクション）・csv-merge・csv-seiri・csv-master-replace・nenrei-ikkatsuと双方向リンク。詳細はexperiments.json参照。）
 
 （2026-12-03実施済み（同日2回目）：新規：名簿の生年月日から定年退職予定日を一括計算するツール（teinen-ikkatsu）を公開。backlog外・確認検索2件で新規補充。nenrei-ikkatsu・kinzoku-nensu・kigen-icsと双方向リンク。詳細はexperiments.json参照。）
