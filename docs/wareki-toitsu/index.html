@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>Excel 和暦 西暦 一括変換｜和暦・西暦 混在日付の一括統一（文章・CSV対応）| てのひらツール</title>
-<meta name="description" content="Excelで和暦・西暦の表示を一括変換。セルの文字列だけでなく、日付として保存されていて表示形式だけ和暦（または西暦）になっているセルも検出して指定の形式にそろえます。「令和6年1月2日」「R6.1.2」「H31/4/1」「2024/1/2」のように混在した日付表記も、文章・CSV・Excel（.xlsx）のセルからまとめて検出。平成31年5月1日のような元号の境目を越えた存在しない日付は、変換せずに知らせます。すべてブラウザ内で処理し、送信されません。Bulk-unify Japanese-era and Western date notations in Excel, including cells whose date is already stored as a real value but merely displayed in era format — plus mixed text and CSV. Dates outside a real era boundary are flagged, never silently guessed.">
+<title>Excel 和暦 西暦 一括変換｜和暦・西暦 混在日付の一括統一（複数ファイル一括・ZIP対応）| てのひらツール</title>
+<meta name="description" content="Excelで和暦・西暦の表示を一括変換。セルの文字列だけでなく、日付として保存されていて表示形式だけ和暦（または西暦）になっているセルも検出して指定の形式にそろえます。「令和6年1月2日」「R6.1.2」「H31/4/1」「2024/1/2」のように混在した日付表記も、文章・CSV・Excel（.xlsx）のセルからまとめて検出。平成31年5月1日のような元号の境目を越えた存在しない日付は、変換せずに知らせます。CSV・Excelとも複数ファイルを一度に選んでまとめてZIPでダウンロードできます。すべてブラウザ内で処理し、送信されません。Bulk-unify Japanese-era and Western date notations in Excel, including cells whose date is already stored as a real value but merely displayed in era format — plus mixed text and CSV. Select multiple CSV or Excel files at once and download them all together as a ZIP. Dates outside a real era boundary are flagged, never silently guessed.">
 <link rel="canonical" href="https://tenohira-tools.github.io/wareki-toitsu/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--err:#8a5a00;--err-bg:#fdf3dc}
@@ -75,6 +75,12 @@ html[lang=en] .en-only{display:block}
 .fileCardHead button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
 .fileCardHead button.remove:hover{color:var(--diff);border-color:var(--diff)}
 .buildMsg{color:var(--accent);font-size:.88rem;margin:8px 0 0}
+#csvFileListCard{margin-top:10px}
+#csvFilesList{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.filerow{display:block;width:100%;text-align:left;font:inherit;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}
+.filerow.active{border-color:var(--accent);background:var(--accent-bg)}
+.filerow .enc{color:var(--muted);font-size:.85rem;margin-left:6px}
+.xlsxZipRow{margin-top:14px}
 </style>
 </head>
 <body>
@@ -135,11 +141,16 @@ html[lang=en] .en-only{display:block}
 
   <div id="csvPanel" style="display:none">
     <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
-      <p data-i="dropzoneText"><strong>ここにCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
-      <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+      <p data-i="dropzoneText"><strong>ここにCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択（複数ファイル可）</p>
+      <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。複数選ぶとまとめてZIPでダウンロードできます。ファイルは選択した端末の中だけで処理されます。</p>
     </div>
-    <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+    <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" multiple style="display:none">
     <p id="fileInfo" aria-live="polite"></p>
+
+    <div id="csvFileListCard" style="display:none">
+      <h3 class="small" data-i="fileListHeading">選択したファイル（クリックして切り替え）</h3>
+      <ul id="csvFilesList"></ul>
+    </div>
 
     <div id="encCard" style="display:none">
       <div class="row">
@@ -178,10 +189,12 @@ html[lang=en] .en-only{display:block}
   <div id="xlsxPanel" style="display:none">
     <div id="xlsxDropzone" tabindex="0" role="button" aria-label="ファイルを選択">
       <p data-i="xlsxDropzoneText"><strong>ここにExcel(.xlsx)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択（複数可）</p>
-      <p class="hint" data-i="xlsxDropzoneHint">全シートのセルの文字列（共有文字列・インライン文字列）を対象に検出します。複数ファイルを一度に追加し、ファイルごとにダウンロードできます。ファイルは選択した端末の中だけで処理されます。</p>
+      <p class="hint" data-i="xlsxDropzoneHint">全シートのセルの文字列（共有文字列・インライン文字列）を対象に検出します。複数ファイルを一度に追加し、ファイルごとにダウンロードするほか、まとめてZIPでもダウンロードできます。ファイルは選択した端末の中だけで処理されます。</p>
     </div>
     <input type="file" id="xlsxFileInput" accept=".xlsx,.xlsm" multiple style="display:none">
     <div id="xlsxFileListBox"></div>
+    <p class="row xlsxZipRow" id="xlsxZipRow" style="display:none"><button type="button" class="primary" id="xlsxZipBtn" data-i="xlsxZipBtn">まとめてZIPでダウンロード</button></p>
+    <p class="buildMsg" id="xlsxZipMsg"></p>
   </div>
 </section>
 
@@ -190,12 +203,14 @@ html[lang=en] .en-only{display:block}
     <h2>使い方とよくある質問</h2>
     <ol>
       <li>上で「変換後の形式」を選びます（西暦の数字表記／西暦の漢字表記／和暦漢字／和暦の略記）。</li>
-      <li>「文章」モードでは、文章を貼り付けて「変換する」を押すと、見つかった日付だけをその場で指定の形式に書き換えます。「CSVファイル」モードでは、CSVをドラッグ＆ドロップすると全セルを対象に同じ処理をしてプレビューし、ダウンロードできます。「Excelファイル」モードでは、.xlsxファイルをドラッグ＆ドロップすると全シートのセル文字列を対象に同じ処理をして、変換後のファイルをダウンロードできます。</li>
+      <li>「文章」モードでは、文章を貼り付けて「変換する」を押すと、見つかった日付だけをその場で指定の形式に書き換えます。「CSVファイル」モードでは、CSVをドラッグ＆ドロップすると全セルを対象に同じ処理をしてプレビューし、ダウンロードできます（複数ファイルを選ぶとまとめてZIPでダウンロードできます）。「Excelファイル」モードでは、.xlsxファイルをドラッグ＆ドロップすると全シートのセル文字列を対象に同じ処理をして、変換後のファイルをダウンロードできます（複数ファイルを追加した場合はまとめてZIPでも個別でもダウンロードできます）。</li>
       <li>対応する表記：「令和6年1月2日」のような和暦の漢字表記（元年も可）、「R6.1.2」「H31/4/1」のような元号の略記（M/T/S/H/R）、「2024/1/2」「2024-01-02」のような西暦のスラッシュ・ハイフン区切り、「2024年1月2日」のような西暦の漢字表記。</li>
       <li>平成31年5月1日のように、元号の境目を越えて実在しない日付は変換せず、その場に残したうえで「検出した日付」に理由つきで表示します。</li>
     </ol>
     <h3>Q. Excelファイル（.xlsx）にも対応していますか？</h3>
-    <p>A. はい。「Excelファイル」モードでファイルを追加すると、全シートのセルの文字列（共有文字列・インライン文字列）を対象に同じ検出・変換を行い、変換後の内容を新しいファイルとしてダウンロードできます。セルに「令和6年1月2日」のような文字列として日付が入力されている場合に加えて、Excel内部で実際の日付値（シリアル値）として保存され、セルの表示形式（number format）だけで和暦・西暦が切り替わっているセルも検出し、選んだ形式に合わせて表示形式を書き換えます（値そのものは変更しません）。同じ文字列が複数のセルで共有されている場合、1件の変換がそれを参照する全セルに反映されます（検出した日付の一覧に「共有文字列（○セルで使用）」として表示）。表示形式に時刻が含まれるセル（日付＋時刻）は対象外です。一度に複数ファイルを追加できます。ファイルごとに検出結果とダウンロードボタンが並び、個別にダウンロードします（まとめてZIPにはしません）。古い.xls形式やパスワード保護されたファイルは読み込めません。</p>
+    <p>A. はい。「Excelファイル」モードでファイルを追加すると、全シートのセルの文字列（共有文字列・インライン文字列）を対象に同じ検出・変換を行い、変換後の内容を新しいファイルとしてダウンロードできます。セルに「令和6年1月2日」のような文字列として日付が入力されている場合に加えて、Excel内部で実際の日付値（シリアル値）として保存され、セルの表示形式（number format）だけで和暦・西暦が切り替わっているセルも検出し、選んだ形式に合わせて表示形式を書き換えます（値そのものは変更しません）。同じ文字列が複数のセルで共有されている場合、1件の変換がそれを参照する全セルに反映されます（検出した日付の一覧に「共有文字列（○セルで使用）」として表示）。表示形式に時刻が含まれるセル（日付＋時刻）は対象外です。一度に複数ファイルを追加できます。ファイルごとに検出結果とダウンロードボタンが並び、個別にダウンロードできるほか、「まとめてZIPでダウンロード」でまとめて1つのZIPとして取得することもできます。古い.xls形式やパスワード保護されたファイルは読み込めません。</p>
+    <h3>Q. CSV・Excelファイルは複数まとめて変換できますか？</h3>
+    <p>A. はい。どちらのモードも複数ファイルを選択・ドラッグ＆ドロップできます。CSVモードでは一覧からファイルを選んで切り替えながら文字コードや見出し設定を個別に確認でき、ダウンロードボタンは選んだファイル数に応じて単体ダウンロードとZIPダウンロードを自動で切り替えます。Excelモードはファイルごとのカードが並び、個別ダウンロードと「まとめてZIPでダウンロード」の両方が使えます。</p>
     <h3>Q. なぜ「令和1年3月1日」のような日付は変換されないのですか？</h3>
     <p>A. 令和は2019年5月1日に始まった元号なので、それより前の日付には使えません（2019年3月1日は平成31年にあたります）。同様に「平成31年5月1日」も、平成が2019年4月30日までしかないため実在しません。このツールは元号の開始日・終了日をもとに存在しない組み合わせを検出し、正しく直せない場合は黙って変換せず、そのまま残してお知らせします。</p>
     <h3>Q. 「2024/13/40」のような日付はどうなりますか？</h3>
@@ -211,12 +226,14 @@ html[lang=en] .en-only{display:block}
     <h2>How to use &amp; FAQ</h2>
     <ol>
       <li>Choose an output format above (numeric Western date, kanji Western date, kanji Japanese-era date, or abbreviated Japanese-era date).</li>
-      <li>In "Text" mode, paste text and click "Convert" — only the dates it finds are rewritten, in place. In "CSV file" mode, drop a CSV file and the same detection runs on every cell, with a preview and download. In "Excel file" mode, drop an .xlsx file and the same detection runs on every sheet's cell text, with a download of the updated file.</li>
+      <li>In "Text" mode, paste text and click "Convert" — only the dates it finds are rewritten, in place. In "CSV file" mode, drop a CSV file and the same detection runs on every cell, with a preview and download (select several files to download them all as one ZIP). In "Excel file" mode, drop an .xlsx file and the same detection runs on every sheet's cell text, with a download of the updated file (add several files to download them individually or together as a ZIP).</li>
       <li>Formats it recognizes: kanji-era dates like 令和6年1月2日 (including 元年 for year 1), abbreviated era dates like R6.1.2 or H31/4/1 (M/T/S/H/R), slash/hyphen Western dates like 2024/1/2 or 2024-01-02, and kanji Western dates like 2024年1月2日.</li>
       <li>A date that doesn't actually exist — for example one that crosses an era boundary — is left unchanged and listed, with a reason, under "Dates found".</li>
     </ol>
     <h3>Q. Does it also support Excel (.xlsx) files?</h3>
-    <p>A. Yes. Add a file in "Excel file" mode and it scans every sheet's cell text (shared strings and inline strings) with the same engine, letting you download the result as a new file. Besides text cells like 令和6年1月2日, it also detects cells whose underlying value is already a real date serial but is merely displayed in era format through the cell's number format, and rewrites that display format to match your chosen output (the stored value itself is never changed). Cells whose format also includes a time of day are out of scope. If a string is shared across cells, one conversion updates every cell referencing it (shown as "shared string, used in N cells" in the list). You can add several files at once — each gets its own card with its own results and download button (downloaded individually, not bundled into a ZIP). The older .xls format and password-protected files can't be read.</p>
+    <p>A. Yes. Add a file in "Excel file" mode and it scans every sheet's cell text (shared strings and inline strings) with the same engine, letting you download the result as a new file. Besides text cells like 令和6年1月2日, it also detects cells whose underlying value is already a real date serial but is merely displayed in era format through the cell's number format, and rewrites that display format to match your chosen output (the stored value itself is never changed). Cells whose format also includes a time of day are out of scope. If a string is shared across cells, one conversion updates every cell referencing it (shown as "shared string, used in N cells" in the list). You can add several files at once — each gets its own card with its own results and download button, and you can also use "Download all as ZIP" to get every file in one ZIP. The older .xls format and password-protected files can't be read.</p>
+    <h3>Q. Can I convert several CSV or Excel files at once?</h3>
+    <p>A. Yes. Both modes accept multiple files selected or dropped at once. In CSV mode, a file list lets you switch between files to check each one's encoding and header setting; the download button automatically switches between a single download and a ZIP depending on how many files you've added. In Excel mode, each file gets its own card, and you can download files individually or use "Download all as ZIP" to get them all at once.</p>
     <h3>Q. Why isn't "令和1年3月1日" (Reiwa 1, March 1) converted?</h3>
     <p>A. The Reiwa era began on 2019-05-01, so no date before that can be "Reiwa" — 2019-03-01 actually falls in Heisei 31. Likewise "Heisei 31, May 1" doesn't exist either, since Heisei ended on 2019-04-30. This tool checks each era's real start and end dates and never guesses when a combination doesn't exist — it leaves it untouched and flags it instead.</p>
     <h3>Q. What about a date like "2024/13/40"?</h3>
@@ -283,7 +300,8 @@ html[lang=en] .en-only{display:block}
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type":"Question","name":"Excelファイル（.xlsx）にも対応していますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「Excelファイル」モードで全シートのセル文字列（共有文字列・インライン文字列）を対象に同じ検出・変換を行い、新しいファイルとしてダウンロードできます。セルの値が実際の日付シリアル値で、表示形式（number format）だけ和暦・西暦が切り替わっているセルも検出し、選んだ形式に表示形式を書き換えます（値は変更しません。時刻を含む表示形式は対象外）。同じ文字列が複数のセルで共有されている場合、1件の変換が参照する全セルに反映されます。一度に複数ファイルを追加でき、ファイルごとに個別ダウンロードできます。古い.xls形式やパスワード保護されたファイルは読み込めません。"}},
+    {"@type":"Question","name":"Excelファイル（.xlsx）にも対応していますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「Excelファイル」モードで全シートのセル文字列（共有文字列・インライン文字列）を対象に同じ検出・変換を行い、新しいファイルとしてダウンロードできます。セルの値が実際の日付シリアル値で、表示形式（number format）だけ和暦・西暦が切り替わっているセルも検出し、選んだ形式に表示形式を書き換えます（値は変更しません。時刻を含む表示形式は対象外）。同じ文字列が複数のセルで共有されている場合、1件の変換が参照する全セルに反映されます。一度に複数ファイルを追加でき、個別ダウンロードのほか「まとめてZIPでダウンロード」も使えます。古い.xls形式やパスワード保護されたファイルは読み込めません。"}},
+    {"@type":"Question","name":"CSV・Excelファイルは複数まとめて変換できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。どちらのモードも複数ファイルの選択・ドラッグ＆ドロップに対応しています。CSVモードは一覧からファイルを切り替えながら文字コード・見出し設定を個別に確認でき、ダウンロードボタンはファイル数に応じて単体ダウンロードとZIPダウンロードを自動で切り替えます。Excelモードはファイルごとの個別ダウンロードと「まとめてZIPでダウンロード」の両方が使えます。"}},
     {"@type":"Question","name":"なぜ「令和1年3月1日」のような日付は変換されないのですか？","acceptedAnswer":{"@type":"Answer","text":"令和は2019年5月1日に始まった元号のため、それより前の日付には使えません（2019年3月1日は平成31年です）。元号の開始日・終了日をもとに存在しない組み合わせを検出し、正しく直せない場合は変換せずそのまま残してお知らせします。"}},
     {"@type":"Question","name":"「2024/13/40」のような日付はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"実在しないカレンダー上の日付も変換せず、検出した日付の一覧に理由を添えて表示します。うるう年の2月29日は実際にうるう年である年だけ正しく変換されます。"}},
     {"@type":"Question","name":"すべての日付表記を見つけられますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。誤検出を避けるため、西暦のスラッシュ・ハイフン区切りは1900〜2099年の範囲のみを対象にし、元号の略記も年数が極端に大きいものは対象外です。変換前にプレビューで確認してください。"}},
@@ -938,8 +956,9 @@ var T={
   taOutHeading:"変換結果",copyBtn:"結果をコピー",downloadTxtBtn:"テキストとしてダウンロード",copied:"コピーしました。",updated:"更新しました。",
   detectedHeading:"検出した日付",noneFound:"日付らしい表記は見つかりませんでした。",
   changedTo:" →",keptAs:"そのまま（変換先も同じ表記）",
-  dropzoneText:"ここにCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
-  dropzoneHint:"CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  dropzoneText:"ここにCSVファイルをドラッグ＆ドロップ、またはクリックして選択（複数ファイル可）",
+  dropzoneHint:"CSV・TSVファイル対応。複数選ぶとまとめてZIPでダウンロードできます。ファイルは選択した端末の中だけで処理されます。",
+  fileListHeading:"選択したファイル（クリックして切り替え）",
   fileLabel:"ファイル",
   encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
   headerLabel:"1行目を見出し（ヘッダー）として扱う（変換対象から外す）",
@@ -950,11 +969,14 @@ var T={
   noData:"プレビューできる内容がありません。",
   bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
   downloadCsvBtn:"変換してCSVをダウンロード",
+  downloadCsvBtnZip:"変換してまとめてZIPでダウンロード（{n}件）",
   rowCol:"行",colCol:"列",
   modeXlsx:"Excelファイル",
   xlsxDropzoneText:"ここにExcel(.xlsx)ファイルをドラッグ＆ドロップ、またはクリックして選択（複数可）",
-  xlsxDropzoneHint:"全シートのセルの文字列（共有文字列・インライン文字列）を対象に検出します。複数ファイルを一度に追加し、ファイルごとにダウンロードできます。ファイルは選択した端末の中だけで処理されます。",
+  xlsxDropzoneHint:"全シートのセルの文字列（共有文字列・インライン文字列）を対象に検出します。複数ファイルを一度に追加し、ファイルごとにダウンロードするほか、まとめてZIPでもダウンロードできます。ファイルは選択した端末の中だけで処理されます。",
   downloadXlsxBtn:"変換してダウンロード",
+  xlsxZipBtn:"まとめてZIPでダウンロード（{n}件）",
+  xlsxZipDone:"ZIPをダウンロードしました：",
   errBadXlsx:"読み込めませんでした（.xlsx以外の形式か、パスワード保護の可能性があります）",
   loadingLabel:"読み込み中…",
   removeBtn:"削除",buildBtnBusy:"構築中…",buildDone:"ダウンロードしました：",
@@ -969,8 +991,9 @@ var T={
   taOutHeading:"Result",copyBtn:"Copy result",downloadTxtBtn:"Download as text",copied:"Copied.",updated:"Updated.",
   detectedHeading:"Dates found",noneFound:"No date-like text was found.",
   changedTo:" →",keptAs:"(unchanged — same in output format)",
-  dropzoneText:"Drag and drop a CSV file here, or click to choose one",
-  dropzoneHint:"Works with CSV and TSV files. Everything happens on this device.",
+  dropzoneText:"Drag and drop a CSV file here, or click to choose (multiple allowed)",
+  dropzoneHint:"Works with CSV and TSV files. Select several to download them all as one ZIP. Everything happens on this device.",
+  fileListHeading:"Selected files (click to switch)",
   fileLabel:"File",
   encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
   headerLabel:"Treat the first row as a header (excluded from conversion)",
@@ -981,11 +1004,14 @@ var T={
   noData:"Nothing to preview yet.",
   bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
   downloadCsvBtn:"Convert and download CSV",
+  downloadCsvBtnZip:"Convert and download as ZIP ({n} files)",
   rowCol:"row",colCol:"col",
   modeXlsx:"Excel file",
   xlsxDropzoneText:"Drag and drop Excel (.xlsx) file(s) here, or click to choose (multiple allowed)",
-  xlsxDropzoneHint:"Scans every sheet's cell text (shared strings and inline strings). Add several files at once and download each one separately. Everything happens on this device.",
+  xlsxDropzoneHint:"Scans every sheet's cell text (shared strings and inline strings). Add several files at once, download each one separately, or download them all as one ZIP. Everything happens on this device.",
   downloadXlsxBtn:"Convert & download",
+  xlsxZipBtn:"Download all as ZIP ({n} files)",
+  xlsxZipDone:"Downloaded ZIP: ",
   errBadXlsx:"Could not read this file (it may not be .xlsx, or it's password-protected)",
   loadingLabel:"Loading…",
   removeBtn:"Remove",buildBtnBusy:"Building…",buildDone:"Downloaded: ",
@@ -1029,7 +1055,7 @@ $("convBtn").addEventListener("click",renderTextResult);
 $("sampleBtn").addEventListener("click",function(){ $("ta").value=SAMPLE; renderTextResult(); });
 $("fmtSelect").addEventListener("change",function(){
   if($("textResult").style.display!=="none" && $("ta").value) renderTextResult();
-  if(state.rows.length) renderCsvPreview();
+  if(csvState.files.length) renderCsvPreview();
   reanalyzeXlsxAll(); renderXlsxFiles();
 });
 $("copyBtn").addEventListener("click",function(){
@@ -1063,10 +1089,13 @@ for(var mi=0;mi<modeBtns.length;mi++){
   });
 }
 
-/* ============ CSV mode ============ */
-var state={bytes:null,name:"",text:"",rows:[],cols:0,hasHeader:true};
+/* ============ CSV mode (multiple files — same file-list +
+   active-file switch pattern as csv-fix/xlsx-atai; a single file
+   still downloads directly, several files download as one ZIP) ============ */
+var csvState={files:[],active:0};
+function curCsvFile(){ return csvState.files[csvState.active]; }
 
-function dataRows(){ return state.hasHeader ? state.rows.slice(1) : state.rows.slice(); }
+function dataRows(f){ f=f||curCsvFile(); return f.hasHeader ? f.rows.slice(1) : f.rows.slice(); }
 function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
 
 function convertCell(v){
@@ -1075,15 +1104,16 @@ function convertCell(v){
 }
 
 function renderCsvPreview(){
+  var f=curCsvFile();
   var box=$("previewBox");
-  if(!state.rows.length){ box.innerHTML="<p class='hint'>"+esc(T[lang].noData)+"</p>"; return; }
+  if(!f || !f.rows.length){ box.innerHTML="<p class='hint'>"+esc(T[lang].noData)+"</p>"; $("csvDetectCount").textContent=""; $("csvNoneFound").style.display="none"; $("csvResultList").innerHTML=""; return; }
   var maxRows=15,maxCols=14;
-  var colCount=Math.min(maxCols,state.cols);
-  var startRow=state.hasHeader?1:0;
-  var shown=state.rows.slice(startRow,startRow+maxRows);
+  var colCount=Math.min(maxCols,f.cols);
+  var startRow=f.hasHeader?1:0;
+  var shown=f.rows.slice(startRow,startRow+maxRows);
   var h="<div class='scroll'><table><thead><tr>";
   for(var c=0;c<colCount;c++){
-    var label=(state.hasHeader && state.rows[0] && state.rows[0][c]!==undefined && state.rows[0][c]!=="") ? state.rows[0][c] : ((lang==="ja"?"列 ":"Col ")+(c+1));
+    var label=(f.hasHeader && f.rows[0] && f.rows[0][c]!==undefined && f.rows[0][c]!=="") ? f.rows[0][c] : ((lang==="ja"?"列 ":"Col ")+(c+1));
     h+="<th>"+esc(label)+"</th>";
   }
   h+="</tr></thead><tbody>";
@@ -1101,15 +1131,15 @@ function renderCsvPreview(){
     h+="</tr>";
   }
   h+="</tbody></table></div>";
-  if(state.rows.length-startRow>maxRows||state.cols>maxCols) h+="<p class='hint'>"+esc(T[lang].previewNote)+"</p>";
+  if(f.rows.length-startRow>maxRows||f.cols>maxCols) h+="<p class='hint'>"+esc(T[lang].previewNote)+"</p>";
   box.innerHTML=h;
 
   /* detected list (full data, not just preview window) */
   var list=$("csvResultList");
   list.innerHTML="";
-  var total=0,rows=dataRows();
+  var total=0,rows=dataRows(f);
   for(var rr=0;rr<rows.length;rr++){
-    for(var cc=0;cc<state.cols;cc++){
+    for(var cc=0;cc<f.cols;cc++){
       var v=rows[rr][cc];
       if(v===undefined||v==="") continue;
       var res2=convertCell(v);
@@ -1137,50 +1167,93 @@ function renderCsvPreview(){
   $("csvNoneFound").style.display=total?"none":"block";
 }
 
-function loadRows(){
-  state.rows=parseCSV(state.text);
-  state.cols=0;
-  for(var i=0;i<state.rows.length;i++) state.cols=Math.max(state.cols,state.rows[i].length);
-  var has=state.rows.length>0;
+function loadCsvRows(f){
+  f.rows=parseCSV(f.text);
+  f.cols=0;
+  for(var i=0;i<f.rows.length;i++) f.cols=Math.max(f.cols,f.rows[i].length);
+}
+function applyCsvEncoding(f,enc,forcedFallback){
+  var t=tryDecode(f.bytes,enc),warn="";
+  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(f.bytes); warn=T[lang].warnReplace; }
+  else if(forcedFallback){ warn=T[lang].warnUnknown; }
+  f.enc=enc; f.forcedFallback=forcedFallback; f.text=t; f.warn=warn;
+  loadCsvRows(f);
+}
+function renderCsvFileList(){
+  var card=$("csvFileListCard");
+  if(csvState.files.length<=1){ card.style.display="none"; return; }
+  card.style.display="";
+  var h="";
+  csvState.files.forEach(function(f,i){
+    var active=i===csvState.active;
+    h+="<li><button type='button' class='filerow"+(active?" active":"")+"' data-idx='"+i+"'>"+
+       esc(f.name)+(f.warn?" <span class='enc'>⚠</span>":"")+"</button></li>";
+  });
+  $("csvFilesList").innerHTML=h;
+}
+function updateCsvDownloadBtn(){
+  var n=csvState.files.length;
+  $("downloadCsvBtn").textContent = n>1 ? T[lang].downloadCsvBtnZip.replace("{n}",n) : T[lang].downloadCsvBtn;
+}
+function activateCsvFile(i){
+  var f=csvState.files[i];
+  if(!f) return;
+  csvState.active=i;
+  $("encSelect").value=f.enc;
+  $("encCard").style.display="";
+  $("headerCheck").checked=f.hasHeader;
+  var bom=hasBOM(f.bytes);
+  $("fileInfo").textContent=(csvState.files.length>1?(i+1)+"/"+csvState.files.length+" — ":"")+T[lang].fileLabel+": "+f.name+" ("+f.bytes.length+" bytes"+(bom?", BOM":"")+")";
+  $("warnBox").textContent=f.warn||"";
+  var has=f.rows.length>0;
   $("csvPreviewWrap").style.display=has?"":"none";
   if(has) renderCsvPreview();
+  updateCsvDownloadBtn();
+  renderCsvFileList();
 }
-function applyEncoding(enc,forcedFallback){
-  var bytes=state.bytes;
-  var t=tryDecode(bytes,enc),warn="";
-  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(bytes); warn=T[lang].warnReplace; }
-  else if(forcedFallback){ warn=T[lang].warnUnknown; }
-  state.text=t;
-  $("warnBox").textContent=warn;
-  loadRows();
-}
-function handleFile(file){
-  state.name=file.name;
-  file.arrayBuffer().then(function(buf){
-    state.bytes=new Uint8Array(buf);
-    var d=detectEncoding(state.bytes);
-    $("encSelect").value=d.enc;
-    $("encCard").style.display="";
-    var bom=hasBOM(state.bytes);
-    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
-    applyEncoding(d.enc,!d.ok);
+function handleCsvFiles(fileList){
+  var files=Array.prototype.slice.call(fileList);
+  if(!files.length) return;
+  Promise.all(files.map(function(file){
+    return file.arrayBuffer().then(function(buf){
+      var bytes=new Uint8Array(buf);
+      var d=detectEncoding(bytes);
+      var f={name:file.name,bytes:bytes,enc:d.enc,forcedFallback:!d.ok,text:"",warn:"",rows:[],cols:0,hasHeader:true};
+      applyCsvEncoding(f,d.enc,!d.ok);
+      return f;
+    });
+  })).then(function(entries){
+    csvState.files=entries;
+    activateCsvFile(0);
   }).catch(function(){ $("fileInfo").textContent=T[lang].warnUnknown; });
 }
 var dz=$("dropzone");
 ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
-dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f); });
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length)handleCsvFiles(fs); });
 dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
-$("fileInput").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f)handleFile(f); });
-$("encSelect").addEventListener("change",function(){ if(state.bytes) applyEncoding(this.value,false); });
-$("headerCheck").addEventListener("change",function(){ state.hasHeader=this.checked; loadRows(); });
+$("fileInput").addEventListener("change",function(e){ if(e.target.files&&e.target.files.length)handleCsvFiles(e.target.files); e.target.value=""; });
+$("csvFilesList").addEventListener("click",function(e){
+  var btn=e.target.closest ? e.target.closest(".filerow") : null;
+  if(!btn) return;
+  var idx=parseInt(btn.getAttribute("data-idx"),10);
+  if(!isNaN(idx)) activateCsvFile(idx);
+});
+$("encSelect").addEventListener("change",function(){
+  var f=curCsvFile(); if(!f) return;
+  applyCsvEncoding(f,this.value,false);
+  var has=f.rows.length>0;
+  $("csvPreviewWrap").style.display=has?"":"none";
+  if(has) renderCsvPreview();
+  renderCsvFileList();
+});
+$("headerCheck").addEventListener("change",function(){ var f=curCsvFile(); if(!f) return; f.hasHeader=this.checked; renderCsvPreview(); });
 
-$("downloadCsvBtn").addEventListener("click",function(){
-  if(!state.rows.length) return;
+function convertedCsvBytes(f){
   var out=[];
-  if(state.hasHeader && state.rows.length){ out.push(state.rows[0].slice()); }
-  var rows=dataRows();
+  if(f.hasHeader && f.rows.length){ out.push(f.rows[0].slice()); }
+  var rows=dataRows(f);
   for(var r=0;r<rows.length;r++){
     var row=rows[r].slice();
     for(var c=0;c<row.length;c++){
@@ -1192,25 +1265,55 @@ $("downloadCsvBtn").addEventListener("click",function(){
   var csvText=serializeCSV(out);
   var addBom=$("bomCheck").checked;
   var encoded=new TextEncoder().encode(csvText);
-  var bytes;
-  if(addBom){ bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3); }
-  else bytes=encoded;
-  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
-  var m=/\.[^.]+$/.exec(state.name);
+  if(addBom){ var bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3); return bytes; }
+  return encoded;
+}
+function suggestCsvOutName(name){
+  var m=/\.[^.]+$/.exec(name);
   var ext=m?m[0]:".csv";
-  var base=state.name.replace(/\.[^.]+$/,"")||"file";
-  var outName=base+"_toitsu"+ext;
+  var base=name.replace(/\.[^.]+$/,"")||"file";
+  return base+"_toitsu"+ext;
+}
+function downloadBytes(bytes,type,outName){
+  var blob=new Blob([bytes],{type:type});
   var url=URL.createObjectURL(blob);
   var a=document.createElement("a");a.href=url;a.download=outName;
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+
+$("downloadCsvBtn").addEventListener("click",function(){
+  if(!csvState.files.length) return;
+  if(csvState.files.length===1){
+    var f=curCsvFile();
+    if(!f.rows.length) return;
+    downloadBytes(convertedCsvBytes(f),"text/csv;charset=utf-8",suggestCsvOutName(f.name));
+    return;
+  }
+  var used={};
+  var zipFiles=csvState.files.filter(function(f){return f.rows.length}).map(function(f){
+    var base=suggestCsvOutName(f.name), name=base, i=2;
+    while(used[name]){
+      var m=/^(.*)(\.[^.]+)$/.exec(base);
+      name=m?(m[1]+"("+i+")"+m[2]):(base+"("+i+")");
+      i++;
+    }
+    used[name]=true;
+    return {name:name, bytes:convertedCsvBytes(f)};
+  });
+  if(!zipFiles.length) return;
+  buildZip(zipFiles).then(function(zipBytes){
+    downloadBytes(zipBytes,"application/zip","wareki_toitsu_csv.zip");
+  });
 });
 
 /* ============ xlsx mode (multiple files, each with its own
    card + download button — same list pattern as xlsx-okikae) ============ */
-var xFiles=[],xNextId=1;
+var xFiles=[],xNextId=1,xZipBuilding=false;
 
 function escTruncX(s){ s=String(s); var t=s.length>70?s.slice(0,70)+"…":s; return esc(t); }
+function xlsxHasEdits(f){ return !!(f.analysis && (f.analysis.sharedEdits.length>0 || Object.keys(f.analysis.inlineEditsByPath).length>0)); }
+function xlsxZipTargets(){ return xFiles.filter(function(f){ return !f.loading && !f.error && xlsxHasEdits(f); }); }
 
 function reanalyzeXlsxFile(f){
   if(!f.parsed) return;
@@ -1239,7 +1342,7 @@ function renderXlsxFileCard(f){
     } else {
       h+="<p class='hint'>"+esc(t.noneFound)+"</p>";
     }
-    var hasEdits=f.analysis.sharedEdits.length>0 || Object.keys(f.analysis.inlineEditsByPath).length>0;
+    var hasEdits=xlsxHasEdits(f);
     h+="<p style='margin-top:12px'><button type='button' class='primary buildBtn' data-id='"+f.id+"' "+((!hasEdits||f.building)?"disabled":"")+">"+esc(f.building?t.buildBtnBusy:t.downloadXlsxBtn)+"</button></p>";
     if(f.buildMsg) h+="<p class='buildMsg'>"+esc(f.buildMsg)+"</p>";
   }
@@ -1254,6 +1357,15 @@ function renderXlsxFiles(){
   for(var i=0;i<rms.length;i++){ rms[i].addEventListener("click",function(){ removeXlsxFile(parseInt(this.getAttribute("data-id"),10)); }); }
   var bbs=box.querySelectorAll(".buildBtn");
   for(var b=0;b<bbs.length;b++){ bbs[b].addEventListener("click",function(){ buildAndDownloadXlsx(parseInt(this.getAttribute("data-id"),10)); }); }
+  renderXlsxZipBtn();
+}
+function renderXlsxZipBtn(){
+  var row=$("xlsxZipRow"),btn=$("xlsxZipBtn");
+  var targets=xlsxZipTargets();
+  if(xFiles.length<=1 || !targets.length){ row.style.display="none"; return; }
+  row.style.display="";
+  btn.disabled=xZipBuilding;
+  btn.textContent = xZipBuilding ? T[lang].buildBtnBusy : T[lang].xlsxZipBtn.replace("{n}",targets.length);
 }
 function addXlsxFile(file){
   var f={id:xNextId++,name:file.name,loading:true,error:"",parsed:null,analysis:null,building:false,buildMsg:""};
@@ -1273,8 +1385,7 @@ function suggestXlsxOutName(name){
 function buildAndDownloadXlsx(id){
   var f=xFiles.filter(function(x){return x.id===id})[0];
   if(!f||!f.analysis||f.building) return;
-  var hasEdits=f.analysis.sharedEdits.length>0 || Object.keys(f.analysis.inlineEditsByPath).length>0;
-  if(!hasEdits) return;
+  if(!xlsxHasEdits(f)) return;
   var t=T[lang];
   f.building=true; f.buildMsg=""; renderXlsxFiles();
   buildConvertedXlsx(f.parsed,f.analysis).then(function(bytes){
@@ -1297,6 +1408,39 @@ xdz.addEventListener("click",function(){$("xlsxFileInput").click()});
 xdz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("xlsxFileInput").click()} });
 $("xlsxFileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addXlsxFile(fs[i]); e.target.value=""; });
 
+$("xlsxZipBtn").addEventListener("click",function(){
+  if(xZipBuilding) return;
+  var targets=xlsxZipTargets();
+  if(!targets.length) return;
+  xZipBuilding=true; $("xlsxZipMsg").textContent=""; renderXlsxZipBtn();
+  Promise.all(targets.map(function(f){
+    return buildConvertedXlsx(f.parsed,f.analysis).then(function(bytes){ return {name:suggestXlsxOutName(f.name), bytes:bytes}; });
+  })).then(function(outFiles){
+    var used={};
+    outFiles.forEach(function(o){
+      var name=o.name,i=2;
+      while(used[name]){
+        var m=/^(.*)(\.(xlsx|xlsm))$/i.exec(o.name);
+        name=m?(m[1]+"("+i+")"+m[2]):(o.name+"("+i+")");
+        i++;
+      }
+      used[name]=true; o.name=name;
+    });
+    return buildZip(outFiles);
+  }).then(function(zipBytes){
+    var blob=new Blob([zipBytes],{type:"application/zip"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");a.href=url;a.download="wareki_toitsu_excel.zip";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+    $("xlsxZipMsg").textContent=T[lang].xlsxZipDone+"wareki_toitsu_excel.zip";
+  }).catch(function(){
+    $("xlsxZipMsg").textContent=T[lang].errBadXlsx;
+  }).then(function(){
+    xZipBuilding=false; renderXlsxZipBtn();
+  });
+});
+
 /* ============ lang switch ============ */
 function applyLang(){
   document.documentElement.lang=lang;
@@ -1306,11 +1450,10 @@ function applyLang(){
   for(var j=0;j<phs.length;j++){var pk=phs[j].getAttribute("data-i-ph");if(T[lang][pk]!==undefined)phs[j].setAttribute("placeholder",T[lang][pk])}
   var bs=document.querySelectorAll(".lang button");
   for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
-  if(state.bytes){
-    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+  if(curCsvFile()){
+    activateCsvFile(csvState.active);
   }
   if($("textResult").style.display!=="none" && $("ta").value) renderTextResult();
-  if(state.rows.length) renderCsvPreview();
   reanalyzeXlsxAll(); renderXlsxFiles();
 }
 var langBtns=document.querySelectorAll(".lang button");
