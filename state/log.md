@@ -953,3 +953,9 @@
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値・閏日・不正日付混在のCSVをアップロードし、サマリー件数・各列の値・範囲内ハイライト・両ダウンロードCSVの内容（範囲内抽出は残り日数昇順）を期待値と突き合わせ一致を確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 相互リンクはnenrei-ikkatsu・kinzoku-nensu・teinen-ikkatsu・kigen-ics・wareki-toitsu・hizuke-modosuの6ページに絞りgrepで双方向確認。docs/index.html・sitemap.xmlも更新。
 - 次回：tanjobi-chikaiへの反応変化を確認。backlogは保留3件のみのため、次回も集中分野で確認検索2〜3件の範囲で補充、または伸びたページの改善を優先。
+
+## 2026-12-05 週次レビュー
+- 計測：GoatCounter取得成功（78パス）。10週目+0・11週目+6で累計25。site:検索は0件のまま。
+- 点検：本番で今週分を確認し、名簿系5ツールが見出しを見ず左端の日付列を選ぶ誤りを修正（kinzoku-nensu・kigen-ics・teinen-ikkatsu・tanjobi-chikai・nenrei-ikkatsu）。
+- 評価：閲覧あり7ページを「伸びている」、閲覧0は12-19に再判定。昇格候補なし。11-28の週次レビューは未実行だったため2週分を集計。
+- 方針：名簿系の新規は止め、まとめページ1本と閲覧ありページの改善を優先。backlogを10件に並べ直した。

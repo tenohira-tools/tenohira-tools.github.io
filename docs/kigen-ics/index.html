@@ -477,10 +477,15 @@ function autoDetectDateColumn(){
     if(nonEmpty>=1 && anyScore>=0.5 && anyScore>bestAnyScore){ bestAnyScore=anyScore; bestAny=c; }
   }
   var best=bestShaped>=0?bestShaped:bestAny;
+  /* Prefer a column whose header names it (e.g. 生年月日 vs 入社日) over the leftmost date column. */
+  if(state.hasHeader&&state.rows[0]){ for(var hc=0;hc<state.cols;hc++){ var hv=state.rows[0][hc];
+    if(hv&&/期限|期日|更新|満了|有効|締切|〆切|due|expir|renew|deadline/i.test(String(hv))&&out[hc]&&out[hc].nonEmpty&&out[hc].hit/out[hc].nonEmpty>=0.5){ best=hc; break; } } }
   return {perCol:out,best:best};
 }
 function autoDetectTitleColumn(excludeCol){
   var rows=dataRows();
+  if(state.hasHeader&&state.rows[0]){ for(var hc=0;hc<state.cols;hc++){ var hv=state.rows[0][hc];
+    if(hc!==excludeCol&&hv&&/氏名|名前|名称|件名|品名|資格|項目|name|title/i.test(String(hv))) return hc; } }
   for(var c=0;c<state.cols;c++){
     if(c===excludeCol) continue;
     var nonEmpty=0;

@@ -190,6 +190,10 @@
      "views_this_week": 1,
      "views_total": 1,
      "class": "継続（閲覧あり：累計1）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計1）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -788,6 +792,10 @@
      "views_this_week": 0,
      "views_total": 2,
      "class": "継続・優先改善（閲覧あり：累計2、直近2週で+1）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計3）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -899,6 +907,10 @@
      "views_this_week": 0,
      "views_total": 2,
      "class": "継続・優先改善（閲覧あり：累計2、直近2週で+1）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計3）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -1118,6 +1130,10 @@
      "views_this_week": 1,
      "views_total": 2,
      "class": "継続・優先改善（閲覧あり：累計2、直近2週で+2）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計3）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -1614,6 +1630,10 @@
      "views_this_week": 0,
      "views_total": 1,
      "class": "継続（閲覧あり：累計1）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計1）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -2187,6 +2207,10 @@
      "views_this_week": 0,
      "views_total": 1,
      "class": "継続（閲覧あり：累計1）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計1）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -3295,6 +3319,10 @@
      "views_this_week": 1,
      "views_total": 1,
      "class": "継続（公開1か月超・初めて非ゼロを記録。確定(accept)に加えて元に戻す(reject)モードを追加し改善）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：閲覧あり（累計1）。伸びている側に分類し改善を優先。"
     }
    ]
   },
@@ -3944,6 +3972,10 @@
      "views_this_week": 0,
      "views_total": 0,
      "class": "継続（Excelファイルモードを追加。shared string・inline stringの両方の実ファイルでPlaywright検証し、新しい列を追加したシート以外（他シート・既存列）がバイト単位で不変であることをopenpyxlで確認、LibreOffice headlessでのPDF変換も確認。）"
+    },
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：日付列の自動判定が見出し名を見ず左端の日付列を選んでいた（生年月日と入社日が並ぶ名簿で誤った列を計算）。見出し名で優先するよう修正し、列順を入れ替えたCSV2種で確認。"
     }
    ]
   },
@@ -3987,7 +4019,12 @@
     }
    ],
    "notes": "CSVモードのみで公開（nenrei-ikkatsuと同じ日付認識エンジン：和暦・西暦テキストを優先し、素の数字は単なる連番ID等との混同を避けるためExcelシリアル値のフォールバックとしてのみ使用）。勤続年数（年）は満年数（切り捨て）、勤続年数（年・ヶ月）は年と月の組み合わせ（日は切り捨て）で算出。ユーザーが指定した年数（既定5年）ごとの節目に達した行だけ印を付けるオプション付き。休職期間等は反映しない単純なカレンダー計算である旨をFAQ・JSON-LDに明記し、正式な勤続年数が必要な場合は人事部門の定義に従うよう案内（助言はしない）。Playwright（ja/en・390/1280px）で実データ（和暦・西暦・8桁・シリアル値混在、未来日・不正日付を含む）をアップロードし、プレビューと実際にダウンロードしたCSVの値をPythonのcsvモジュールで再読込して勤続年数（年・年ヶ月）・節目フラグ（既定5年、7年に変更、チェック解除で列が消えることも含む）を検証。開発中、英語版の列見出し文字列にHTMLエンティティ(&amp;)を誤って含めていたため、CSV出力・テーブル見出しの両方で二重エスケープ／生エンティティが出る不具合を見つけ修正した。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。nenrei-ikkatsuの関連ツール欄（ja/en）に本ページへのリンクを追加し双方向リンクとした。",
-   "reviews": []
+   "reviews": [
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：日付列の自動判定が見出し名を見ず左端の日付列を選んでいた（生年月日と入社日が並ぶ名簿で誤った列を計算）。見出し名で優先するよう修正し、列順を入れ替えたCSV2種で確認。"
+    }
+   ]
   },
   {
    "slug": "kigen-ics",
@@ -4008,7 +4045,12 @@
     }
    ],
    "notes": "期限・更新日の列と予定の名前にする列をCSVの値から自動判定（日付列はkinzoku-nensuと同じ『半分以上が日付として認識できた列』判定、名前列は日付列以外で半分以上埋まっている最も左の列）。それ以外の列はすべて『列名: 値』としてDESCRIPTIONにまとめる。リマインダー（VALARM）は0/1/3/7/14/30日前から選択でき、実際に通知するかはカレンダーアプリ側の設定次第である旨をFAQ・JSON-LDに明記（hoshou-kigenと同じ整理）。UIDは行の位置ベースで、再変換・再読み込み時の重複リスクをFAQに明記。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在、不正日付・空行を含むCSVをアップロードし、ダウンロードした.icsファイルをPythonのicalendarライブラリで再読込してVEVENT数・DTSTART/DTEND・SUMMARY・DESCRIPTION・VALARMの値を検証。セミコロン・カンマ・バックスラッシュ・改行・長い日本語文字列（バイト単位の折り返し）を含む特殊ケースも同様に検証し、正しくエスケープ・折り返し・復元されることを確認。リマインダー『なし』選択時にVALARMが含まれないことも確認。JSエラー・横スクロールなし（GoatCounter遮断のみ既知）。hoshou-kigen・kinzoku-nensu・nenrei-ikkatsuの関連ツール欄（ja/en）に本ページへのリンクを追加し双方向リンクとした。docs/index.htmlにも追加。",
-   "reviews": []
+   "reviews": [
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：日付列の自動判定が見出し名を見ず左端の日付列を選んでいた（生年月日と入社日が並ぶ名簿で誤った列を計算）。見出し名で優先するよう修正し、列順を入れ替えたCSV2種で確認。"
+    }
+   ]
   },
   {
    "slug": "teinen-ikkatsu",
@@ -4029,7 +4071,12 @@
     }
    ],
    "notes": "定年年齢（既定60歳、変更可）・『満◯歳に達した日』の数え方（誕生日の前日=既定／誕生日当日）・定年退職予定日のルール（達した日そのもの／属する月の末日=既定／直後の3月31日）・残り日数の基準日を指定できる。2月29日生まれは達する年が平年なら2月28日を基準に計算。休職・再雇用・定年延長などの会社ごとの制度は反映しない単純なカレンダー計算である旨と、実際の退職日は各社の就業規則で決まる旨をFAQ・JSON-LDに明記（助言はしない）。Node.jsで実際のreachedDate/retirementDate/dayBefore/addYearsToDate等の計算関数を抽出し、1965-04-01+60歳、2月29日生まれ×平年/閏年、月末・3月31日ルールの境界値（ちょうど3/31・4/1）を単体テストで検証。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在のCSVをアップロードし、ダウンロードしたCSVをPythonのcsvモジュールで再読込して値を確認。公開前の横スクロール点検で、定年退職予定日ルールの選択肢文字列が長いため390px幅でselect要素がページ全体を横に広げてしまう不具合を見つけ、select要素にmax-width:100%を追加して修正（他ツールのselectは選択肢が短く表面化していなかった）。JSエラー無し。nenrei-ikkatsu・kinzoku-nensu・kigen-icsの関連ツール欄（ja/en）に本ページへのリンクを追加し双方向リンクとした。docs/index.html・sitemap.xmlも更新。",
-   "reviews": []
+   "reviews": [
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：日付列の自動判定が見出し名を見ず左端の日付列を選んでいた（生年月日と入社日が並ぶ名簿で誤った列を計算）。見出し名で優先するよう修正し、列順を入れ替えたCSV2種で確認。"
+    }
+   ]
   },
   {
    "slug": "csv-jufuku-toitsu",
@@ -4071,7 +4118,12 @@
     }
    ],
    "notes": "基準日（既定は本日）と抽出範囲（7/14/30/60/90日以内、カスタム日数）を指定し、名簿CSVの生年月日列（自動検出、手動選択可）から『次の誕生日』『残り日数』『満◯歳』『節目（還暦60・古希70・喜寿77・傘寿80・米寿88・卒寿90・白寿99・百寿100、満年齢基準）』の列を計算。プレビューは範囲内の行をハイライト表示し『範囲内の行だけ表示する』チェックボックスで絞り込み可能。ダウンロードは『全員に列を追加』（元の順序のまま全件）と『範囲内の人だけを近い順に抽出』（残り日数の昇順に並べ替えた抜粋）の2種。2月29日生まれは次の対象年がうるう年でなければ2月28日として計算（既存ツールと同じ規約）。node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で和暦・西暦・8桁・シリアル値混在、範囲境界（残り日数ちょうど30日）、還暦（60歳）・古希（70歳）の節目、閏日生まれ、不正な日付（13月）を含むCSVをアップロードし、プレビューの各列・サマリー件数（計算8件・範囲内5件・エラー1件）、『全員』『範囲内のみ』両ダウンロードCSVの内容（範囲内のみは残り日数昇順）、英語版の節目名表示を期待値と突き合わせて一致を確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。nenrei-ikkatsu・kinzoku-nensu・teinen-ikkatsu・kigen-ics・wareki-toitsu・hizuke-modosuの6ページと双方向リンク（grepで確認）、docs/index.html・sitemap.xmlも更新。",
-   "reviews": []
+   "reviews": [
+    {
+     "date": "2026-12-05",
+     "note": "週次レビュー：日付列の自動判定が見出し名を見ず左端の日付列を選んでいた（生年月日と入社日が並ぶ名簿で誤った列を計算）。見出し名で優先するよう修正し、列順を入れ替えたCSV2種で確認。"
+    }
+   ]
   }
  ],
  "review_summary_2026-10-24": {
@@ -4105,5 +4157,19 @@
   ],
   "zero_long": "公開30日超で閲覧0：34 ページ（wareki・hyoki-yure・regex-ja・config-convert・shohyo-rename・kotsuhi-seisan ほか）",
   "note": "60日判定（11-22〜）時点でも閲覧は最大2件で昇格候補なし。61ページが英語ブラウザで英語表示に自動で切り替わり、US拠点で言語指定なしのGoogleのレンダリングに英語本文が渡っていた疑いがあるため11-21に廃止（?lang=enのみ英語）。これを撤退前の改善1回とみなし、閲覧0のページは12-19に再判定する。"
+ },
+ "review_summary_2026-12-05": {
+  "growing": [
+   "receipt-sheet（累計3）",
+   "shorui-scan（累計3）",
+   "wareki-toitsu（累計3）",
+   "csv-fix（累計1）",
+   "xlsx-atai（累計1）",
+   "xlsx-ketsugo（累計1）",
+   "docx-shodaku（累計1）"
+  ],
+  "zero_60d_plus": "15ページ（公開60日超・閲覧0）：wareki・hyoki-yure・regex-ja・config-convert・shohyo-rename・kotsuhi-seisan・csv-seiri・csv-merge・csv-group-split・csv-master-replace・xlsx-merge・xlsx-suushiki・xlsx-namae・xlsx-link・xlsx-omoi",
+  "zero_30d_plus": "38ページ（公開30〜59日・閲覧0）：xlsx-jouken・xlsx-junkan・xlsx-hyperlink・xlsx-error・xlsx-style・xlsx-hani・csv-to-xlsx・sakusha-kesu・xlsx-saihyouji・excel-trouble・xlsx-comment・xlsx-diff・xlsx-kakure・xlsx-suuchika・xlsx-nyuryoku・xlsx-insatsu・xlsx-zukei・csv-trouble・xlsx-gyoretsu・xlsx-ihan・xlsx-kensaku・xlsx-okikae・xlsx-mokuji・pptx-kakure・docx-kakure・xlsx-pivot-kesu・keihi-trouble・csv-kaigyo・pptx-omoi・pptx-chart-kakure・docx-omoi・xlsx-bunkatsu・office-gazou・office-trouble・docx-comment・xlsx-furigana・pptx-font・docx-mojisu",
+  "note": "10週目+0・11週目+6（累計25）。昇格候補なし（最大は1ページ累計3）。閲覧0のページは11-21決定どおり12-19に再判定（それまで撤退しない）。今週公開の名簿CSV系5本は0。"
  }
 }

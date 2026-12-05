@@ -537,6 +537,9 @@ function autoDetectBirthColumn(){
   /* Prefer a column with unambiguous date-shaped text; only fall back
      to a bare-number (serial) match when no column has one. */
   var best=bestShaped>=0?bestShaped:bestAny;
+  /* Prefer a column whose header names it (e.g. 生年月日 vs 入社日) over the leftmost date column. */
+  if(state.hasHeader&&state.rows[0]){ for(var hc=0;hc<state.cols;hc++){ var hv=state.rows[0][hc];
+    if(hv&&/生年月日|誕生|birth|dob/i.test(String(hv))&&out[hc]&&out[hc].nonEmpty&&out[hc].hit/out[hc].nonEmpty>=0.5){ best=hc; break; } } }
   return {perCol:out,best:best};
 }
 
@@ -997,7 +1000,11 @@ function autoDetectBirthColumnX(grid,hasHeader){
     if(nonEmpty>=1 && shapedScore>=0.5 && shapedScore>bestShapedScore){ bestShapedScore=shapedScore; bestShaped=c; }
     if(nonEmpty>=1 && anyScore>=0.5 && anyScore>bestAnyScore){ bestAnyScore=anyScore; bestAny=c; }
   }
-  return bestShaped>=0?bestShaped:bestAny;
+  var bestX=bestShaped>=0?bestShaped:bestAny;
+  if(hasHeader){ var hr=grid.rows.filter(function(r){ return r.rowNum===1; })[0];
+    if(hr){ for(var hc=0;hc<grid.maxCols;hc++){ var hv=hr.cells[hc];
+      if(hv!==undefined&&hv!==null&&/生年月日|誕生|birth|dob/i.test(String(hv))){ bestX=hc; break; } } } }
+  return bestX;
 }
 function xCellInlineStr(ref,text){
   text=text===undefined||text===null?"":String(text);
