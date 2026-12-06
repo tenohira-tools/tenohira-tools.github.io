@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに自動配置｜領収書まとめ台紙メーカー | てのひらツール</title>
-<meta name="description" content="レシート・領収書を台紙にまとめて印刷したいときに。スマホで撮った複数枚の写真を並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置し、そのまま印刷や経費精算の添付に使えます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
+<meta name="description" content="レシート・領収書を台紙にまとめて印刷したいときに。スマホで撮った複数枚の写真の余白・背景を自動で切り抜き、並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置し、そのまま印刷や経費精算の添付に使えます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/receipt-sheet/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--bad:#a4353a;--bad-bg:#fbe9ea}
@@ -63,6 +63,7 @@ h2{font-size:1.05rem;margin:0 0 12px}
   html.printing-summary #printSheetWrap{display:block;position:absolute;left:0;top:0;width:100%;padding:24px;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#000}
 }
 .thumbrow button.rm{color:var(--bad)}
+.thumbrow .cropChk{display:flex;margin-top:8px;font-size:.82rem;color:var(--muted)}
 .previewGrid{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
 .pagecard{text-align:center}
 .pagecard canvas{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
@@ -176,6 +177,8 @@ html[lang=en] .en-only{display:block}
     <p>A. いいえ。このツールは、複数の写真を1枚のPDFに見やすく並べるだけの補助ツールです。電子帳簿保存法では原則として取引ごとに検索・確認できる形での保存が求められるため、税務上の保存書類としてまとめてしまうと、かえって個々の取引を探しにくくなる場合があります。税務上の保存が目的の場合は、1つのファイルにまとめず、姉妹ツールの「<a href="../shohyo-rename/">証憑ファイル名整理ツール</a>」で取引ごとに分かりやすいファイル名を付けて個別に保存することをおすすめします。本ツールは経費精算の添付やコピー時の一覧化など、まとめて見返す・提出する用途を想定しています。正式な保存要件は国税庁の資料や顧問税理士など専門家にご確認ください。本ツールは税務・法律上の助言を行うものではありません。</p>
     <h3>Q. 写真の向き（縦横）が違って読み込まれます。</h3>
     <p>A. スマートフォンで撮った写真の向きは自動補正を試みますが、ブラウザや環境によっては正しく反映されないことがあります。その場合は一覧の回転ボタンで手動で直してください。</p>
+    <h3>Q. レシートの周りの余白や背景が写真に入ってしまいます。</h3>
+    <p>A. 写真を追加すると、レシート・領収書の四隅を自動で検出し、周りの余白やテーブルなどの背景を切り抜いてから台紙に配置します（姉妹ツール「<a href="../shorui-scan/">書類写真のスキャン風補正</a>」と同じ検出エンジンを使用）。レシートが写真の大部分を占めていない場合などは検出できず元の写真のまま使われます。切り抜きがうまくいっていない場合は、一覧の各写真にある「余白・背景の自動切り抜きを使う」のチェックを外すと元の写真に戻せます。大きく傾いた写真は、先に「書類写真のスキャン風補正」で台形補正してから読み込むと仕上がりがきれいです。</p>
     <h3>Q. iPhoneの写真（HEIC形式）が読み込めません。</h3>
     <p>A. HEIC形式の読み込みはブラウザに依存し、対応していない場合があります（Safariでは読み込める場合が多く、Chrome・Firefoxでは読み込めないことがあります）。読み込めない場合は、写真アプリの設定を「互換性優先（JPEGで保存）」に変更するか、共有時にJPEGとして書き出してからお試しください。</p>
     <h3>Q. キャプションに好きな文字を入れられますか？</h3>
@@ -203,6 +206,8 @@ html[lang=en] .en-only{display:block}
     <p>A. No. This tool only arranges photos onto a printable sheet. Japanese tax law generally expects each transaction to stay individually searchable, so bundling receipts into one file can make that harder. For tax records, use the companion "<a href="../shohyo-rename/">receipt filename organizer</a>" to keep files separate with clear names instead. This tool is meant for expense-report attachments or a quick visual overview. Check official guidance or a tax professional for actual requirements — this is not tax or legal advice.</p>
     <h3>Q. Photo orientation looks wrong.</h3>
     <p>A. Phone photo orientation is auto-corrected when possible, but this isn't reliable in every browser. Use the rotate button in the list to fix it manually.</p>
+    <h3>Q. The photo includes extra margin or background around the receipt.</h3>
+    <p>A. When you add a photo, the tool tries to detect the receipt's four corners and crop away the surrounding margin or table background before placing it on the sheet (using the same detection engine as the companion "<a href="../shorui-scan/">document scan correction</a>" tool). If the receipt doesn't fill most of the frame, detection can fail and the original photo is used instead. If a crop looks wrong, uncheck "Auto-crop margins/background" next to that photo in the list to use the original. For a heavily skewed photo, straightening it first in "Document scan correction" usually gives a cleaner result.</p>
     <h3>Q. My iPhone photos (HEIC) won't load.</h3>
     <p>A. HEIC support depends on your browser (often fine in Safari, sometimes not in Chrome/Firefox). Switch your camera to "Most Compatible" (JPEG) in Settings, or export as JPEG when sharing, then try again.</p>
     <h3>Q. Can I add custom caption text?</h3>
@@ -257,6 +262,7 @@ html[lang=en] .en-only{display:block}
   "mainEntity": [
     {"@type":"Question","name":"写真はどこかにアップロードされますか？","acceptedAnswer":{"@type":"Answer","text":"されません。写真の内容はこの端末のブラウザの中だけで処理され、PDFの生成も含めて外部のサーバーに送信されることはありません（このページの閲覧数だけ、Cookieなし・個人を特定しない方法で計測しています）。"}},
     {"@type":"Question","name":"これは電子帳簿保存法などの要件を満たすことを保証しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。複数の写真を1枚のPDFに並べるだけの補助ツールです。税務上の保存が目的の場合は、取引ごとにファイルを分ける姉妹ツール（証憑ファイル名整理ツール）の利用をおすすめします。税務・法律上の助言ではありません。"}},
+    {"@type":"Question","name":"レシートの周りの余白や背景が写真に入ってしまいます。","acceptedAnswer":{"@type":"Answer","text":"写真を追加すると、レシート・領収書の四隅を自動で検出し、周りの余白や背景を切り抜いてから台紙に配置します。検出できない場合は元の写真のまま使われ、切り抜きがうまくいっていない場合は一覧のチェックを外すと元の写真に戻せます。"}},
     {"@type":"Question","name":"iPhoneの写真（HEIC形式）が読み込めません。","acceptedAnswer":{"@type":"Answer","text":"HEIC形式の読み込みはブラウザに依存します。読み込めない場合は、写真の設定を「互換性優先（JPEG）」にするか、JPEGとして書き出してからお試しください。"}},
     {"@type":"Question","name":"キャプションに好きな文字を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"現在は通し番号（1, 2, 3…）のみに対応しています。PDF内の文字は日本語フォントを埋め込まずに生成しているため、自由記述の日本語キャプションは正しく表示できません。日付・支払先・費目・金額などのメモを残したい場合は、「写真一覧」の「各写真に日付・支払先・費目・金額を入力する」を有効にしたうえで、「明細一覧を印刷」ボタンからPDFと同じ番号付きの一覧表をブラウザの印刷機能でA4に印刷できます。入力内容はこの端末の中だけで扱われ、外部には送信されません。"}},
     {"@type":"Question","name":"金額を入力したら合計や費目別の集計を見られますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各写真に日付・支払先・費目・金額を入力する」を有効にすると、金額を入力した枚数と合計金額が一覧の下にその場で表示されます。「明細一覧を印刷」では2種類以上の費目がある場合に費目別の小計表も印刷され、「明細一覧をCSVでダウンロード」でNo.・日付・支払先・費目・金額の列を持つCSVファイルとして保存できます。処理はすべてこの端末の中だけで行われます。"}},
@@ -269,6 +275,235 @@ html[lang=en] .en-only{display:block}
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
+
+/* =========================================================
+   コア（四隅自動検出・射影変換）：shorui-scanの実装を流用
+   ========================================================= */
+function squareToQuad(q){
+  var x0=q[0][0],y0=q[0][1], x1=q[1][0],y1=q[1][1], x2=q[2][0],y2=q[2][1], x3=q[3][0],y3=q[3][1];
+  var dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  var dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  var a13,a23;
+  if(Math.abs(dx3)<1e-9 && Math.abs(dy3)<1e-9){
+    a13=0; a23=0;
+  } else {
+    var det = dx1*dy2 - dx2*dy1;
+    a13 = det===0 ? 0 : (dx3*dy2 - dx2*dy3)/det;
+    a23 = det===0 ? 0 : (dx1*dy3 - dx3*dy1)/det;
+  }
+  return {
+    a11:x1-x0+a13*x1, a21:x3-x0+a23*x3, a31:x0,
+    a12:y1-y0+a13*y1, a22:y3-y0+a23*y3, a32:y0,
+    a13:a13, a23:a23
+  };
+}
+function applyH(m,u,v){
+  var x = m.a11*u+m.a21*v+m.a31;
+  var y = m.a12*u+m.a22*v+m.a32;
+  var w = m.a13*u+m.a23*v+1;
+  return [x/w, y/w];
+}
+function cornerDist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
+function outputSizeFromCorners(corners, maxDim){
+  var topLen=cornerDist(corners[0],corners[1]), bottomLen=cornerDist(corners[3],corners[2]);
+  var leftLen=cornerDist(corners[0],corners[3]), rightLen=cornerDist(corners[1],corners[2]);
+  var w=(topLen+bottomLen)/2, h=(leftLen+rightLen)/2;
+  w=Math.max(20,w); h=Math.max(20,h);
+  var scale=Math.min(1, maxDim/Math.max(w,h));
+  return { w:Math.max(20,Math.round(w*scale)), h:Math.max(20,Math.round(h*scale)) };
+}
+function bilinear(data,w,h,x,y){
+  if(x<0)x=0; if(y<0)y=0; if(x>w-1)x=w-1; if(y>h-1)y=h-1;
+  var x0=Math.floor(x), y0=Math.floor(y);
+  var x1=Math.min(x0+1,w-1), y1=Math.min(y0+1,h-1);
+  var fx=x-x0, fy=y-y0;
+  function px(xi,yi){ var i=(yi*w+xi)*4; return [data[i],data[i+1],data[i+2],data[i+3]]; }
+  var p00=px(x0,y0), p10=px(x1,y0), p01=px(x0,y1), p11=px(x1,y1);
+  var out=[0,0,0,0];
+  for(var c=0;c<4;c++){
+    var top=p00[c]*(1-fx)+p10[c]*fx;
+    var bot=p01[c]*(1-fx)+p11[c]*fx;
+    out[c]=top*(1-fy)+bot*fy;
+  }
+  return out;
+}
+function warpPerspective(srcCanvas, corners, outW, outH){
+  var sctx=srcCanvas.getContext("2d");
+  var sw=srcCanvas.width, sh=srcCanvas.height;
+  var srcData=sctx.getImageData(0,0,sw,sh).data;
+  var m=squareToQuad([[corners[0].x,corners[0].y],[corners[1].x,corners[1].y],[corners[2].x,corners[2].y],[corners[3].x,corners[3].y]]);
+  var out=document.createElement("canvas");
+  out.width=outW; out.height=outH;
+  var octx=out.getContext("2d");
+  var outImg=octx.createImageData(outW,outH);
+  var od=outImg.data;
+  for(var y=0;y<outH;y++){
+    var v=(y+0.5)/outH;
+    for(var x=0;x<outW;x++){
+      var u=(x+0.5)/outW;
+      var sp=applyH(m,u,v);
+      var col=bilinear(srcData,sw,sh,sp[0],sp[1]);
+      var di=(y*outW+x)*4;
+      od[di]=col[0]; od[di+1]=col[1]; od[di+2]=col[2]; od[di+3]=255;
+    }
+  }
+  octx.putImageData(outImg,0,0);
+  return out;
+}
+function downscaleSmooth(canvas, targetW, targetH){
+  var cur=canvas, cw=canvas.width, ch=canvas.height;
+  while(cw>targetW*2 && ch>targetH*2){
+    cw=Math.max(targetW, Math.round(cw/2));
+    ch=Math.max(targetH, Math.round(ch/2));
+    var tmp=document.createElement("canvas");
+    tmp.width=cw; tmp.height=ch;
+    var tctx=tmp.getContext("2d");
+    tctx.imageSmoothingEnabled=true;
+    if("imageSmoothingQuality" in tctx) tctx.imageSmoothingQuality="high";
+    tctx.drawImage(cur,0,0,cw,ch);
+    cur=tmp;
+  }
+  var out=document.createElement("canvas");
+  out.width=targetW; out.height=targetH;
+  var octx=out.getContext("2d");
+  octx.imageSmoothingEnabled=true;
+  if("imageSmoothingQuality" in octx) octx.imageSmoothingQuality="high";
+  octx.drawImage(cur,0,0,targetW,targetH);
+  return out;
+}
+/* 四隅の自動検出（簡易Harrisコーナー検出・shorui-scanと同じ実装）：
+   縮小・グレースケール化した画像の勾配（Sobel）から構造テンソルを求め、
+   画像を中心で分けた4つの象限それぞれで最も「コーナーらしい」点を1つ探す。
+   どの象限でも十分なスコアが得られない場合や四角形が小さすぎる場合はnullを返す。 */
+function detectCorners(srcCanvas){
+  var sw=srcCanvas.width, sh=srcCanvas.height;
+  var WORK=360;
+  var scale=Math.min(1, WORK/Math.max(sw,sh));
+  var dw=Math.max(40, Math.round(sw*scale)), dh=Math.max(40, Math.round(sh*scale));
+  var small=downscaleSmooth(srcCanvas, dw, dh);
+  var data=small.getContext("2d").getImageData(0,0,dw,dh).data;
+  var n=dw*dh;
+  var gray=new Float32Array(n);
+  for(var i=0;i<n;i++){
+    var o=i*4;
+    gray[i]=0.299*data[o]+0.587*data[o+1]+0.114*data[o+2];
+  }
+  function at(x,y){
+    if(x<0)x=0; if(x>dw-1)x=dw-1; if(y<0)y=0; if(y>dh-1)y=dh-1;
+    return gray[y*dw+x];
+  }
+  var gx=new Float32Array(n), gy=new Float32Array(n);
+  for(var y=0;y<dh;y++){
+    for(var x=0;x<dw;x++){
+      var idx=y*dw+x;
+      gx[idx]=(at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x-1,y)+at(x-1,y+1));
+      gy[idx]=(at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
+    }
+  }
+  var ix2=new Float32Array(n), iy2=new Float32Array(n), ixy=new Float32Array(n);
+  for(i=0;i<n;i++){ ix2[i]=gx[i]*gx[i]; iy2[i]=gy[i]*gy[i]; ixy[i]=gx[i]*gy[i]; }
+  function boxBlur(src){
+    var r=2, tmp=new Float32Array(n), out=new Float32Array(n);
+    for(y=0;y<dh;y++){
+      var sum=0, base=y*dw;
+      for(x=-r;x<=r;x++) sum+=src[base+Math.min(Math.max(x,0),dw-1)];
+      for(x=0;x<dw;x++){
+        tmp[base+x]=sum/(2*r+1);
+        var addX=Math.min(x+r+1,dw-1), subX=Math.max(x-r,0);
+        sum+=src[base+addX]-src[base+subX];
+      }
+    }
+    for(x=0;x<dw;x++){
+      var sum2=0;
+      for(y=-r;y<=r;y++) sum2+=tmp[Math.min(Math.max(y,0),dh-1)*dw+x];
+      for(y=0;y<dh;y++){
+        out[y*dw+x]=sum2/(2*r+1);
+        var addY=Math.min(y+r+1,dh-1), subY=Math.max(y-r,0);
+        sum2+=tmp[addY*dw+x]-tmp[subY*dw+x];
+      }
+    }
+    return out;
+  }
+  var bIx2=boxBlur(ix2), bIy2=boxBlur(iy2), bIxy=boxBlur(ixy);
+  var score=new Float32Array(n), k=0.04;
+  var globalMax=0;
+  for(i=0;i<n;i++){
+    var det=bIx2[i]*bIy2[i]-bIxy[i]*bIxy[i];
+    var tr=bIx2[i]+bIy2[i];
+    var s=det-k*tr*tr;
+    score[i]=s;
+    if(s>globalMax) globalMax=s;
+  }
+  if(globalMax<=0) return null;
+  var cx=dw/2, cy=dh/2;
+  var quads=[
+    {x0:0,x1:cx,y0:0,y1:cy},
+    {x0:cx,x1:dw,y0:0,y1:cy},
+    {x0:cx,x1:dw,y0:cy,y1:dh},
+    {x0:0,x1:cx,y0:cy,y1:dh}
+  ];
+  var pts=[];
+  for(var qi=0; qi<4; qi++){
+    var q=quads[qi], best=-Infinity, bx=0, by=0;
+    for(y=Math.floor(q.y0); y<Math.ceil(q.y1); y++){
+      for(x=Math.floor(q.x0); x<Math.ceil(q.x1); x++){
+        var sc=score[y*dw+x];
+        if(sc>best){ best=sc; bx=x; by=y; }
+      }
+    }
+    if(best<globalMax*0.08) return null;
+    pts.push({ x:bx/scale, y:by/scale });
+  }
+  var area=Math.abs((pts[1].x-pts[0].x)*(pts[2].y-pts[0].y)-(pts[2].x-pts[0].x)*(pts[1].y-pts[0].y))/2
+         + Math.abs((pts[2].x-pts[0].x)*(pts[3].y-pts[0].y)-(pts[3].x-pts[0].x)*(pts[2].y-pts[0].y))/2;
+  if(area < sw*sh*0.15) return null;
+  return pts; /* TL,TR,BR,BL（渡したcanvasのピクセル座標） */
+}
+/* 四隅が概ね長方形になっているかを確かめる：quadrant走査は、文字や模様につられて
+   対辺の長さが大きく食い違ったり、どこかの角が内側に寄ったりした破綻した四角形を
+   返すことがある。人が目で見て手直しできるshorui-scan本体と違い、receipt-sheetでは
+   検出結果をそのまま自動適用するため、(1)対辺の長さの比 (2)4つの内角が90度に近いか
+   の両方を確認し、怪しい検出は不採用にして元の写真にフォールバックする。 */
+function angleAtCorner(prev,corner,next){
+  var v1x=prev.x-corner.x, v1y=prev.y-corner.y;
+  var v2x=next.x-corner.x, v2y=next.y-corner.y;
+  var m1=Math.sqrt(v1x*v1x+v1y*v1y), m2=Math.sqrt(v2x*v2x+v2y*v2y);
+  if(m1<1e-6 || m2<1e-6) return 0;
+  var cos=Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(m1*m2)));
+  return Math.acos(cos)*180/Math.PI;
+}
+function cornersLookLikeRectangle(corners){
+  var topLen=cornerDist(corners[0],corners[1]), bottomLen=cornerDist(corners[3],corners[2]);
+  var leftLen=cornerDist(corners[0],corners[3]), rightLen=cornerDist(corners[1],corners[2]);
+  var ratioTB=Math.max(topLen,bottomLen)/Math.max(1,Math.min(topLen,bottomLen));
+  var ratioLR=Math.max(leftLen,rightLen)/Math.max(1,Math.min(leftLen,rightLen));
+  if(ratioTB>1.6 || ratioLR>1.6) return false;
+  var angles=[
+    angleAtCorner(corners[3],corners[0],corners[1]),
+    angleAtCorner(corners[0],corners[1],corners[2]),
+    angleAtCorner(corners[1],corners[2],corners[3]),
+    angleAtCorner(corners[2],corners[3],corners[0])
+  ];
+  for(var i=0;i<4;i++){ if(angles[i]<72 || angles[i]>108) return false; }
+  return true;
+}
+/* 写真1枚から自動切り抜き結果を作る。解像度はCROP_WORK_MAXに抑え、検出に失敗したらnull。 */
+var CROP_WORK_MAX=1600;
+function makeCroppedVariant(bmp, origW, origH){
+  if(!bmp || origW<=0 || origH<=0) return null;
+  try{
+    var scale=Math.min(1, CROP_WORK_MAX/Math.max(origW,origH));
+    var sw=Math.max(1,Math.round(origW*scale)), sh=Math.max(1,Math.round(origH*scale));
+    var srcCanvas=document.createElement("canvas");
+    srcCanvas.width=sw; srcCanvas.height=sh;
+    srcCanvas.getContext("2d").drawImage(bmp,0,0,sw,sh);
+    var corners=detectCorners(srcCanvas);
+    if(!corners || !cornersLookLikeRectangle(corners)) return null;
+    var outSize=outputSizeFromCorners(corners, CROP_WORK_MAX);
+    var cropCanvas=warpPerspective(srcCanvas, corners, outSize.w, outSize.h);
+    return {canvas:cropCanvas, w:outSize.w, h:outSize.h};
+  }catch(e){ return null; }
+}
 
 /* =========================================================
    コア（レイアウト計算・PDF生成）：外部ライブラリ不使用の自作実装
@@ -446,12 +681,14 @@ var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, f
 var T={
   ja:{
     title:"レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに｜領収書まとめ台紙メーカー",
-    sub:"領収書をまとめてPDFに。レシート・領収書の写真を並べ方を選ぶだけでA4のPDFにまとめて整列します。処理はすべてこの端末の中だけで行われます。",
+    sub:"領収書をまとめてPDFに。レシート・領収書の写真の余白・背景を自動で切り抜き、並べ方を選ぶだけでA4のPDFにまとめて整列します。処理はすべてこの端末の中だけで行われます。",
     h_layout:"並べ方の設定", orientLabel:"用紙の向き", gridLabel:"1ページの枚数",
     captionLabel:"番号の表示", captionChkLabel:"各写真の下に通し番号を印字する",
     pageNumChkLabel:"各ページの下部にページ番号（1 / 3）を印字する",
     h_source:"写真を追加", dropText:"ここに写真をドラッグ＆ドロップ、またはクリックして選択（複数可）",
     formatNote:"JPEG・PNG・WebPに対応。HEIC（iPhoneの写真形式）はブラウザによって読み込めない場合があります。うまく読み込めない場合はFAQをご覧ください。",
+    cropChkLabel:"余白・背景の自動切り抜きを使う（検出できた写真のみ）",
+    cropDetected:function(n){return n+"枚で余白を自動検出して切り抜きました。うまく切り抜けていない場合は一覧のチェックを外すと元の写真に戻せます。";},
     h_list:"写真一覧（並び替え・回転）", clearBtn:"すべてクリア",
     detailChkLabel:"各写真に日付・支払先・費目・金額を入力する（任意）",
     detailDateLabel:"日付", detailPayeePlaceholder:"支払先", detailCategoryPlaceholder:"費目", detailAmountPlaceholder:"金額",
@@ -479,12 +716,14 @@ var T={
   },
   en:{
     title:"Receipt Sheet Maker",
-    sub:"Arrange multiple receipt photos onto a printable A4 PDF sheet. Everything happens in this browser.",
+    sub:"Auto-crop the margins and background off your receipt photos, then arrange them onto a printable A4 PDF sheet. Everything happens in this browser.",
     h_layout:"Layout settings", orientLabel:"Page orientation", gridLabel:"Photos per page",
     captionLabel:"Numbering", captionChkLabel:"Print a running number under each photo",
     pageNumChkLabel:"Add a page number (1 / 3) to the bottom of each page",
     h_source:"Add photos", dropText:"Drag and drop photos here, or click to choose (multiple allowed)",
     formatNote:"JPEG, PNG and WebP are supported. HEIC (iPhone) may not load in every browser — see the FAQ if it fails.",
+    cropChkLabel:"Auto-crop margins/background (only when detected)",
+    cropDetected:function(n){return "Auto-detected and cropped the margins on "+n+" photo(s). Uncheck the box in the list if a crop looks wrong to use the original photo instead.";},
     h_list:"Photo list (reorder / rotate)", clearBtn:"Clear all",
     detailChkLabel:"Enter date / payee / category / amount for each photo (optional)",
     detailDateLabel:"Date", detailPayeePlaceholder:"Payee", detailCategoryPlaceholder:"Category", detailAmountPlaceholder:"Amount",
@@ -621,13 +860,22 @@ async function loadImageEntry(file){
   var exifDate = await getExifCaptureDate(file);
   var sortTime = exifDate ? exifDate.getTime() : file.lastModified;
   var dateSource = exifDate ? "exif" : "file";
-  return { id:uid++, name:file.name, bitmap:bmp, w:size.w, h:size.h, rotate:0, error: err || (size.w===0?T[lang].loadError:null), date:"", payee:"", category:"", amount:"", sortTime:sortTime, dateSource:dateSource };
+  var crop = (bmp && size.w>0) ? makeCroppedVariant(bmp, size.w, size.h) : null;
+  return { id:uid++, name:file.name, bitmap:bmp, w:size.w, h:size.h, rotate:0, error: err || (size.w===0?T[lang].loadError:null), date:"", payee:"", category:"", amount:"", sortTime:sortTime, dateSource:dateSource,
+    cropCanvas: crop?crop.canvas:null, cropW: crop?crop.w:0, cropH: crop?crop.h:0, useCrop: !!crop };
+}
+
+/* ---------- 現在表示に使う画像（自動切り抜きON時はcropCanvas、OFF時は元画像） ---------- */
+function activeImage(entry){
+  if(entry.useCrop && entry.cropCanvas) return {bmp:entry.cropCanvas, w:entry.cropW, h:entry.cropH};
+  return {bmp:entry.bitmap, w:entry.w, h:entry.h};
 }
 
 /* ---------- 回転を反映した実効サイズ ---------- */
 function rotatedSize(entry){
-  if(entry.rotate%180===90) return {w:entry.h,h:entry.w};
-  return {w:entry.w,h:entry.h};
+  var a=activeImage(entry);
+  if(entry.rotate%180===90) return {w:a.h,h:a.w};
+  return {w:a.w,h:a.h};
 }
 
 /* ---------- サムネイル（一覧用の小さいプレビュー画像） ---------- */
@@ -642,6 +890,7 @@ function drawRotated(ctx, bmp, entryW, entryH, rotate, dx, dy, dw, dh){
 }
 function makeThumbDataUrl(entry){
   if(!entry.bitmap) return null;
+  var a=activeImage(entry);
   var SIZE=104;
   var c=document.createElement("canvas"); c.width=SIZE; c.height=SIZE;
   var ctx=c.getContext("2d");
@@ -650,7 +899,7 @@ function makeThumbDataUrl(entry){
   var scale = Math.max(SIZE/rs.w, SIZE/rs.h); // cover
   var dw=rs.w*scale, dh=rs.h*scale;
   var dx=(SIZE-dw)/2, dy=(SIZE-dh)/2;
-  try{ drawRotated(ctx, entry.bitmap, entry.w, entry.h, entry.rotate, dx, dy, dw, dh); }
+  try{ drawRotated(ctx, a.bmp, a.w, a.h, entry.rotate, dx, dy, dw, dh); }
   catch(e){ return null; }
   return c.toDataURL("image/jpeg",0.7);
 }
@@ -660,6 +909,7 @@ function canvasToBlob(canvas, type, quality){
   return new Promise(function(resolve){ canvas.toBlob(resolve, type, quality); });
 }
 async function makeEmbedJpeg(entry){
+  var a=activeImage(entry);
   var rs = rotatedSize(entry);
   var rotCanvas=document.createElement("canvas");
   rotCanvas.width=Math.max(1,Math.round(rs.w));
@@ -668,7 +918,7 @@ async function makeEmbedJpeg(entry){
   rctx.save();
   rctx.translate(rotCanvas.width/2, rotCanvas.height/2);
   rctx.rotate(entry.rotate*Math.PI/180);
-  rctx.drawImage(entry.bitmap, -entry.w/2, -entry.h/2, entry.w, entry.h);
+  rctx.drawImage(a.bmp, -a.w/2, -a.h/2, a.w, a.h);
   rctx.restore();
 
   var TARGET_LONG=1400;
@@ -772,6 +1022,18 @@ function renderThumbs(){
 
     mainline.appendChild(btns);
     row.appendChild(mainline);
+
+    if(entry.cropCanvas && !entry.error){
+      var cropLabel=document.createElement("label");
+      cropLabel.className="chk cropChk";
+      var cropInput=document.createElement("input");
+      cropInput.type="checkbox"; cropInput.checked=entry.useCrop;
+      cropInput.addEventListener("change",function(){ entry.useCrop=cropInput.checked; renderAll(); });
+      var cropSpan=document.createElement("span");
+      cropSpan.textContent=T[lang].cropChkLabel;
+      cropLabel.appendChild(cropInput); cropLabel.appendChild(cropSpan);
+      row.appendChild(cropLabel);
+    }
 
     if(state.detailOn && !entry.error){
       var det=document.createElement("div");
@@ -877,10 +1139,11 @@ function renderPreview(){
       var gi=startIdx+ci;
       if(gi>=valid.length) continue;
       var entry=valid[gi];
+      var a=activeImage(entry);
       var rs=rotatedSize(entry);
       var fit=fitContain(rs.w, rs.h, cell.photoBox);
       var fx=fit.x*s, fy=canvas.height-(fit.y+fit.h)*s, fw=fit.w*s, fh=fit.h*s;
-      try{ drawRotated(ctx, entry.bitmap, entry.w, entry.h, entry.rotate, fx, fy, fw, fh); }catch(e){}
+      try{ drawRotated(ctx, a.bmp, a.w, a.h, entry.rotate, fx, fy, fw, fh); }catch(e){}
       if(state.captionOn && cell.captionBox){
         ctx.fillStyle="#8a8a84";
         ctx.font=(11*s/2)+"px sans-serif";
@@ -1075,13 +1338,14 @@ async function addFiles(fileList){
   var files=Array.prototype.slice.call(fileList);
   if(files.length===0) return;
   $("loadStatus").textContent="…";
-  var added=0;
+  var added=0, cropped=0;
   for(var i=0;i<files.length;i++){
     var entry = await loadImageEntry(files[i]);
+    if(entry.cropCanvas) cropped++;
     state.files.push(entry);
     added++;
   }
-  $("loadStatus").textContent=T[lang].filesAdded(added);
+  $("loadStatus").textContent=T[lang].filesAdded(added) + (cropped>0 ? "　"+T[lang].cropDetected(cropped) : "");
   renderAll();
 }
 
