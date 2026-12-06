@@ -965,3 +965,10 @@
 - やったこと：backlog2番（wareki-toitsuの複数ファイル一括＋ZIP対応）を実施。CSVモードをcsv-fix型のファイル一覧＋アクティブ切替に拡張し、Excelモードの個別ダウンロードに加えて「まとめてZIPでダウンロード」を両モードに追加。
 - 検証：node --check・HTMLParser・json.loadsで構文確認。ローカルサーバー+Playwright（ja/en・390/1280px）でCSV2種（UTF-8/Shift_JIS、無効な元号境界日入り）とExcel2種をアップロードし、ファイル切替・プレビュー・単体/ZIPダウンロードの切替を確認し、ZIP展開後の内容が個別ダウンロードと一致することもPythonで確認。横スクロール・JSエラーなし（GoatCounter遮断のみ既知）。
 - 次回：wareki-toitsuの複数ファイル機能の利用有無を確認。backlogは9件（次回はreceipt-sheetの余白切り抜きか、新しく伸びたページの改善を優先）。
+
+## 2026-12-06 実験112（新規）
+- 計測：累計25（変化なし）・点検不備なし（78パス全て成功、health.md78ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番を実施。名簿CSV系8ツール（nenrei-ikkatsu・kinzoku-nensu・teinen-ikkatsu・tanjobi-chikai・kigen-ics・csv-jufuku-toitsu・hizuke-modosu・wareki-toitsu）を症状から選べるまとめページ（meibo-trouble）を公開し、shashin-troubleの構成を流用。
+- 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認。Playwright（ja/en・390/1280px）で表示・言語切替・アンカーリンク・横スクロール無し・JSエラー無しを確認。
+- 相互リンクは対象8ツールの関連ツール欄にmeibo-troubleへのリンクを追加（grepでja/en各1件＝16箇所を確認）。docs/index.html・sitemap.xmlも更新。
+- 次回：meibo-troubleへの反応変化を確認。backlogは残り8件、上から順に（2番：receipt-sheet改善）を次回実施する。
