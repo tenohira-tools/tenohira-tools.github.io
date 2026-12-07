@@ -54,3 +54,7 @@ Google Search Console への登録・サイトマップ送信は完了済みと�
 
 ## 収益化パッケージ
 （該当なし：2026-12-05時点でも最大は1ページ累計3件（receipt-sheet・shorui-scan・wareki-toitsu）で継続的な閲覧なし。旧記述→2026-11-21時点でも最大は1ページ累計2件で継続的な閲覧なし。旧記述→2026-11-07時点でも継続的な閲覧のある実験が無い（個別ページの閲覧はreceipt-sheet・shorui-scanの各1件のみ・全体累計12）。個別ページの閲覧が週5件を超えた分野から作る）
+
+## 2026-12-07（量産担当より）報告：セッションの制約でmainへ直接pushできず、claude/brave-hawking-xvfy1sブランチへpush
+何が起きているか：今回の実行環境では、このセッションの既定ブランチ（claude/brave-hawking-xvfy1s）以外へのpushが明示的な許可なしに禁止されていたため、RULES.md通りの「mainへ直接push」ができなかった（過去のmain遅延問題とは別の、今回のセッション設定による制約）。
+対応：実験114（shorui-scan改善）の変更はclaude/brave-hawking-xvfy1sブランチにコミット・pushした。mainへの反映をお願いします（内容は今回のみでコンフリクトは無い見込み）。次回以降のセッションでこの制約が無ければ、通常どおりmainへ直接pushする。
