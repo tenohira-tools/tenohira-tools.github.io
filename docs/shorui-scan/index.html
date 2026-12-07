@@ -96,6 +96,9 @@ html[lang=en] .en-only{display:block}
     <input type="file" id="fileInput" accept="image/*" multiple>
   </div>
   <p class="note" data-i="formatNote">JPEG・PNG・WebPに対応。HEIC（iPhoneの写真形式）はブラウザによって読み込めない場合があります。複数枚まとめて選択・ドロップすると、1枚ずつ補正→自動で次の写真へと進み、最後にまとめてPDFにできます。</p>
+  <label class="chk" id="bulkAutoRow"><input type="checkbox" id="bulkAutoChk" checked><span data-i="bulkAutoLabel">複数枚のときは、四隅と濃さをまとめて自動検出し、そのまま文書一覧に追加する（検出がうまくいかない写真だけ、いつもの手動調整に回ります）</span></label>
+  <p class="optlabel" data-i="filterLabel">仕上がり</p>
+  <div class="opts" id="bulkFilterOpts"></div>
   <p class="status" id="loadStatus"></p>
 </section>
 
@@ -190,6 +193,8 @@ html[lang=en] .en-only{display:block}
     <p>A. HEIC形式の読み込みはブラウザに依存し、対応していない場合があります（Safariでは読み込める場合が多く、Chrome・Firefoxでは読み込めないことがあります）。読み込めない場合は、写真アプリの設定を「互換性優先（JPEGで保存）」に変更するか、共有時にJPEGとして書き出してからお試しください。</p>
     <h3>Q. 複数ページの書類をまとめられますか？</h3>
     <p>A. はい。ファイル選択やドラッグ＆ドロップで複数枚をまとめて渡すと、1枚を補正して「文書一覧に追加」を押すたびに次の写真の四隅合わせへ自動で進みます。全ページ分を繰り返したら、最後に「まとめてPDFをダウンロード」で複数ページのPDFとして書き出せます。</p>
+    <h3>Q. 1枚ずつ四隅を合わせるのが面倒です。まとめて自動補正できますか？</h3>
+    <p>A. できます。「写真を追加」の「複数枚のときは、四隅と濃さをまとめて自動検出し、そのまま文書一覧に追加する」にチェックを入れた状態（既定でON）で複数枚を選ぶと、各写真ごとに四隅の自動検出・濃さの自動検出を行い、検出結果が不自然な四角形でないか（対辺の長さの比・4隅の角度）も確かめた上で、問題なければそのまま「文書一覧」に追加します。背景や照明の影響で検出できなかった写真だけ、いつもの手動での四隅合わせに回ります。一覧の各行に「・自動補正」と表示されている写真が自動で追加されたものです。仕上がり（白黒くっきり等）は「写真を追加」のところで選んだ設定が使われます。</p>
     <h3>Q. 撮影した順番と違うページ順になってしまいました。直せますか？</h3>
     <p>A. はい。「文書一覧」の各行にある「↑」「↓」ボタンでその場で順番を入れ替えられます（一覧の一番上が、PDFの1ページ目になります）。撮り直す必要はありません。</p>
     <h3>Q. ページ番号（ノンブル）を入れられますか？</h3>
@@ -225,6 +230,8 @@ html[lang=en] .en-only{display:block}
     <p>A. HEIC support depends on your browser (often fine in Safari, sometimes not in Chrome/Firefox). Switch your camera to "Most Compatible" (JPEG) in Settings, or export as JPEG when sharing, then try again.</p>
     <h3>Q. Can I combine multiple pages?</h3>
     <p>A. Yes. Choose or drop several photos at once, and clicking "Add to document list" after each correction automatically opens the next photo's corner editor. Repeat for every page, then use "Download combined PDF" to get a multi-page PDF.</p>
+    <h3>Q. Aligning the corners one photo at a time is tedious. Can it auto-correct a whole batch?</h3>
+    <p>A. Yes. With the "For multiple photos, auto-detect the corners and darkness together..." checkbox checked (checked by default) under "Add a photo", selecting several photos at once auto-detects the corners and darkness for each one, checks that the detected shape isn't an unnatural quadrilateral (comparing opposite side lengths and the four corner angles), and adds it straight to the document list when it passes. Only photos where detection fails — often due to background or lighting — fall back to the usual manual corner adjustment. Rows marked "Auto" in the list were added this way. The finish (crisp B&amp;W, etc.) you picked under "Add a photo" is the one applied.</p>
     <h3>Q. The pages ended up in the wrong order. Can I fix that?</h3>
     <p>A. Yes — use the "↑"/"↓" buttons on each row in the document list to reorder pages right there (the top row becomes page 1 of the PDF). No need to redo any scan.</p>
     <h3>Q. Can I add page numbers?</h3>
@@ -289,6 +296,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"「白黒くっきり」はどんな処理ですか？OCRはできますか？","acceptedAnswer":{"@type":"Answer","text":"グレースケール化した上で明暗の分布を自動調整する処理で、文字認識（OCR）は行っていません。見た目を整えるだけの機能です。片側だけ影が強い写真には「影を消す（白く）」の方が向いています。"}},
     {"@type":"Question","name":"鉛筆書きなど薄い文字が、自動調整でも読みにくいままです。","acceptedAnswer":{"@type":"Answer","text":"「仕上がり」の下の「濃さ調整」スライダーで、紙の白を保ったまま文字の濃さだけを強め・弱めできます。薄い文字には「濃く」側、紙の色味や汚れが気になる場合は「薄く」側へ動かしてください。"}},
     {"@type":"Question","name":"濃さ調整の値を自分で探すのが面倒です。","acceptedAnswer":{"@type":"Answer","text":"「濃さを自動検出」を押すと、紙の地色に対して文字が薄すぎる場合だけ、読みやすくなる程度の値を自動でスライダーに設定します。すでに十分濃い場合は調整不要と表示し、判断できない場合は何も変更しません。"}},
+    {"@type":"Question","name":"1枚ずつ四隅を合わせるのが面倒です。まとめて自動補正できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「複数枚のときは、四隅と濃さをまとめて自動検出し、そのまま文書一覧に追加する」にチェックを入れた状態（既定でON）で複数枚を選ぶと、検出結果が不自然な四角形でないかも確かめた上で文書一覧に追加します。検出できなかった写真だけ手動での四隅合わせに回ります。"}},
     {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「文書一覧」の「各ページの右下にページ番号を入れる」にチェックを入れてPDFを書き出すと、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}},
     {"@type":"Question","name":"PDFのファイルサイズが大きすぎて送れません。","acceptedAnswer":{"@type":"Answer","text":"「文書一覧」の合計サイズを確認し、「画質を下げて軽くする」「もっと軽くする」を押すと、一覧の全ページをまとめて低い画質に再処理してファイルサイズを抑えられます。元に戻すには該当の写真を読み込み直してください。"}},
     {"@type":"Question","name":"これは電子帳簿保存法などの要件を満たすことを保証しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。写真の見た目を整えるだけの補助ツールです。税務上の保存が目的の場合は、取引ごとにファイルを分ける姉妹ツール（証憑ファイル名整理ツール）の利用をおすすめします。税務・法律上の助言ではありません。"}},
@@ -496,6 +504,36 @@ function detectCorners(srcCanvas){
          + Math.abs((pts[2].x-pts[0].x)*(pts[3].y-pts[0].y)-(pts[3].x-pts[0].x)*(pts[2].y-pts[0].y))/2;
   if(area < sw*sh*0.15) return null;
   return pts; /* TL,TR,BR,BL（元画像ピクセル座標） */
+}
+
+/* 四隅が概ね長方形になっているかを確かめる（receipt-sheetの自動切り抜き機能と同じ基準）：
+   quadrant走査は、文字や模様につられて対辺の長さが大きく食い違ったり、どこかの角が
+   内側に寄ったりした破綻した四角形を返すことがある。人が目で見て手直しする前提の
+   通常の手動フローと違い、一括自動補正では検出結果をそのまま適用するため、
+   (1)対辺の長さの比 (2)4つの内角が90度に近いか の両方を確認し、怪しい検出は
+   不採用にして呼び出し側に通常の手動調整へ回させる。 */
+function angleAtCorner(prev,corner,next){
+  var v1x=prev.x-corner.x, v1y=prev.y-corner.y;
+  var v2x=next.x-corner.x, v2y=next.y-corner.y;
+  var m1=Math.sqrt(v1x*v1x+v1y*v1y), m2=Math.sqrt(v2x*v2x+v2y*v2y);
+  if(m1<1e-6 || m2<1e-6) return 0;
+  var cos=Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/(m1*m2)));
+  return Math.acos(cos)*180/Math.PI;
+}
+function cornersLookLikeRectangle(corners){
+  var topLen=dist(corners[0],corners[1]), bottomLen=dist(corners[3],corners[2]);
+  var leftLen=dist(corners[0],corners[3]), rightLen=dist(corners[1],corners[2]);
+  var ratioTB=Math.max(topLen,bottomLen)/Math.max(1,Math.min(topLen,bottomLen));
+  var ratioLR=Math.max(leftLen,rightLen)/Math.max(1,Math.min(leftLen,rightLen));
+  if(ratioTB>1.6 || ratioLR>1.6) return false;
+  var angles=[
+    angleAtCorner(corners[3],corners[0],corners[1]),
+    angleAtCorner(corners[0],corners[1],corners[2]),
+    angleAtCorner(corners[1],corners[2],corners[3]),
+    angleAtCorner(corners[2],corners[3],corners[0])
+  ];
+  for(var i=0;i<4;i++){ if(angles[i]<72 || angles[i]>108) return false; }
+  return true;
 }
 
 /* 濃さ調整の自動検出：現在の四隅で紙面だけを小さく射影変換し、明るさのヒストグラムを
@@ -835,6 +873,14 @@ var T={
     sub:"斜めに撮った書類・領収書の写真の四隅をドラッグして台形補正し、白黒くっきり化します。処理はすべてこの端末の中だけで行われます。",
     h_source:"写真を追加", dropText:"ここに写真をドラッグ＆ドロップ、またはクリックして選択",
     formatNote:"JPEG・PNG・WebPに対応。HEIC（iPhoneの写真形式）はブラウザによって読み込めない場合があります。複数枚まとめて選択・ドロップすると、1枚ずつ補正→自動で次の写真へと進み、最後にまとめてPDFにできます。",
+    bulkAutoLabel:"複数枚のときは、四隅と濃さをまとめて自動検出し、そのまま文書一覧に追加する（検出がうまくいかない写真だけ、いつもの手動調整に回ります）",
+    bulkAutoProgress:function(i,n){return "自動補正中…（"+i+" / "+n+"）";},
+    bulkAutoSummary:function(auto,manual){
+      if(manual===0) return auto+"枚を自動補正して文書一覧に追加しました。";
+      if(auto===0) return "自動検出できなかったため、"+manual+"枚とも手動調整に回しました。";
+      return auto+"枚を自動補正して追加しました。"+manual+"枚は自動検出できなかったため、続けて手動で調整してください。";
+    },
+    autoBadge:"自動補正",
     h_edit:"四隅を書類の角に合わせる", dragHint:"緑の点をドラッグして、書類の四隅に正確に合わせてください。",
     rotateBtn:"90度回転", autoDetectBtn:"四隅を自動検出", resetCornersBtn:"四隅をリセット",
     autoDetectOk:"自動検出した位置に移動しました。ズレがあれば緑の点を手で調整してください。",
@@ -867,6 +913,14 @@ var T={
     sub:"Drag the four corners of a photographed document or receipt to straighten it, then clean it up like a scan. Everything happens in this browser.",
     h_source:"Add a photo", dropText:"Drag and drop a photo here, or click to choose",
     formatNote:"JPEG, PNG and WebP are supported. HEIC (iPhone) may not load in every browser. Select or drop several photos at once: it corrects one, then automatically moves to the next, so you can combine them all into one PDF at the end.",
+    bulkAutoLabel:"For multiple photos, auto-detect the corners and darkness together and add them straight to the document list (only photos that can't be detected fall back to the usual manual adjustment)",
+    bulkAutoProgress:function(i,n){return "Auto-correcting… ("+i+" / "+n+")";},
+    bulkAutoSummary:function(auto,manual){
+      if(manual===0) return "Auto-corrected "+auto+" photo(s) and added them to the document list.";
+      if(auto===0) return "Couldn't auto-detect any of them, so all "+manual+" photo(s) were sent to manual adjustment.";
+      return "Auto-corrected "+auto+" photo(s). "+manual+" photo(s) couldn't be auto-detected — please adjust them manually next.";
+    },
+    autoBadge:"Auto",
     h_edit:"Align the corners", dragHint:"Drag the green dots onto the document's four corners.",
     rotateBtn:"Rotate 90°", autoDetectBtn:"Auto-detect corners", resetCornersBtn:"Reset corners",
     autoDetectOk:"Moved to the detected position. Drag the green dots to fix any gap.",
@@ -981,26 +1035,71 @@ function openNextOrReturn(){
 }
 
 /* ---------- ファイル追加 ---------- */
+async function loadFileToCanvas(file){
+  var bmp=await loadImageBitmapOrImg(file);
+  var size=bitmapSize(bmp);
+  if(!size.w||!size.h) throw new Error("no-size");
+  var c=document.createElement("canvas");
+  c.width=size.w; c.height=size.h;
+  c.getContext("2d").drawImage(bmp,0,0,size.w,size.h);
+  return c;
+}
 async function handleFile(file){
   $("loadStatus").textContent="…";
-  var bmp;
-  try{ bmp=await loadImageBitmapOrImg(file); }
+  var c;
+  try{ c=await loadFileToCanvas(file); }
   catch(e){
     $("loadStatus").textContent=T[lang].loadError+"（"+file.name+"）";
     openNextOrReturn();
     return;
   }
-  var size=bitmapSize(bmp);
-  if(!size.w||!size.h){
-    $("loadStatus").textContent=T[lang].loadError+"（"+file.name+"）";
-    openNextOrReturn();
-    return;
-  }
-  var c=document.createElement("canvas");
-  c.width=size.w; c.height=size.h;
-  c.getContext("2d").drawImage(bmp,0,0,size.w,size.h);
   $("loadStatus").textContent="";
   openEditor(c);
+}
+
+/* ---------- 複数枚の一括自動補正：四隅・濃さを自動検出し、検証に通った分だけ
+   そのまま文書一覧へ追加する。検出できない／不自然な四角形になった写真は
+   手動調整用のキュー（enqueueFiles）に積み直し、通常の1枚ずつの編集に回す。 */
+async function bulkAutoProcess(files){
+  $("editCard").style.display="none";
+  $("resultCard").style.display="none";
+  $("dropCard").style.display="";
+  var autoCount=0, manualFiles=[];
+  for(var i=0;i<files.length;i++){
+    $("loadStatus").textContent=T[lang].bulkAutoProgress(i+1, files.length);
+    var canvas;
+    try{ canvas=await loadFileToCanvas(files[i]); }
+    catch(e){ manualFiles.push(files[i]); continue; }
+    var corners=null;
+    try{ corners=detectCorners(canvas); }catch(e){ corners=null; }
+    if(!corners || !cornersLookLikeRectangle(corners)){
+      manualFiles.push(files[i]);
+      continue;
+    }
+    try{
+      var outSize=outputSizeFromCorners(corners, MAX_DIM);
+      var warped=warpPerspective(canvas, corners, outSize.w, outSize.h);
+      var strength=null;
+      try{ strength=detectStrength(canvas, corners); }catch(e){ strength=null; }
+      if(strength===null) strength=0;
+      applyFilter(warped, state.filterMode, strength);
+      var blob=await canvasToBlob(warped,"image/jpeg",0.9);
+      var buf=await blob.arrayBuffer();
+      var thumbUrl=warped.toDataURL("image/jpeg",0.5);
+      state.docs.push({ id:uid++, name:"scan-"+(state.docs.length+1)+".jpg", jpegBytes:new Uint8Array(buf), w:warped.width, h:warped.height, thumbUrl:thumbUrl, auto:true });
+      autoCount++;
+    }catch(e){
+      manualFiles.push(files[i]);
+    }
+  }
+  renderList();
+  var summary=T[lang].bulkAutoSummary(autoCount, manualFiles.length);
+  if(manualFiles.length>0){
+    pendingQueueNote=summary;
+    enqueueFiles(manualFiles);
+  } else {
+    $("loadStatus").textContent=summary;
+  }
 }
 
 /* ---------- 90度回転 ---------- */
@@ -1152,7 +1251,7 @@ function renderList(){
     row.appendChild(idx);
     var img=document.createElement("img"); img.src=doc.thumbUrl; img.alt="";
     row.appendChild(img);
-    var name=document.createElement("div"); name.className="name"; name.textContent=doc.w+"×"+doc.h+"px・"+fmtBytes(doc.jpegBytes.length);
+    var name=document.createElement("div"); name.className="name"; name.textContent=doc.w+"×"+doc.h+"px・"+fmtBytes(doc.jpegBytes.length)+(doc.auto?("・"+T[lang].autoBadge):"");
     row.appendChild(name);
     var btns=document.createElement("div"); btns.className="btns";
     var up=document.createElement("button"); up.type="button"; up.textContent="↑"; up.title=T[lang].moveUpTitle; up.setAttribute("aria-label",T[lang].moveUpTitle);
@@ -1270,15 +1369,17 @@ async function shrinkAllDocs(quality){
 
 /* ---------- 仕上がりボタン群 ---------- */
 function renderFilterOpts(){
-  var container=$("filterOpts");
-  container.innerHTML="";
-  FILTER_OPTS.forEach(function(item){
-    var b=document.createElement("button");
-    b.type="button";
-    b.textContent=item[lang];
-    b.setAttribute("aria-pressed", item.key===state.filterMode ? "true":"false");
-    b.addEventListener("click",function(){ state.filterMode=item.key; renderFilterOpts(); });
-    container.appendChild(b);
+  var containers=[$("filterOpts"), $("bulkFilterOpts")].filter(Boolean);
+  containers.forEach(function(container){
+    container.innerHTML="";
+    FILTER_OPTS.forEach(function(item){
+      var b=document.createElement("button");
+      b.type="button";
+      b.textContent=item[lang];
+      b.setAttribute("aria-pressed", item.key===state.filterMode ? "true":"false");
+      b.addEventListener("click",function(){ state.filterMode=item.key; renderFilterOpts(); });
+      container.appendChild(b);
+    });
   });
   var hideStrength = (state.filterMode==="color");
   $("strengthRow").style.display = hideStrength ? "none" : "";
@@ -1289,8 +1390,17 @@ function renderFilterOpts(){
 var dropZone=$("dropZone");
 var fileInput=$("fileInput");
 dropZone.addEventListener("click",function(){fileInput.click()});
+function intakeFiles(fileList){
+  var arr=Array.prototype.slice.call(fileList||[]);
+  if(!arr.length) return;
+  if(arr.length>1 && $("bulkAutoChk") && $("bulkAutoChk").checked){
+    bulkAutoProcess(arr);
+  } else {
+    enqueueFiles(arr);
+  }
+}
 fileInput.addEventListener("change",function(){
-  if(fileInput.files && fileInput.files.length) enqueueFiles(fileInput.files);
+  if(fileInput.files && fileInput.files.length) intakeFiles(fileInput.files);
   fileInput.value="";
 });
 ["dragenter","dragover"].forEach(function(ev){
@@ -1301,7 +1411,7 @@ fileInput.addEventListener("change",function(){
 });
 dropZone.addEventListener("drop",function(e){
   var dt=e.dataTransfer;
-  if(dt && dt.files && dt.files.length) enqueueFiles(dt.files);
+  if(dt && dt.files && dt.files.length) intakeFiles(dt.files);
 });
 
 $("rotateBtn").addEventListener("click", rotateSrc);
