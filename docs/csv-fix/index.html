@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>ExcelでCSVが文字化けする：文字コード変換ツール（Shift_JIS・EUC-JP→UTF-8、複数ファイルZIP一括変換）| てのひらツール</title>
-<meta name="description" content="ExcelでCSVを開くと文字化けする（Shift_JIS・EUC-JPが原因）ときに、ブラウザだけでUTF-8に変換。BOM追加・削除にも対応し、複数ファイルを選べばまとめてZIPでダウンロードできます。ファイルはサーバーに送信されません。Fix mojibake: convert Shift_JIS/EUC-JP CSV files to UTF-8, add or remove a BOM, and batch-convert multiple files into one ZIP, entirely in your browser.">
+<meta name="description" content="ExcelでCSVを開くと文字化けする（Shift_JIS・EUC-JPが原因）ときに、ブラウザだけでUTF-8に変換。BOM追加・削除にも対応し、複数ファイルを選べばまとめてZIPでダウンロードできます。逆にUTF-8のCSVを古いシステム向けにShift_JIS（CP932）で保存したいときは、変換できない文字（髙・﨑・絵文字など）を一覧表示して置き換え文字を指定できます。ファイルはサーバーに送信されません。Fix mojibake: convert Shift_JIS/EUC-JP CSV files to UTF-8, add or remove a BOM, and batch-convert multiple files into one ZIP, entirely in your browser. Also supports the reverse: saving UTF-8 CSVs as Shift_JIS (CP932) for older systems, listing any characters that can't convert so you can choose a replacement.">
 <link rel="canonical" href="https://tenohira-tools.github.io/csv-fix/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc}
@@ -44,6 +44,11 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .checkline{display:flex;align-items:center;gap:8px;margin-top:10px}
 .checkline input{width:auto;min-height:auto}
+.sjisRow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.88rem}
+.sjisRow:last-child{border-bottom:0}
+.sjisChar{font-weight:700;min-width:1.8em;text-align:center;font-size:1.1rem}
+.sjisCount{color:var(--muted);min-width:4.5em}
+.sjisRow input[type=text]{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
 button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
 button.primary:disabled{opacity:.45;cursor:not-allowed}
 .about p,.about li{color:var(--fg);font-size:.95rem}
@@ -62,7 +67,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">ExcelでCSVが文字化けする：文字コード変換ツール</h1>
-    <p class="sub" data-i="sub">ExcelでCSVやテキストファイルを開くとShift_JISやEUC-JPで文字化けして読めないときに、ブラウザだけでUTF-8に変換します。BOM追加・削除にも対応し、複数ファイルを選べばまとめてZIPでダウンロードできます。ファイルはどこにも送信されません。</p>
+    <p class="sub" data-i="sub">ExcelでCSVやテキストファイルを開くとShift_JISやEUC-JPで文字化けして読めないときに、ブラウザだけでUTF-8に変換します。逆にUTF-8のCSVを古いシステム向けにShift_JIS（CP932）で保存することもでき、変換できない文字は一覧表示して置き換え文字を指定できます。複数ファイルを選べばまとめてZIPでダウンロードできます。ファイルはどこにも送信されません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -106,9 +111,20 @@ html[lang=en] .en-only{display:block}
 
 <section class="card" id="outCard" style="display:none">
   <h2 data-i="outputHeading">ダウンロード設定</h2>
-  <div class="checkline">
+  <div class="row">
+    <label for="outEncSelect" data-i="outEncLabel">保存する文字コード</label>
+    <select id="outEncSelect">
+      <option value="utf-8" data-i="outEncUtf8">UTF-8</option>
+      <option value="shift_jis" data-i="outEncSjis">Shift_JIS（CP932）</option>
+    </select>
+  </div>
+  <div class="checkline" id="bomRow">
     <input type="checkbox" id="bomCheck" checked>
     <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+  </div>
+  <div id="sjisWarnCard" style="display:none">
+    <p class="hint" id="sjisWarnNote" data-i="sjisWarnNote"></p>
+    <div class="scroll" id="sjisList" style="max-height:220px"></div>
   </div>
   <p style="margin-top:16px"><button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">UTF-8に変換してダウンロード</button></p>
 </section>
@@ -133,6 +149,8 @@ html[lang=en] .en-only{display:block}
     <p>A. ブラウザのメモリ上で処理するため、数十MB程度までを想定しています。非常に大きなファイルでは表示が遅くなる場合があります。</p>
     <h3>Q. 複数のファイルをまとめて変換できますか？</h3>
     <p>A. はい。ドラッグ＆ドロップまたはファイル選択で複数のファイルを選ぶと、ファイルごとに文字コードを自動判定し、変換結果をまとめて1つのZIPファイルでダウンロードできます（選んだファイルは一覧から選んで個別にプレビュー・文字コードの変更も可能です）。1件だけ選んだ場合はこれまでと同じく直接ダウンロードされます。</p>
+    <h3>Q. 逆にUTF-8のCSVをShift_JISで保存したいのですが？</h3>
+    <p>A. できます。「ダウンロード設定」の「保存する文字コード」でShift_JIS（CP932）を選んでください。Shift_JISに変換できない文字（髙・﨑などの異体字、絵文字、一部の記号）がある場合は一覧表示され、それぞれ置き換える文字を指定できます（既定では「?」になります）。古いシステムにCSVを取り込む前に、保存すると文字が「?」になってしまう問題を防ぐために使えます。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -153,6 +171,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Everything runs in browser memory, so it's built for files up to tens of megabytes. Very large files may make the page slower.</p>
     <h3>Q. Can I convert multiple files at once?</h3>
     <p>A. Yes. Drop or select several files and each one's encoding is detected automatically; the converted files are downloaded together as a single ZIP (you can click any file in the list to preview it or change its encoding individually). A single selected file still downloads directly, just as before.</p>
+    <h3>Q. Can I go the other way and save a UTF-8 CSV as Shift_JIS?</h3>
+    <p>A. Yes. In "Download options", choose Shift_JIS (CP932) as the output encoding. If any characters can't be represented in Shift_JIS (certain kanji variants, emoji, some symbols), they're listed so you can choose a replacement for each one (the default is "?"). This helps avoid characters silently turning into "?" when you load the file into an older system that requires Shift_JIS.</p>
   </div>
 </section>
 
@@ -207,7 +227,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"ExcelでCSVを開くと文字化けするのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"Windows版Excelは、BOMの無いUTF-8のCSVをShift_JISだと誤認識することがあります。BOM付きUTF-8で保存し直すと解消することが多いです。"}},
     {"@type":"Question","name":"Shift_JISとCP932の違いは何ですか？","acceptedAnswer":{"@type":"Answer","text":"Windowsで作られる日本語CSVのほとんどは、Shift_JISを拡張したCP932です。このツールはブラウザ標準のデコーダーでCP932の文字も扱えます。"}},
     {"@type":"Question","name":"大きなファイルは扱えますか？","acceptedAnswer":{"@type":"Answer","text":"ブラウザのメモリ上で処理するため、数十MB程度までを想定しています。"}},
-    {"@type":"Question","name":"複数のファイルをまとめて変換できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。複数ファイルを選ぶと文字コードをファイルごとに自動判定し、変換結果をまとめて1つのZIPファイルでダウンロードできます。"}}
+    {"@type":"Question","name":"複数のファイルをまとめて変換できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。複数ファイルを選ぶと文字コードをファイルごとに自動判定し、変換結果をまとめて1つのZIPファイルでダウンロードできます。"}},
+    {"@type":"Question","name":"逆にUTF-8のCSVをShift_JISで保存したいのですが？","acceptedAnswer":{"@type":"Answer","text":"できます。保存する文字コードでShift_JIS（CP932）を選ぶと変換できます。変換できない文字は一覧表示され、それぞれ置き換える文字を指定できます（既定では「?」）。"}}
   ]
 }
 </script>
@@ -237,9 +258,16 @@ var T={
   previewHeading:"プレビュー",previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を変換します）。",
   noData:"プレビューできる内容がありません。",
   outputHeading:"ダウンロード設定",
+  outEncLabel:"保存する文字コード",outEncUtf8:"UTF-8",outEncSjis:"Shift_JIS（CP932）",
   bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  sjisWarnNote:"Shift_JISに変換できない文字があります。それぞれ置き換える文字を指定してください（既定は「?」）。",
+  sjisNoneNote:"変換できない文字はありませんでした。そのままShift_JISで保存できます。",
+  sjisCountUnit:"回",
+  sjisMoreNote:"ほか{n}種類は既定の置き換え（上の入力欄が空の文字は「?」）が適用されます。",
   downloadBtn:"UTF-8に変換してダウンロード",
   downloadBtnZip:"UTF-8に変換してZIP（{n}件）でまとめてダウンロード",
+  downloadBtnSjis:"Shift_JISに変換してダウンロード",
+  downloadBtnZipSjis:"Shift_JISに変換してZIP（{n}件）でまとめてダウンロード",
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
  en:{title:"CSV / Text Mojibake Fixer",
   sub:"Convert Shift_JIS or EUC-JP files that show garbled text (mojibake) to UTF-8. Also add or remove a BOM to fix CSV files that look garbled in Excel. Select multiple files to batch-convert them into one ZIP. Nothing is uploaded.",
@@ -253,16 +281,85 @@ var T={
   previewHeading:"Preview",previewNote:"Showing only the first part of the file (the downloaded file will contain the whole thing).",
   noData:"Nothing to preview yet.",
   outputHeading:"Download options",
+  outEncLabel:"Output encoding",outEncUtf8:"UTF-8",outEncSjis:"Shift_JIS (CP932)",
   bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  sjisWarnNote:"Some characters can't be converted to Shift_JIS. Choose a replacement for each one (default is \"?\").",
+  sjisNoneNote:"No characters need to be replaced — this can be saved as Shift_JIS as is.",
+  sjisCountUnit:"×",
+  sjisMoreNote:"{n} more character(s) will use the default replacement (\"?\" if the box above is left blank).",
   downloadBtn:"Convert to UTF-8 and download",
   downloadBtnZip:"Convert to UTF-8 and download as ZIP ({n} files)",
+  downloadBtnSjis:"Convert to Shift_JIS and download",
+  downloadBtnZipSjis:"Convert to Shift_JIS and download as ZIP ({n} files)",
   feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
 };
 
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={files:[],active:0};
+var state={files:[],active:0,outEnc:"utf-8",sjisReplacements:{}};
+
+/* ---- Shift_JIS (CP932) encoder, built from the browser's own decoder ---- */
+var SJIS_SUGGEST={"髙":"高","﨑":"崎","德":"徳"};
+var cp932EncodeMap=null;
+function getCp932Map(){
+  if(cp932EncodeMap) return cp932EncodeMap;
+  var map=new Map();
+  var dec;
+  try{ dec=new TextDecoder("shift_jis",{fatal:false}); }catch(e){ cp932EncodeMap=map; return map; }
+  for(var b=0;b<=0xFF;b++){
+    var s=dec.decode(new Uint8Array([b]));
+    if(s.length===1 && s.charCodeAt(0)!==0xFFFD && !map.has(s)) map.set(s,new Uint8Array([b]));
+  }
+  var leads=[];
+  for(var l=0x81;l<=0x9F;l++) leads.push(l);
+  for(var l2=0xE0;l2<=0xFC;l2++) leads.push(l2);
+  var trails=[];
+  for(var t=0x40;t<=0x7E;t++) trails.push(t);
+  for(var t2=0x80;t2<=0xFC;t2++) trails.push(t2);
+  for(var li=0;li<leads.length;li++){
+    for(var ti=0;ti<trails.length;ti++){
+      var s2=dec.decode(new Uint8Array([leads[li],trails[ti]]));
+      if(s2.length===1 && s2.charCodeAt(0)!==0xFFFD && !map.has(s2)) map.set(s2,new Uint8Array([leads[li],trails[ti]]));
+    }
+  }
+  cp932EncodeMap=map;
+  return map;
+}
+function splitChars(text){
+  /* Array.from splits by Unicode code point (handles surrogate pairs) */
+  try{ return Array.from(text); }catch(e){ return text.split(""); }
+}
+function computeUnconvertible(){
+  var map=getCp932Map();
+  var counts=new Map();
+  state.files.forEach(function(f){
+    if(!f.text) return;
+    splitChars(f.text).forEach(function(ch){
+      if(!map.has(ch)) counts.set(ch,(counts.get(ch)||0)+1);
+    });
+  });
+  var list=[];
+  counts.forEach(function(n,ch){ list.push({ch:ch,count:n}); });
+  list.sort(function(a,b){ return b.count-a.count; });
+  return list;
+}
+function encodeCp932(text,replacements){
+  var map=getCp932Map();
+  var out=[];
+  splitChars(text).forEach(function(ch){
+    var bytes=map.get(ch);
+    if(bytes){ for(var i=0;i<bytes.length;i++) out.push(bytes[i]); return; }
+    var rep=replacements[ch];
+    if(rep===undefined) rep="?";
+    splitChars(rep).forEach(function(rch){
+      var rb=map.get(rch);
+      if(rb){ for(var j=0;j<rb.length;j++) out.push(rb[j]); }
+      else out.push(0x3F);
+    });
+  });
+  return new Uint8Array(out);
+}
 
 /* ---- ZIP writer (STORE method, no compression; shared pattern with csv-group-split) ---- */
 function crc32(bytes){
@@ -427,10 +524,48 @@ function applyEncoding(enc, forcedFallback){
   $("previewCard").style.display="";
   $("outCard").style.display="";
   $("downloadBtn").disabled=false;
-  $("downloadBtn").textContent = state.files.length>1
-    ? T[lang].downloadBtnZip.replace("{n}", state.files.length)
-    : T[lang].downloadBtn;
+  updateOutputUI();
   renderFileList();
+}
+
+function renderSjisWarn(){
+  var list=computeUnconvertible();
+  var box=$("sjisList");
+  var cap=50;
+  if(!list.length){
+    box.innerHTML="";
+    $("sjisWarnNote").textContent=T[lang].sjisNoneNote;
+    return;
+  }
+  $("sjisWarnNote").textContent=T[lang].sjisWarnNote;
+  var h="";
+  list.slice(0,cap).forEach(function(item){
+    var val=state.sjisReplacements[item.ch];
+    if(val===undefined) val=SJIS_SUGGEST[item.ch]!==undefined?SJIS_SUGGEST[item.ch]:"?";
+    h+="<div class='sjisRow'><span class='sjisChar'>"+esc(item.ch)+"</span>"+
+       "<span class='sjisCount'>"+item.count+T[lang].sjisCountUnit+"</span>"+
+       "<input type='text' data-ch=\""+esc(item.ch)+"\" value=\""+esc(val)+"\"></div>";
+  });
+  if(list.length>cap){
+    h+="<p class='hint' style='padding:6px 8px'>"+esc(T[lang].sjisMoreNote.replace("{n}", list.length-cap))+"</p>";
+  }
+  box.innerHTML=h;
+}
+
+function updateOutputUI(){
+  var sel=$("outEncSelect");
+  if(sel.value!==state.outEnc) sel.value=state.outEnc;
+  var isSjis=state.outEnc==="shift_jis";
+  $("bomRow").style.display=isSjis?"none":"";
+  $("sjisWarnCard").style.display=isSjis?"":"none";
+  if(isSjis) renderSjisWarn();
+  var n=state.files.length;
+  var btn=$("downloadBtn");
+  if(isSjis){
+    btn.textContent = n>1 ? T[lang].downloadBtnZipSjis.replace("{n}", n) : T[lang].downloadBtnSjis;
+  } else {
+    btn.textContent = n>1 ? T[lang].downloadBtnZip.replace("{n}", n) : T[lang].downloadBtn;
+  }
 }
 
 function renderFileList(){
@@ -500,6 +635,16 @@ $("filesList").addEventListener("click",function(e){
 $("encSelect").addEventListener("change",function(){
   if(state.files.length) applyEncoding(this.value,false);
 });
+$("outEncSelect").addEventListener("change",function(){
+  state.outEnc=this.value;
+  updateOutputUI();
+});
+$("sjisList").addEventListener("input",function(e){
+  var inp=e.target;
+  if(inp && inp.tagName==="INPUT" && inp.hasAttribute("data-ch")){
+    state.sjisReplacements[inp.getAttribute("data-ch")]=inp.value;
+  }
+});
 
 function encodeWithBom(text, addBom){
   var encoded=new TextEncoder().encode(text);
@@ -524,28 +669,33 @@ function outName(name){
 }
 $("downloadBtn").addEventListener("click",function(){
   if(!state.files.length) return;
+  var isSjis=state.outEnc==="shift_jis";
   var addBom=$("bomCheck").checked;
+  var suffix=isSjis?"_sjis":"_utf8";
+  var encode1=function(f){
+    return isSjis ? encodeCp932(f.text, state.sjisReplacements) : encodeWithBom(f.text, addBom);
+  };
   if(state.files.length===1){
     var f=state.files[0];
     if(!f.text) return;
-    var out=encodeWithBom(f.text, addBom);
-    var blob=new Blob([out],{type:"text/csv;charset=utf-8"});
+    var out=encode1(f);
+    var blob=new Blob([out],{type: isSjis ? "text/csv" : "text/csv;charset=utf-8"});
     var n=outName(f.name);
-    downloadBlob(blob, n.base+"_utf8"+n.ext);
+    downloadBlob(blob, n.base+suffix+n.ext);
     return;
   }
   var used={};
   var zipFiles=state.files.map(function(f){
     var n=outName(f.name);
-    var name=n.base+"_utf8"+n.ext;
+    var name=n.base+suffix+n.ext;
     var i=2;
-    while(used[name]){ name=n.base+"_utf8("+i+")"+n.ext; i++; }
+    while(used[name]){ name=n.base+suffix+"("+i+")"+n.ext; i++; }
     used[name]=true;
-    return {name:name, bytes:encodeWithBom(f.text, addBom)};
+    return {name:name, bytes:encode1(f)};
   });
   var zipBytes=makeZip(zipFiles);
   var blob=new Blob([zipBytes],{type:"application/zip"});
-  downloadBlob(blob, "mojibake_fix_utf8.zip");
+  downloadBlob(blob, isSjis ? "mojibake_fix_sjis.zip" : "mojibake_fix_utf8.zip");
 });
 
 function applyLang(){
