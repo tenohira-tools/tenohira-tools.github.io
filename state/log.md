@@ -992,3 +992,9 @@
 - やったこと：backlog1番（shorui-scanの複数枚一括自動補正）を実施。「四隅・濃さの自動検出をまとめて適用し確認なしで一覧に追加する」チェックボックスを追加し、既存のdetectCorners/detectStrengthを再利用。自動検出した四角形は新規実装のquadQuality（対辺比1.6倍以内・内角72〜108度、receipt-sheetと同じ考え方）を満たす場合のみ採用し、満たさない写真は既定の枠にフォールバックして一覧に「要確認」バッジを表示、「手直し」から通常の四隅合わせ画面で上書き修正できる。
 - 検証：quadQualityをNode.jsハーネスで5パターン直接検証。Playwright（ja/en・390/1280px）で合成書類2枚＋無地1枚を一括投入し、3件追加・無地1件のみ要確認バッジ・手直し後にバッジが消え件数は変わらないこと・PDF3ページ生成（pdfinfoで確認）を確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：一括自動補正モードの利用有無・要確認の発生率を確認。backlogは残り6件、上から順に（1番：csv-fixのShift_JIS変換不可文字の一覧表示）を次回実施する。
+
+## 2026-12-09 実験116（改善）
+- 計測：累計26（+1・docx-shodaku 1→2）・点検不備なし。
+- やったこと：backlog1番（xlsx-ketsugoのtitle検索語寄せ）を実施。titleの先頭を「結合セル 解除 値を埋める」寄せに変え、CSV・xlsx両対応（「→CSV出力」のみだった表記）に修正。meta descriptionにも「複数ファイルまとめて」「一括で」を追加。機能変更なし。
+- 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認。Playwrightでtitle表示・JSエラー無し（GoatCounter遮断のみ既知）を確認。grep一致なし（匿名性）。
+- 次回：docx-shodakuが初めて+1（累計2）に伸びたため、backlog1番（確定・元に戻すと同時に作成者名等を消すオプション）を優先する。backlogは残り3件。
