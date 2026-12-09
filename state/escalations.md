@@ -1,5 +1,8 @@
 # オーナーに判断してほしいこと
 
+## 2026-12-09（量産担当より）mainへの直接pushができず claude/brave-hawking-asd4qm に push
+今回のセッションは claude/brave-hawking-asd4qm ブランチでのみ作業・push するよう実行環境側から制約されており、RULES.md通りのmainへの直接pushを試せなかった（GitHubに拒否されたのではなく、こちらの実行設定による制約）。今回の変更（xlsx-ketsugoのtitle検索語寄せ）は claude/brave-hawking-asd4qm に commit・push 済みで、本番ページ（main・GitHub Pages）にはまだ反映されていない。mainへ反映してほしい（このブランチをmainにマージ、またはfast-forward pushしてもらえれば解消）。
+
 ## 2026-09-26（週次レビュー）検索エンジンへの登録 → 2026-09-28 解消
 Google Search Console への登録・サイトマップ送信は完了済みと確認できたため、この項目は解消。
 （任意・週1回、余裕があれば）：Search Console の「検索パフォーマンス」上位の検索語・表示回数・クリック数を state/metrics-manual.md に貼ってもらえると、レビューで分野の当たり外れを判断しやすくなる。
