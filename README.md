@@ -74,7 +74,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [循環参照の警告が消えない・どこにあるか分からない：全シート横断で一覧化するツール](https://tenohira-tools.github.io/xlsx-junkan/)
 - [社外に送る前に確認：Excelの「隠れた情報」一括チェック（非表示シート・コメント・作成者名・外部リンクなど）](https://tenohira-tools.github.io/xlsx-kakure/)
 - [Excelの検索は開いているファイルだけ：複数のエクセルファイルから文字列を一括検索](https://tenohira-tools.github.io/xlsx-kensaku/)
-- [Excelの結合セルを解除して値を埋める→CSV出力ツール](https://tenohira-tools.github.io/xlsx-ketsugo/)
+- [Excelの結合セルを解除して値を一括で埋める：CSV・xlsxで出力](https://tenohira-tools.github.io/xlsx-ketsugo/)
 - [Excelの「外部ソースへのリンク」発生源を探すツール（数式・名前定義・グラフを一覧化）](https://tenohira-tools.github.io/xlsx-link/)
 - [Excelファイルを複数まとめて1つに：CSV結合ツール](https://tenohira-tools.github.io/xlsx-merge/)
 - [シートが多すぎて目的のシートまで移動しづらいときの「目次」シート自動作成](https://tenohira-tools.github.io/xlsx-mokuji/)
