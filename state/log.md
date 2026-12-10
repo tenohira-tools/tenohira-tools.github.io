@@ -998,3 +998,9 @@
 - やったこと：backlog1番（xlsx-ketsugoの検索語寄せ）を実施。title・h1・description・docs/index.html・excel-troubleの先頭を「結合セル 解除 値を一括で埋める」に変更し、11-24に追加した.xlsxのまま保存できる機能も明記（旧titleは「→CSV出力」のままで未反映）。機能自体の変更なし。
 - 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認。Playwright（ja/en・390/1280px）でtitle・h1の反映、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。他ページの関連リンク文言（旧タイトルのまま）は25件前後あるが、総当たり書き換えは表記ミスのリスクが大きいため見送った。
 - 次回：xlsx-ketsugoの検索語変更の反応、docx-shodakuの伸びの継続を確認。backlogは残り3件、docx-shodaku改善（1番）は12-10以降に解禁。
+
+## 2026-12-10 実験117（改善）
+- 計測：累計26→28（+2）。docx-shodaku2→3（+1）・wareki0→1（+1、初の閲覧）。他不変。点検不備なし（80パス全て成功、health.md79ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番（docx-shodakuの作成者プロパティ消去オプション）を実施。確定・元に戻すと同時に「作成者・最終更新者・会社名・所属部門」も消すチェックボックスを追加（設定がある場合のみ選択可）。sakusha-kesuのdocProps/core.xml・app.xml向けロジックを、タグ単位の正規表現抜き出し・空文字置換として簡略移植（w:ins/w:del用の木構造ウォーカーは不要）。
+- 検証：python-docxで作成した実ファイル（author・last_modified_by設定、zipfileでCompany・Managerも注入）と、さらにw:ins挿入を注入した複合フィクスチャで、確定+プロパティ消去・元に戻す+プロパティ保持の両方をPlaywrightで実行。ダウンロードをpython-docxで再読込し、author/last_modified_by・Company/Manager・本文の確定/復元結果が期待通りであることを確認。未設定ファイルではチェックがグレー表示のまま選べないことも確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：このオプションの利用有無を確認。backlogは残り2件、上から順に（1番：Wordの変更履歴CSV書き出し、確認検索2件から）を次回実施する。

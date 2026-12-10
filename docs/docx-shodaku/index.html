@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>複数のWordファイルの変更履歴（校閲）を一括で確定・反映／元に戻す：挿入・削除・移動の承諾・取り消し | てのひらツール</title>
-<meta name="description" content="Wordの「変更履歴の記録（校閲）」が付いたままの複数ファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくし、まとめて確定したいときに。挿入は本文として確定、削除された文字は除去、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注が対象。「元に戻す」を選ぶと逆に、挿入を削除・削除を復元・移動を元の位置に戻します。コメントも一括で削除できます（オプション）。ファイルはサーバーに送らずブラウザの中だけで処理します。Accept — or revert — every tracked change (insertions, deletions, moves) across multiple Word files at once, without opening each one, entirely in your browser.">
+<meta name="description" content="Wordの「変更履歴の記録（校閲）」が付いたままの複数ファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくし、まとめて確定したいときに。挿入は本文として確定、削除された文字は除去、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注が対象。「元に戻す」を選ぶと逆に、挿入を削除・削除を復元・移動を元の位置に戻します。コメントの削除、作成者・最終更新者・会社名・所属部門のプロパティ消去も同時にできるので、社外に渡す前の処理を1回で済ませられます。ファイルはサーバーに送らずブラウザの中だけで処理します。Accept — or revert — every tracked change (insertions, deletions, moves) across multiple Word files at once, without opening each one, entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/docx-shodaku/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -65,7 +65,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す</h1>
-    <p class="sub" data-i="sub">「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+    <p class="sub" data-i="sub">「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントの削除、作成者・最終更新者・会社名・所属部門のプロパティ消去も同時にできます（いずれもオプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -110,6 +110,8 @@ html[lang=en] .en-only{display:block}
     <p>A. はい。「元に戻す」を選ぶと、挿入された文字・図はすべて削除され、削除された文字は復元され、移動した文章は元の場所に戻ります（対象は本文・ヘッダー・フッター・脚注・文末脚注）。変更履歴を付ける前の状態に近づけたいときにお使いください。ただし、書式変更の記録（フォント・段落書式などの変更履歴）は、確定・元に戻すのどちらを選んでも履歴だけが消えて現在の書式が残るため、元に戻した場合でも書式そのものは変更前の状態には戻りません。表の行・列の挿入・削除、セルの結合の履歴も、確定と同様に対象外です。</p>
     <h3>Q. コメントは消えますか？</h3>
     <p>A. 既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文・コメントへの吹き出しの印（コメント範囲の開始・終了・参照マーク）をすべて削除します。チェックを入れなければ、変更履歴だけを確定し、コメントはそのまま残ります。</p>
+    <h3>Q. 作成者名などのファイルのプロパティも同時に消せますか？</h3>
+    <p>A. できます。ファイルに「作成者」「最終更新者」「会社名」「所属部門」のいずれかが設定されている場合、「作成者・最終更新者・会社名・所属部門も消す」のチェックが選べるようになります（設定が無いファイルではグレー表示のまま選べません）。チェックを入れると、変更履歴の確定・元に戻すと同時にこれらのプロパティも消した状態で書き出せるため、社外に渡す前の処理を1回で済ませられます。コメントの投稿者名や、スレッド形式コメントの人物情報（people.xml等）まで含めてより網羅的に消したい場合は、専用の<a href="../sakusha-kesu/">作成者名消去ツール</a>も併用してください。</p>
     <h3>Q. 変更履歴が無いファイルを処理すると何が起きますか？</h3>
     <p>A. 何も変わりません。変更履歴・コメントの件数が0件と表示されたまま「確定して書き出す」を押すと、内容が同じファイルがそのままダウンロードされます（安全に使えることの確認用にお使いください）。</p>
     <h3>Q. 元のファイルは変更されますか？</h3>
@@ -133,6 +135,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes. Choosing "Revert" removes every inserted piece of text/object, restores every deleted piece of text, and moves text back to its original location (covering the document body, headers, footers, footnotes and endnotes) — closer to the state before Track Changes was turned on. However, formatting-change records (font/paragraph formatting history) are cleared either way, leaving the current formatting in place, so reverting does not restore the original formatting. Tracked row/column insertions or deletions in tables, and tracked cell merges, are also left untouched in either mode.</p>
     <h3>Q. Are comments removed?</h3>
     <p>A. Not by default. Only when you check "Also delete comments" are the comment bodies and their anchors (range start/end and reference marks) removed. Leave it unchecked to accept tracked changes while keeping comments intact.</p>
+    <h3>Q. Can file properties like the author name be cleared at the same time?</h3>
+    <p>A. Yes. If a file has a Creator, Last-modified-by, Company or Manager value set, the "Also clear creator / last-modified-by / Company / Manager" checkbox becomes available (it stays greyed out when a file has none of these set). Checking it clears those properties in the same pass as accepting or reverting the tracked changes, so you only need one step before sending a file outside your company. For a more thorough pass — including comment-author names and threaded-comment person info (people.xml, etc.) — also use the dedicated <a href="../sakusha-kesu/">author-name remover</a>.</p>
     <h3>Q. What happens if a file has no tracked changes?</h3>
     <p>A. Nothing changes. If the counts show 0 for both tracked changes and comments, clicking "Accept &amp; build" downloads an unchanged copy (useful to confirm the tool is safe to use).</p>
     <h3>Q. Is my original file modified?</h3>
@@ -187,6 +191,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"表の行・列の挿入・削除やセルの結合の履歴はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"対象外です。安全のため、表の行・列を構造的に削除するような変更は行いません。文章レベルの挿入・削除・移動・書式変更の履歴だけを確定します。"}},
     {"@type":"Question","name":"「元に戻す」を選ぶと何が起きますか？","acceptedAnswer":{"@type":"Answer","text":"挿入された文字・図はすべて削除され、削除された文字は復元され、移動した文章は元の場所に戻ります。変更履歴を付ける前の状態に近づけますが、書式変更の記録は確定・元に戻すのどちらでも履歴だけが消えて現在の書式が残るため、書式そのものは変更前には戻りません。"}},
     {"@type":"Question","name":"コメントは消えますか？","acceptedAnswer":{"@type":"Answer","text":"既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文とその印をすべて削除します。"}},
+    {"@type":"Question","name":"作成者名などのファイルのプロパティも同時に消せますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「作成者・最終更新者・会社名・所属部門も消す」にチェックを入れると、変更履歴の確定・元に戻すと同時にこれらのプロパティも消せます。"}},
     {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。確定後の内容は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
   ]
 }
@@ -446,6 +451,48 @@ function serializeNodes(nodes, opts, counters){
    ===================================================================== */
 var DOCX_REVISION_FILE_RE=/^word\/(document|header\d+|footer\d+|footnotes|endnotes)\.xml$/i;
 var COMMENT_PART_NAMES=["word/comments.xml","word/commentsExtended.xml","word/commentsIds.xml","word/commentsExtensible.xml"];
+
+/* ---- docProps/core.xml・app.xml の「作成者」等プロパティ（sakusha-kesuと同種の処理を
+   docx-shodaku専用に簡略化：この2ファイルは入れ子の無い単純なXMLなので、w:ins/w:del用の
+   汎用ツリーウォーカーは不要で、タグ単位の正規表現抜き出し・空文字置換で十分かつ安全）---- */
+function decodeXmlEntitiesSimple(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function extractSimpleTagText(xml,tagName){
+  var re=new RegExp("<"+tagName+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+tagName+">");
+  var m=re.exec(xml);
+  return m?decodeXmlEntitiesSimple(m[1]):"";
+}
+function clearSimpleTagText(xml,tagName){
+  var re=new RegExp("(<"+tagName+"(?:\\s[^>]*)?>)([\\s\\S]*?)(</"+tagName+">)","g");
+  return xml.replace(re,function(m,open,inner,close){ return open+close; });
+}
+function clearAuthorProps(entries){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  return entries.map(function(e){
+    if(e.name==="docProps/core.xml"){
+      var xml=dec.decode(e.bytes);
+      xml=clearSimpleTagText(xml,"dc:creator");
+      xml=clearSimpleTagText(xml,"cp:lastModifiedBy");
+      return {name:e.name, bytes:enc.encode(xml)};
+    }
+    if(e.name==="docProps/app.xml"){
+      var axml=dec.decode(e.bytes);
+      axml=clearSimpleTagText(axml,"Company");
+      axml=clearSimpleTagText(axml,"Manager");
+      return {name:e.name, bytes:enc.encode(axml)};
+    }
+    return e;
+  });
+}
+
 function countTag(xml,tagLocal){
   var re=new RegExp("<(?:[A-Za-z0-9_]+:)?"+tagLocal+"\\b","g");
   var m=xml.match(re);
@@ -470,8 +517,16 @@ function inspectDocx(entries){
     var cxml=dec.decode(byName["word/comments.xml"].bytes);
     commentCount=countTag(cxml,"comment(?!s)");
   }
+  var coreXml=byName["docProps/core.xml"]?dec.decode(byName["docProps/core.xml"].bytes):"";
+  var appXml=byName["docProps/app.xml"]?dec.decode(byName["docProps/app.xml"].bytes):"";
+  var creator=extractSimpleTagText(coreXml,"dc:creator");
+  var lastModifiedBy=extractSimpleTagText(coreXml,"cp:lastModifiedBy");
+  var company=extractSimpleTagText(appXml,"Company");
+  var manager=extractSimpleTagText(appXml,"Manager");
   return {targetFiles:targetFiles, counts:c, commentCount:commentCount,
-    hasRevisions:(c.ins+c.del+c.move+c.prchange)>0};
+    hasRevisions:(c.ins+c.del+c.move+c.prchange)>0,
+    creator:creator, lastModifiedBy:lastModifiedBy, company:company, manager:manager,
+    hasAuthorProps:!!(creator||lastModifiedBy||company||manager)};
 }
 function removePartsAndRefs(entries, partNames){
   var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
@@ -511,6 +566,9 @@ function acceptChanges(entries, opts){
     var toRemove=COMMENT_PART_NAMES.filter(function(p){return names.indexOf(p)!==-1});
     if(toRemove.length) out=removePartsAndRefs(out, toRemove);
   }
+  if(opts.removeAuthorProps){
+    out=clearAuthorProps(out);
+  }
   return out;
 }
 
@@ -525,7 +583,7 @@ function fmtBytes(n){
 var T={
  ja:{
   title:"複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す",
-  sub:"「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントも一括で削除できます（オプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  sub:"「変更履歴の記録」が付いたままのWordファイルを、1件ずつ開いて「すべての変更を反映」を押す手間をなくしたいときに。挿入は本文として確定、削除された文字は取り除き、移動は移動後の場所に確定、書式変更の記録は消去します。本文・ヘッダー・フッター・脚注・文末脚注すべてが対象です。「元に戻す」を選べば逆に、挿入を削除・削除された文字を復元・移動を元の位置に戻し、変更履歴を付ける前の状態に近づけます。コメントの削除、作成者・最終更新者・会社名・所属部門のプロパティ消去も同時にできます（いずれもオプション）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
   modeSectionTitle:"処理方法",
   modeAcceptLabel:"確定する（変更をすべて反映）",
   modeRejectLabel:"元に戻す（変更をすべて取り消す）",
@@ -533,10 +591,18 @@ var T={
   dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
   dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
   listHeading:"読み込んだファイル",
-  kChanges:"変更履歴",kComments:"コメント",
+  kChanges:"変更履歴",kComments:"コメント",kAuthorProps:"作成者等のプロパティ",
   changesDetail:function(c){return "挿入"+c.ins+"・削除"+c.del+"・移動"+c.move+"・書式変更の記録"+c.prchange+"（件）"},
-  noneChanges:"（変更履歴なし）",noneComments:"（コメントなし）",
-  optRemoveComments:"コメントも削除する",
+  authorPropsDetail:function(info){
+    var p=[];
+    if(info.creator) p.push("作成者:"+info.creator);
+    if(info.lastModifiedBy) p.push("最終更新者:"+info.lastModifiedBy);
+    if(info.company) p.push("会社名:"+info.company);
+    if(info.manager) p.push("所属部門:"+info.manager);
+    return p.join("／");
+  },
+  noneChanges:"（変更履歴なし）",noneComments:"（コメントなし）",noneAuthorProps:"（設定なし）",
+  optRemoveComments:"コメントも削除する",optRemoveAuthorProps:"作成者・最終更新者・会社名・所属部門も消す",
   buildBtnAccept:"確定して書き出す",buildBtnReject:"元に戻して書き出す",buildBtnBusy:"書き出し中…",
   doneMsg:"ダウンロードしました：",
   errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
@@ -545,7 +611,7 @@ var T={
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
  en:{
   title:"Accept — or revert — all tracked changes across multiple Word files at once",
-  sub:"For Word files that still carry \"Track Changes\" history, when you don't want to open each one and click \"Accept All Changes\" yourself. Insertions become permanent body text, deleted text is removed, moved text is finalized at its new location, and formatting-change records are cleared. This covers the document body, headers, footers, footnotes and endnotes. Choose \"Revert\" instead to remove every insertion, restore every deletion, and move text back to its original location — closer to the state before Track Changes was turned on. Comments can also be removed in bulk (optional). Process multiple files at once — files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  sub:"For Word files that still carry \"Track Changes\" history, when you don't want to open each one and click \"Accept All Changes\" yourself. Insertions become permanent body text, deleted text is removed, moved text is finalized at its new location, and formatting-change records are cleared. This covers the document body, headers, footers, footnotes and endnotes. Choose \"Revert\" instead to remove every insertion, restore every deletion, and move text back to its original location — closer to the state before Track Changes was turned on. Comments, and the Creator / Last-modified-by / Company / Manager properties, can also be cleared in the same pass (both optional). Process multiple files at once — files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
   modeSectionTitle:"What to do",
   modeAcceptLabel:"Accept (apply every change)",
   modeRejectLabel:"Revert (undo every change)",
@@ -553,10 +619,18 @@ var T={
   dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
   dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
   listHeading:"Loaded files",
-  kChanges:"Tracked changes",kComments:"Comments",
+  kChanges:"Tracked changes",kComments:"Comments",kAuthorProps:"Author properties",
   changesDetail:function(c){return "insertions "+c.ins+" / deletions "+c.del+" / moves "+c.move+" / formatting-change records "+c.prchange},
-  noneChanges:"(no tracked changes)",noneComments:"(no comments)",
-  optRemoveComments:"Also delete comments",
+  authorPropsDetail:function(info){
+    var p=[];
+    if(info.creator) p.push("Creator:"+info.creator);
+    if(info.lastModifiedBy) p.push("Last modified by:"+info.lastModifiedBy);
+    if(info.company) p.push("Company:"+info.company);
+    if(info.manager) p.push("Manager:"+info.manager);
+    return p.join(" / ");
+  },
+  noneChanges:"(no tracked changes)",noneComments:"(no comments)",noneAuthorProps:"(not set)",
+  optRemoveComments:"Also delete comments",optRemoveAuthorProps:"Also clear creator / last-modified-by / Company / Manager",
   buildBtnAccept:"Accept & build",buildBtnReject:"Revert & build",buildBtnBusy:"Building…",
   doneMsg:"Downloaded: ",
   errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
@@ -575,7 +649,7 @@ function addFiles(fileList){
   Array.prototype.slice.call(fileList).forEach(function(file){
     var id=++seq;
     var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,
-      removeComments:false,outBytes:null,outName:"",building:false};
+      removeComments:false,removeAuthorProps:false,outBytes:null,outName:"",building:false};
     files.push(rec);
     render();
     (async function(){
@@ -597,7 +671,7 @@ function removeFile(id){ files=files.filter(function(r){return r.id!==id}); rend
 async function buildOne(rec){
   rec.building=true; render();
   try{
-    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,mode:mode});
+    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,removeAuthorProps:rec.removeAuthorProps,mode:mode});
     var outBytes=await buildZip(outEntries);
     var dot=rec.name.lastIndexOf(".");
     var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
@@ -624,6 +698,7 @@ function fileCardHtml(rec){
   var info=rec.info;
   var changesLabel=info.hasRevisions? t.changesDetail(info.counts) : "";
   var commentsLabel=info.commentCount? (String(info.commentCount)+(lang==="ja"?"件":"")) : "";
+  var authorPropsLabel=info.hasAuthorProps? t.authorPropsDetail(info) : "";
   var html='<div class="fileCard">'
     +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
     +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
@@ -631,9 +706,11 @@ function fileCardHtml(rec){
     +'<div class="detectBox">'
     +'<div class="row"><span class="k">'+t.kChanges+'：</span><span class="'+(changesLabel?'v':'v empty')+'">'+(changesLabel?esc(changesLabel):t.noneChanges)+'</span></div>'
     +'<div class="row"><span class="k">'+t.kComments+'：</span><span class="'+(commentsLabel?'v':'v empty')+'">'+(commentsLabel?esc(commentsLabel):t.noneComments)+'</span></div>'
+    +'<div class="row"><span class="k">'+t.kAuthorProps+'：</span><span class="'+(authorPropsLabel?'v':'v empty')+'">'+(authorPropsLabel?esc(authorPropsLabel):t.noneAuthorProps)+'</span></div>'
     +'</div>'
     +'<div class="optRow">'
     +'<label class="'+(info.commentCount?'':'disabled')+'"><input type="checkbox" data-opt="removeComments" data-id="'+rec.id+'" '+(rec.removeComments?'checked':'')+' '+(info.commentCount?'':'disabled')+'>'+t.optRemoveComments+'</label>'
+    +'<label class="'+(info.hasAuthorProps?'':'disabled')+'"><input type="checkbox" data-opt="removeAuthorProps" data-id="'+rec.id+'" '+(rec.removeAuthorProps?'checked':'')+' '+(info.hasAuthorProps?'':'disabled')+'>'+t.optRemoveAuthorProps+'</label>'
     +'</div>'
     +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+(rec.building?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:(mode==="reject"?t.buildBtnReject:t.buildBtnAccept))+'</button></p>'
     +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
