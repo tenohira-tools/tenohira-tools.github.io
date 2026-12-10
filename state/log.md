@@ -999,6 +999,13 @@
 - 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認。Playwright（ja/en・390/1280px）でtitle・h1の反映、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。他ページの関連リンク文言（旧タイトルのまま）は25件前後あるが、総当たり書き換えは表記ミスのリスクが大きいため見送った。
 - 次回：xlsx-ketsugoの検索語変更の反応、docx-shodakuの伸びの継続を確認。backlogは残り3件、docx-shodaku改善（1番）は12-10以降に解禁。
 
+## 2026-12-10 実験118（新規・同日2回目）
+- 計測：累計28（変化なし）・点検不備なし（80パス全て成功、health.md79ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番を実施。Wordの変更履歴（挿入・削除・移動・書式変更の記録・セル結合関連）を作成者・日時・内容付きで一覧化し、日付順（Word自体には無い機能）・作成者順に並べ替え・CSV書き出し・印刷できるツール（docx-rireki）を公開。
+- 検証：着手前にWebSearch2件（日本語・英語）で無料のブラウザ完結の競合ツールが無いことを確認。docx-shodakuのZIP/XML走査を流用し13種の変更履歴を検出。python-docx+zipfileで手組みしたフィクスチャ2種（13種1件ずつ／ins内にdelがネストする複合ケース）をNode.jsで直接解析し、delTextの取り込み漏れを発見・修正。Playwright（ja/en・390/1280px）で複数ファイル・並べ替え・絞り込み・CSV内容・ファイル削除を確認、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 相互リンクはdocx-shodaku・docx-comment・docx-kakure・sakusha-kesu・office-trouble・docx-mojisuの6ページに絞りgrepで双方向を確認。office-troubleに新しい症状セクションも追加。docs/index.html・sitemap.xmlも更新。
+- 次回：docx-rirekiの利用有無を確認。backlogは残り2件、上から順に（1番：書類写真の一括縮小、確認検索2件から）を次回実施する。
+
 ## 2026-12-10 実験117（改善）
 - 計測：累計26→28（+2）。docx-shodaku2→3（+1）・wareki0→1（+1、初の閲覧）。他不変。点検不備なし（80パス全て成功、health.md79ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
 - やったこと：backlog1番（docx-shodakuの作成者プロパティ消去オプション）を実施。確定・元に戻すと同時に「作成者・最終更新者・会社名・所属部門」も消すチェックボックスを追加（設定がある場合のみ選択可）。sakusha-kesuのdocProps/core.xml・app.xml向けロジックを、タグ単位の正規表現抜き出し・空文字置換として簡略移植（w:ins/w:del用の木構造ウォーカーは不要）。

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordの変更履歴を日付順の一覧に・誰が何を変更したかCSV書き出し | てのひらツール</title>
+<meta name="description" content="Wordの「変更履歴の記録」が付いた複数のファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、CSVでダウンロード・印刷できます。ファイルは書き換えません（確定・元に戻すには別ツールがあります）。サーバーに送らずブラウザの中だけで処理します。List every tracked change (insertion, deletion, move, formatting-change record, table/cell structural change) across multiple Word files with author and date, sortable by date (which Word itself cannot do) and exportable as CSV. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-rireki/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+select,input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+select:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+#fileListBox{display:grid;gap:10px;margin-top:12px}
+.fileCard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.fileCard .fName{font-weight:700;word-break:break-all;min-width:140px}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px}
+.statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:100px}
+.statBox .n{font-size:1.4rem;font-weight:700}
+.statBox .l{color:var(--muted);font-size:.82rem}
+.statBox.total .n{color:var(--accent)}
+.filterRow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:10px}
+.filterRow label{display:flex;align-items:center;gap:6px}
+.filterRow input[type=text]{min-width:200px}
+.scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card);white-space:nowrap}
+td.body{max-width:320px;white-space:pre-wrap;word-break:break-word}
+td.date{white-space:nowrap;color:var(--muted);font-size:.82rem}
+td.empty{color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.insdel{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.badge.move{color:var(--warn);border-color:var(--warn)}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:700;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.secondary:disabled{opacity:.45;cursor:not-allowed}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+.related ul{padding-left:1.2em}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+@media print{
+  .top,.lang,#dropzone,#fileListCard,.filterRow,.btnRow,.about,.related,footer{display:none!important}
+  .hint{display:none}
+  .scroll{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  body{background:#fff;color:#000}
+  section.card{border:0;padding:0;margin:0 0 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">Wordの変更履歴を日付順の一覧に・CSV書き出し</h1>
+    <p class="sub" data-i="sub">Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧をCSVでダウンロードまたは印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p data-i="dropzoneText"><strong>ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択（複数可）</p>
+    <p class="hint" data-i="dropzoneHint">変更履歴（挿入・削除・移動・書式変更の記録）だけを読み取ります。ファイルは書き換えません。選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="fileListCard" style="display:none">
+  <h2 data-i="fileListHeading">追加したファイル</h2>
+  <div id="fileListBox"></div>
+</section>
+
+<section class="card" id="statsCard" style="display:none">
+  <h2 data-i="statsHeading">変更履歴の集計</h2>
+  <div class="statGrid" id="statGrid"></div>
+  <p class="hint" data-i="statsHint">「書式・セル変更」は、段落・文字・表・行・セルの書式変更の記録と、表のセル結合に関する履歴です。いずれも変更された文字列を持たないため、一覧の「内容」欄は空欄になります。</p>
+</section>
+
+<section class="card" id="filterCard" style="display:none">
+  <h2 data-i="filterHeading">絞り込み・並べ替え</h2>
+  <div class="filterRow">
+    <label id="fileFilterLabel" style="display:none"><span data-i="filterFile">ファイル：</span><select id="fileFilter"></select></label>
+    <label><span data-i="filterType">種類：</span><select id="typeFilter"></select></label>
+    <label><span data-i="filterAuthor">作成者：</span><select id="authorFilter"></select></label>
+    <label><span data-i="filterSort">並べ替え：</span><select id="sortSelect">
+      <option value="dateAsc" data-i="sortDateAsc">日時が古い順</option>
+      <option value="dateDesc" data-i="sortDateDesc">日時が新しい順</option>
+      <option value="author" data-i="sortAuthor">作成者（あいうえお順）</option>
+    </select></label>
+    <label><input type="text" id="searchBox" data-i-ph="searchPh"></label>
+  </div>
+</section>
+
+<section class="card" id="resultCard" style="display:none">
+  <h2 data-i="resultHeading">変更履歴の一覧</h2>
+  <p class="hint" id="resultCount"></p>
+  <div id="resultBox"></div>
+  <div class="btnRow">
+    <button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">この一覧をCSVでダウンロード</button>
+    <button type="button" class="secondary" id="printBtn" disabled data-i="printBtn">この一覧を印刷</button>
+  </div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord（.docx）ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイルも一度に追加できます）。</li>
+      <li>集計欄で、見つかった変更履歴の総数と内訳（挿入・削除／移動／書式・セル変更）を確認します。</li>
+      <li>絞り込み・並べ替えで、特定のファイル・種類・作成者に絞ったり、日付の古い順・新しい順・作成者順に並べ替えます。</li>
+      <li>必要な一覧を「CSVでダウンロード」で保存するか、「この一覧を印刷」でそのまま印刷します（絞り込み・並べ替えの結果がそのまま反映されます）。CSVはExcelでそのまま開けます。</li>
+    </ol>
+    <h3>Q. 一覧には何が入りますか？</h3>
+    <p>A. 挿入・削除・移動（元の位置／移動後）・書式変更の記録（段落・文字・表全体・行・セル）・表のセル結合に関する履歴です。それぞれの作成者名・日時と、挿入・削除・移動については実際に変更された文字列を一覧にします。対象は本文・ヘッダー・フッター・脚注・文末脚注のすべてです。</p>
+    <h3>Q. なぜ日付で並べ替えられると便利なのですか？</h3>
+    <p>A. Wordの校閲タブ・変更履歴ウィンドウには、記録された変更を日付順に並べ替える機能がありません。複数人が長期間かけて編集した文書で「誰が・いつ・何を」直したかを時系列で追いたい場合、1件ずつ開いて確認するしかありませんでした。このツールは全ファイルの変更履歴を読み取ったあと、日時の古い順・新しい順・作成者順に並べ替えて一覧表示・CSV化できます。</p>
+    <h3>Q. 「内容」欄が空欄の行があるのはなぜですか？</h3>
+    <p>A. 書式変更の記録（段落・文字・表全体・行・セルの書式が変わった履歴）と、表のセル結合に関する履歴（セル挿入・削除・結合）は、文章としての「変更された文字列」を持たないため、内容欄は空欄のまま一覧に含まれます。種類欄でこれらと挿入・削除・移動を区別できます。</p>
+    <h3>Q. 表の行・列の挿入・削除は検出できますか？</h3>
+    <p>A. 検出はしますが、内容は空欄です。表の行・列が「挿入・削除として記録されたまま」になっている場合、その記録自体（作成者・日時）は一覧に含めますが、どの行・列かを文章として表すことはできません。実際にどの行・列かを確認したい場合はWordで開いて確認してください。</p>
+    <h3>Q. 移動（ドラッグ等で場所を変えた文章）はどう表示されますか？</h3>
+    <p>A. 「移動（元の位置）」と「移動（移動後）」の2件として、それぞれ別の行に表示します。同じ移動であれば多くの場合、同じ文字列・同じ作成者・近い日時で2件並びます。</p>
+    <h3>Q. ファイルは書き換えられますか？確定したい場合は？</h3>
+    <p>A. いいえ。このツールは一覧表示・CSV出力・印刷専用で、ファイルの読み込み・解析のみを行い、書き換えは一切行いません。変更履歴を確定・元に戻したい場合は<a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻すツール</a>をお使いください。</p>
+    <h3>Q. 日時はどのタイムゾーンで表示されますか？</h3>
+    <p>A. Wordファイルに記録されている値をそのまま表示します（多くの場合、協定世界時（UTC）で記録されています）。お使いの環境の時刻と異なって見える場合があります。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word 2007以降の.docx形式に対応しています。古い.doc形式や、パスワードで保護されたファイルは読み込めません。読み込みに失敗した場合は、そのファイルの横にエラーを表示します。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) file(s) into the box above, or click it to choose one or more at once.</li>
+      <li>Check the summary panel for the total count and the breakdown (insertions/deletions, moves, formatting/cell changes).</li>
+      <li>Use the filters to narrow the list down to one file, type or author, and sort by date (oldest/newest first) or by author.</li>
+      <li>Click "Download as CSV" to save the list, or "Print this list" to print it directly — both reflect the current filters and sort order. The CSV opens directly in Excel.</li>
+    </ol>
+    <h3>Q. What's included in the list?</h3>
+    <p>A. Insertions, deletions, moves (from/to), formatting-change records (paragraph, character, whole table, row, cell), and table cell-merge-related history. For each one, it lists the author, date, and — for insertions, deletions and moves — the actual text that was changed. This covers the document body, headers, footers, footnotes and endnotes.</p>
+    <h3>Q. Why does sorting by date matter?</h3>
+    <p>A. Word's own Review tab and tracked-changes pane have no built-in way to sort changes by date. In a document edited by several people over time, tracing who changed what and when meant opening each change one by one. This tool reads every tracked change across your files and lets you sort the combined list oldest-first, newest-first, or by author.</p>
+    <h3>Q. Why are some rows blank in the "Text" column?</h3>
+    <p>A. Formatting-change records (a stored record that a paragraph's, character's, table's, row's or cell's formatting changed) and cell-merge-related history (cell insertion, deletion, merge) don't carry any actual changed text, so the Text column stays blank for those. The Type column tells them apart from insertions, deletions and moves.</p>
+    <h3>Q. Can it detect tracked row/column insertions or deletions in a table?</h3>
+    <p>A. It detects the record (author and date) but can't describe which row or column in words, since that history carries no text. Open the file in Word to see exactly which row or column it is.</p>
+    <h3>Q. How are moved passages of text shown?</h3>
+    <p>A. As two separate rows: "Move (from)" and "Move (to)". For the same move, these usually share the same text, the same author, and nearby timestamps.</p>
+    <h3>Q. Does this tool modify my file? Can it accept the changes?</h3>
+    <p>A. No — it only reads and lists; nothing is ever rewritten. To accept or revert tracked changes, use <a href="../docx-shodaku/">the tool that accepts — or reverts — tracked changes across multiple Word files at once</a>.</p>
+    <h3>Q. What time zone are the dates in?</h3>
+    <p>A. Whatever value is stored in the Word file, shown as-is (usually recorded in UTC). It may differ from your local clock.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read and analyzed inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word 2007+ .docx files. The older .doc format and password-protected files are not supported; a failed file shows an error next to it.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻す</a> — このツールで一覧にした変更を、ファイルを開かずまとめて確定または取り消せます。</li>
+      <li><a href="../docx-comment/">散らばったWordのコメントを全部一覧に（返信・解決済みも）</a> — コメントの一覧・CSV化はこちら。変更履歴とは別の仕組みです。</li>
+      <li><a href="../docx-kakure/">社外に渡す前に確認：Wordの「隠れた情報」一括チェック</a> — 変更履歴が残っているかどうかをまず診断したいときに（読み取り専用）。</li>
+      <li><a href="../sakusha-kesu/">社外に渡す前に、作成者・コメント投稿者名を消す</a> — 変更履歴を確定したあと、ファイルのプロパティに残る作成者名も消せます。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。</li>
+      <li><a href="../docx-mojisu/">複数のWordファイルの文字数を一括集計</a> — 変更履歴を確定したあとの文字数集計に。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files</a> — Apply or undo the changes this tool lists, without opening each file.</li>
+      <li><a href="../docx-comment/">List every comment scattered across a Word document</a> — Comments are a separate mechanism from tracked changes; list and export those here.</li>
+      <li><a href="../docx-kakure/">Check a Word file for "hidden" information before sending it outside your company</a> — A quick read-only check for whether tracked changes remain at all.</li>
+      <li><a href="../sakusha-kesu/">Remove creator / comment-author names before sending a file out</a> — Clear file-property author names after accepting tracked changes.</li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory.</li>
+      <li><a href="../docx-mojisu/">Count characters across multiple Word files at once</a> — For a quote once tracked changes are accepted.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"一覧には何が入りますか？","acceptedAnswer":{"@type":"Answer","text":"挿入・削除・移動（元の位置／移動後）・書式変更の記録（段落・文字・表・行・セル）・表のセル結合に関する履歴を、作成者・日時・（挿入・削除・移動については）変更された文字列とともに一覧にします。本文・ヘッダー・フッター・脚注・文末脚注が対象です。"}},
+    {"@type":"Question","name":"なぜ日付で並べ替えられると便利なのですか？","acceptedAnswer":{"@type":"Answer","text":"Wordの変更履歴ウィンドウには日付で並べ替える機能が無いため、複数人が編集した文書で時系列を追うのが困難でした。このツールは全ファイルの変更履歴を日時の古い順・新しい順・作成者順に並べ替えられます。"}},
+    {"@type":"Question","name":"「内容」欄が空欄の行があるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"書式変更の記録やセル結合に関する履歴は変更された文字列を持たないため、内容欄は空欄になります。種類欄で挿入・削除・移動と区別できます。"}},
+    {"@type":"Question","name":"ファイルは書き換えられますか？確定したい場合は？","acceptedAnswer":{"@type":"Answer","text":"いいえ、一覧表示・CSV出力・印刷専用でファイルは書き換えません。確定・元に戻す場合は別の変更履歴確定ツールを使用します。"}},
+    {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで読み込み・解析されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* =====================================================================
+   DOCX ZIP + XML core — same hand-rolled approach already shipped in
+   docx-comment/docx-shodaku/docx-kakure/sakusha-kesu (no external
+   libraries; only standard browser APIs: DecompressionStream/
+   TextDecoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipToMap(bytes){
+  var entries=zipCentralDirectory(bytes), map={};
+  for(var i=0;i<entries.length;i++){ var en=entries[i]; if(en.name.charAt(en.name.length-1)!=="/") map[en.name]=en; }
+  var out={};
+  for(var name in map){ out[name]=new TextDecoder("utf-8").decode(await zipReadEntry(bytes,map[name])); }
+  return out;
+}
+
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=decodeXmlEntities(xml.slice(vs,i));
+    i++;
+  }
+}
+/* Find every occurrence of <tagName ...>, matched (depth-aware, so a
+   same-named tag nested inside itself is handled) to its closing tag.
+   Self-closing tags return inner:null. "start" is this match's offset
+   in the document, used only as a stable tiebreak when sorting. */
+function findTags(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null,start:tagStart}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var innerEnd=-1, closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){innerEnd=sm.index;closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(innerEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd),start:tagStart});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+/* Concatenate the visible text inside a revision element's inner XML:
+   every <w:t> run, plus tabs/line breaks as \t / \n. Good enough for a
+   listing (not a byte-exact reconstruction). */
+function extractRunText(xml){
+  if(!xml) return "";
+  /* w:t carries inserted/plain text; deleted text is stored in w:delText
+     instead (Word never puts deleted text in w:t) — both need to be read
+     here, since this same function is used for both w:ins and w:del. */
+  var out=[], re=/<w:tab\b[^>]*\/>|<w:br\b[^>]*\/>|<w:cr\b[^>]*\/>|<w:t\b[^>]*\/>|<w:t\b([^>]*?)>([\s\S]*?)<\/w:t>|<w:delText\b[^>]*\/>|<w:delText\b([^>]*?)>([\s\S]*?)<\/w:delText>/g, m;
+  while((m=re.exec(xml))){
+    var whole=m[0];
+    if(/^<w:tab/.test(whole)) out.push("\t");
+    else if(/^<w:br/.test(whole)||/^<w:cr/.test(whole)) out.push("\n");
+    else if(m[2]!==undefined) out.push(decodeXmlEntities(m[2]));
+    else if(m[4]!==undefined) out.push(decodeXmlEntities(m[4]));
+  }
+  return out.join("").replace(/[ \t]*\n[ \t]*/g,"\n").trim();
+}
+
+/* =====================================================================
+   Tracked-change extraction.
+   Every kind of tracked change Word records carries w:id/w:author/
+   w:date on its own element: ins/del (text insert/delete), moveFrom/
+   moveTo (a passage dragged elsewhere), *PrChange (a formatting-history
+   record on a paragraph/run/table/row/cell — no text of its own), and
+   cellIns/cellDel/cellMerge (table cell-merge history — also no text).
+   Scanning the whole XML string for each tag name independently (via
+   findTags, which is nesting-depth-aware per tag) naturally finds every
+   occurrence regardless of how deeply one revision is nested inside
+   another (e.g. a deletion recorded inside someone else's still-open
+   insertion) — no full tree walk needed, since we only ever list these
+   elements rather than rewrite the document.
+   ===================================================================== */
+var REVISION_TYPES={
+ ins:{ja:"挿入",en:"Insertion",group:"insdel",hasText:true},
+ del:{ja:"削除",en:"Deletion",group:"insdel",hasText:true},
+ moveFrom:{ja:"移動（元の位置）",en:"Move (from)",group:"move",hasText:true},
+ moveTo:{ja:"移動（移動後）",en:"Move (to)",group:"move",hasText:true},
+ pPrChange:{ja:"書式変更（段落）",en:"Formatting change (paragraph)",group:"format",hasText:false},
+ rPrChange:{ja:"書式変更（文字）",en:"Formatting change (character)",group:"format",hasText:false},
+ tblPrChange:{ja:"書式変更（表全体）",en:"Formatting change (table)",group:"format",hasText:false},
+ trPrChange:{ja:"書式変更（行）",en:"Formatting change (row)",group:"format",hasText:false},
+ tcPrChange:{ja:"書式変更（セル）",en:"Formatting change (cell)",group:"format",hasText:false},
+ tblGridChange:{ja:"書式変更（列幅）",en:"Formatting change (column width)",group:"format",hasText:false},
+ cellIns:{ja:"セル挿入（結合関連）",en:"Cell insertion (merge-related)",group:"format",hasText:false},
+ cellDel:{ja:"セル削除（結合関連）",en:"Cell deletion (merge-related)",group:"format",hasText:false},
+ cellMerge:{ja:"セル結合",en:"Cell merge",group:"format",hasText:false}
+};
+var REVISION_TYPE_KEYS=Object.keys(REVISION_TYPES);
+var REVISION_PART_RE=/^word\/(document|header\d+|footer\d+|footnotes|endnotes)\.xml$/i;
+
+function orderedParts(files){
+  var names=Object.keys(files).filter(function(n){return REVISION_PART_RE.test(n)});
+  names.sort(function(a,b){
+    function rank(n){ if(/document\.xml$/i.test(n))return 0; if(/header/i.test(n))return 1; if(/footer/i.test(n))return 2; if(/footnotes/i.test(n))return 3; return 4; }
+    var ra=rank(a), rb=rank(b);
+    if(ra!==rb) return ra-rb;
+    return a<b?-1:(a>b?1:0);
+  });
+  return names.map(function(n){ return {name:n, xml:files[n]}; });
+}
+function partLabel(name){
+  if(/document\.xml$/i.test(name)) return {ja:"本文",en:"Body"};
+  if(/header/i.test(name)) return {ja:"ヘッダー",en:"Header"};
+  if(/footer/i.test(name)) return {ja:"フッター",en:"Footer"};
+  if(/footnotes\.xml$/i.test(name)) return {ja:"脚注",en:"Footnote"};
+  if(/endnotes\.xml$/i.test(name)) return {ja:"文末脚注",en:"Endnote"};
+  return {ja:name,en:name};
+}
+
+async function parseDocxRevisions(bytes){
+  var files=await unzipToMap(bytes);
+  if(!files["word/document.xml"]) throw new Error("NOT_DOCX");
+  var parts=orderedParts(files);
+  var rows=[], seq=0;
+  parts.forEach(function(part){
+    var pl=partLabel(part.name);
+    REVISION_TYPE_KEYS.forEach(function(typeKey){
+      var rt=REVISION_TYPES[typeKey];
+      findTags(part.xml,"w:"+typeKey).forEach(function(m){
+        var text=(rt.hasText && m.inner!==null)?extractRunText(m.inner):"";
+        rows.push({
+          part:pl, type:typeKey,
+          author:m.attrs["w:author"]||"",
+          date:m.attrs["w:date"]||"",
+          text:text, seq:seq++
+        });
+      });
+    });
+  });
+  return rows;
+}
+
+/* =====================================================================
+   CSV export (same quoting rule used across the site)
+   ===================================================================== */
+function csvField(v){ v=String(v); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).join(",")}).join("\r\n"); }
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+var T={
+ ja:{title:"Wordの変更履歴を日付順の一覧に・CSV書き出し",
+  sub:"Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧をCSVでダウンロードまたは印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。",
+  dropzoneText:"ここにWord(.docx)ファイルをドラッグ＆ドロップ、またはクリックして選択（複数可）",
+  dropzoneHint:"変更履歴（挿入・削除・移動・書式変更の記録）だけを読み取ります。ファイルは書き換えません。選択した端末の中だけで処理されます。",
+  fileListHeading:"追加したファイル",
+  statsHeading:"変更履歴の集計",
+  statsHint:"「書式・セル変更」は、段落・文字・表・行・セルの書式変更の記録と、表のセル結合に関する履歴です。いずれも変更された文字列を持たないため、一覧の「内容」欄は空欄になります。",
+  statTotal:"合計",statInsDel:"挿入・削除",statMove:"移動",statFormat:"書式・セル変更",
+  filterHeading:"絞り込み・並べ替え",
+  filterFile:"ファイル：",filterType:"種類：",filterAuthor:"作成者：",filterSort:"並べ替え：",
+  sortDateAsc:"日時が古い順",sortDateDesc:"日時が新しい順",sortAuthor:"作成者（あいうえお順）",
+  searchPh:"作成者・内容を検索",
+  allOption:"すべて",groupInsDel:"挿入・削除",groupMove:"移動",groupFormat:"書式・セル変更",
+  resultHeading:"変更履歴の一覧",
+  downloadBtn:"この一覧をCSVでダウンロード",
+  printBtn:"この一覧を印刷",
+  removeBtn:"削除",
+  loadingLabel:"読み込み中…",
+  colFile:"ファイル",colPart:"場所",colType:"種類",colAuthor:"作成者",colDate:"日時",colText:"内容",
+  noDate:"（日時不明）",noAuthor:"（作成者不明）",noText:"－",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護の可能性があります）",
+  errNone:"変更履歴は見つかりませんでした",
+  moreNote:"件まで表示しています（ダウンロードには絞り込み後の全件が含まれます）。",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"List Word tracked changes in date order, export as CSV",
+  sub:"For Word (.docx) files that still carry \"Track Changes\" history: lists every insertion, deletion, move, formatting-change record and table/cell-merge history, each with its author, date and (for insertions/deletions/moves) the actual changed text. Word itself has no way to sort tracked changes by date — this tool sorts the combined list oldest-first, newest-first or by author, filters by author, and exports as CSV or prints. Handles multiple files at once and never rewrites them (read-only). Nothing leaves your browser.",
+  dropzoneText:"Drag and drop Word (.docx) file(s) here, or click to choose (multiple allowed)",
+  dropzoneHint:"Only tracked-change history (insertions, deletions, moves, formatting-change records) is read. Your file is never rewritten. Everything happens on this device.",
+  fileListHeading:"Added files",
+  statsHeading:"Summary",
+  statsHint:"\"Formatting/cell changes\" covers paragraph/character/table/row/cell formatting-change records and cell-merge history. None of these carry changed text, so the Text column stays blank for them.",
+  statTotal:"Total",statInsDel:"Insertions/deletions",statMove:"Moves",statFormat:"Formatting/cell changes",
+  filterHeading:"Filter & sort",
+  filterFile:"File:",filterType:"Type:",filterAuthor:"Author:",filterSort:"Sort:",
+  sortDateAsc:"Oldest first",sortDateDesc:"Newest first",sortAuthor:"By author (A–Z)",
+  searchPh:"Search author / text",
+  allOption:"All",groupInsDel:"Insertions/deletions",groupMove:"Moves",groupFormat:"Formatting/cell changes",
+  resultHeading:"Tracked changes",
+  downloadBtn:"Download this list as CSV",
+  printBtn:"Print this list",
+  removeBtn:"Remove",
+  loadingLabel:"Loading…",
+  colFile:"File",colPart:"Location",colType:"Type",colAuthor:"Author",colDate:"Date",colText:"Text",
+  noDate:"(no date)",noAuthor:"(no author)",noText:"–",
+  errBad:"Could not read this file (it may not be .docx, or it's password-protected)",
+  errNone:"No tracked changes found",
+  moreNote:" rows shown (the download includes every filtered row).",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var state={files:[], nextId:1, fileFilter:"", typeFilter:"", authorFilter:"", sort:"dateAsc", search:""};
+var MAX_RENDER=1000;
+
+function escTrunc(s,max){ s=String(s); max=max||200; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
+
+function addFile(file){
+  var f={id:state.nextId++, name:file.name, loading:true, error:"", rows:[]};
+  state.files.push(f);
+  render();
+  file.arrayBuffer().then(function(buf){ return parseDocxRevisions(new Uint8Array(buf)); })
+    .then(function(rows){ f.rows=rows; f.loading=false; render(); })
+    .catch(function(){ f.loading=false; f.error=T[lang].errBad; f.rows=[]; render(); });
+}
+function removeFile(id){ state.files=state.files.filter(function(f){return f.id!==id}); render(); }
+
+function allRows(){
+  var out=[];
+  state.files.forEach(function(f){
+    if(f.loading||f.error) return;
+    f.rows.forEach(function(r){ out.push({file:f.name,fileId:f.id,part:r.part,type:r.type,
+      author:r.author,date:r.date,text:r.text,seq:r.seq}); });
+  });
+  return out;
+}
+function filteredRows(){
+  var rows=allRows(), s=state;
+  var needle=s.search.trim().toLowerCase();
+  rows=rows.filter(function(r){
+    if(s.fileFilter && String(r.fileId)!==s.fileFilter) return false;
+    if(s.typeFilter && REVISION_TYPES[r.type].group!==s.typeFilter) return false;
+    if(s.authorFilter && (r.author||"")!==s.authorFilter) return false;
+    if(needle){
+      var hay=((r.author||"")+" "+(r.text||"")).toLowerCase();
+      if(hay.indexOf(needle)===-1) return false;
+    }
+    return true;
+  });
+  rows.sort(function(a,b){
+    if(s.sort==="author"){
+      var av=a.author||"", bv=b.author||"";
+      if(av!==bv) return av<bv?-1:1;
+      return a.seq-b.seq;
+    }
+    var ad=a.date||"", bd=b.date||"", dir=s.sort==="dateDesc"?-1:1;
+    if(!ad && !bd) return a.seq-b.seq;
+    if(!ad) return 1;
+    if(!bd) return -1;
+    if(ad!==bd) return ad<bd?-1*dir:1*dir;
+    return a.seq-b.seq;
+  });
+  return rows;
+}
+
+function renderFileList(){
+  var box=$("fileListBox"), h="";
+  state.files.forEach(function(f){
+    h+="<div class='fileCard' data-id='"+f.id+"'>";
+    h+="<span class='fName'>"+esc(f.name)+"</span>";
+    if(f.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+    else if(f.error){ h+="<span class='fWarn'>"+esc(f.error)+"</span>"; }
+    else { h+="<span class='fMeta'>"+f.rows.length+"</span>"; }
+    h+="<button type='button' class='remove' data-id='"+f.id+"'>"+esc(T[lang].removeBtn)+"</button>";
+    h+="</div>";
+  });
+  box.innerHTML=h;
+  var rms=box.querySelectorAll(".remove");
+  for(var j=0;j<rms.length;j++){ rms[j].addEventListener("click",function(){ removeFile(parseInt(this.getAttribute("data-id"),10)); }); }
+}
+
+function renderStats(rows){
+  var insdel=0, move=0, format=0;
+  rows.forEach(function(r){
+    var g=REVISION_TYPES[r.type].group;
+    if(g==="insdel") insdel++; else if(g==="move") move++; else format++;
+  });
+  var items=[[rows.length,T[lang].statTotal,"total"],[insdel,T[lang].statInsDel,""],[move,T[lang].statMove,""],[format,T[lang].statFormat,""]];
+  var h="";
+  items.forEach(function(it){ h+="<div class='statBox "+it[2]+"'><div class='n'>"+it[0]+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
+  $("statGrid").innerHTML=h;
+}
+
+function renderFilterOptions(){
+  var multiFile=state.files.filter(function(f){return !f.loading&&!f.error}).length>1;
+  $("fileFilterLabel").style.display=multiFile?"":"none";
+  if(multiFile){
+    var curFile=$("fileFilter").value;
+    var h="<option value=''>"+esc(T[lang].allOption)+"</option>";
+    state.files.forEach(function(f){ if(!f.loading&&!f.error) h+="<option value='"+f.id+"'>"+esc(f.name)+"</option>"; });
+    $("fileFilter").innerHTML=h;
+    $("fileFilter").value=curFile&&state.files.some(function(f){return String(f.id)===curFile})?curFile:"";
+    state.fileFilter=$("fileFilter").value;
+  } else { state.fileFilter=""; }
+
+  var curType=$("typeFilter").value;
+  var th="<option value=''>"+esc(T[lang].allOption)+"</option>"+
+    "<option value='insdel'>"+esc(T[lang].groupInsDel)+"</option>"+
+    "<option value='move'>"+esc(T[lang].groupMove)+"</option>"+
+    "<option value='format'>"+esc(T[lang].groupFormat)+"</option>";
+  $("typeFilter").innerHTML=th;
+  $("typeFilter").value=["insdel","move","format"].indexOf(curType)!==-1?curType:"";
+  state.typeFilter=$("typeFilter").value;
+
+  var curAuthor=$("authorFilter").value;
+  var authors=[]; allRows().forEach(function(r){ if(r.author && authors.indexOf(r.author)===-1) authors.push(r.author); });
+  authors.sort();
+  var ah="<option value=''>"+esc(T[lang].allOption)+"</option>";
+  authors.forEach(function(a){ ah+="<option value='"+esc(a)+"'>"+esc(a)+"</option>"; });
+  $("authorFilter").innerHTML=ah;
+  $("authorFilter").value=authors.indexOf(curAuthor)!==-1?curAuthor:"";
+  state.authorFilter=$("authorFilter").value;
+}
+
+function formatDate(d){
+  if(!d) return "";
+  var m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(d);
+  return m?(m[1]+" "+m[2]):d;
+}
+
+function renderResult(rows){
+  var multiFile=state.files.filter(function(f){return !f.loading&&!f.error}).length>1;
+  $("resultCount").textContent=rows.length;
+  if(!rows.length){
+    $("resultBox").innerHTML="<p class='hint'>"+esc(T[lang].errNone)+"</p>";
+    $("downloadBtn").disabled=true; $("printBtn").disabled=true;
+    return;
+  }
+  var shown=rows.slice(0,MAX_RENDER);
+  var h="<div class='scroll'><table><thead><tr>";
+  if(multiFile) h+="<th>"+esc(T[lang].colFile)+"</th>";
+  h+="<th>"+esc(T[lang].colPart)+"</th><th>"+esc(T[lang].colType)+"</th>"+
+     "<th>"+esc(T[lang].colAuthor)+"</th><th>"+esc(T[lang].colDate)+"</th><th>"+esc(T[lang].colText)+"</th></tr></thead><tbody>";
+  shown.forEach(function(r){
+    var rt=REVISION_TYPES[r.type];
+    h+="<tr>";
+    if(multiFile) h+="<td>"+escTrunc(r.file,40)+"</td>";
+    h+="<td>"+esc(r.part[lang])+"</td>";
+    h+="<td><span class='badge "+(rt.group==="insdel"?"insdel":(rt.group==="move"?"move":""))+"'>"+esc(rt[lang])+"</span></td>";
+    h+="<td>"+(r.author?escTrunc(r.author,30):"<em>"+esc(T[lang].noAuthor)+"</em>")+"</td>";
+    h+="<td class='date'>"+(r.date?esc(formatDate(r.date)):esc(T[lang].noDate))+"</td>";
+    h+="<td class='body"+(r.text?"":" empty")+"'>"+(r.text?escTrunc(r.text,300):esc(T[lang].noText))+"</td>";
+    h+="</tr>";
+  });
+  h+="</tbody></table></div>";
+  if(rows.length>MAX_RENDER) h+="<p class='hint'>"+MAX_RENDER+T[lang].moreNote+"</p>";
+  $("resultBox").innerHTML=h;
+  $("downloadBtn").disabled=false; $("printBtn").disabled=false;
+}
+
+function render(){
+  var has=state.files.length>0;
+  $("fileListCard").style.display=has?"":"none";
+  renderFileList();
+  if(!has){
+    $("statsCard").style.display="none"; $("filterCard").style.display="none"; $("resultCard").style.display="none";
+    return;
+  }
+  var ready=state.files.some(function(f){return !f.loading&&!f.error});
+  if(!ready){
+    $("statsCard").style.display="none"; $("filterCard").style.display="none"; $("resultCard").style.display="none";
+    return;
+  }
+  renderFilterOptions();
+  $("sortSelect").value=state.sort;
+  $("statsCard").style.display=""; $("filterCard").style.display=""; $("resultCard").style.display="";
+  renderStats(allRows());
+  renderResult(filteredRows());
+}
+
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
+
+$("fileFilter").addEventListener("change",function(){ state.fileFilter=this.value; renderFilterOptions(); renderResult(filteredRows()); });
+$("typeFilter").addEventListener("change",function(){ state.typeFilter=this.value; renderResult(filteredRows()); });
+$("authorFilter").addEventListener("change",function(){ state.authorFilter=this.value; renderResult(filteredRows()); });
+$("sortSelect").addEventListener("change",function(){ state.sort=this.value; renderResult(filteredRows()); });
+$("searchBox").addEventListener("input",function(){ state.search=this.value; renderResult(filteredRows()); });
+
+$("downloadBtn").addEventListener("click",function(){
+  var rows=filteredRows();
+  if(!rows.length) return;
+  var multiFile=state.files.filter(function(f){return !f.loading&&!f.error}).length>1;
+  var header=[];
+  if(multiFile) header.push(T[lang].colFile);
+  header=header.concat([T[lang].colPart,T[lang].colType,T[lang].colAuthor,T[lang].colDate,T[lang].colText]);
+  var out=[header];
+  rows.forEach(function(r){
+    var row=[];
+    if(multiFile) row.push(r.file);
+    row=row.concat([r.part[lang],REVISION_TYPES[r.type][lang],r.author||"",formatDate(r.date),r.text||""]);
+    out.push(row);
+  });
+  var csvText=serializeCSV(out);
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3);
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download="docx-rireki.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+$("printBtn").addEventListener("click",function(){ window.print(); });
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].textContent=T[lang][k]}
+  var phs=document.querySelectorAll("[data-i-ph]");
+  for(var p=0;p<phs.length;p++){var k2=phs[p].getAttribute("data-i-ph");if(T[lang][k2]!==undefined)phs[p].setAttribute("placeholder",T[lang][k2])}
+  var bs=document.querySelectorAll(".lang button");
+  for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
+  render();
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var i=0;i<langBtns.length;i++)langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

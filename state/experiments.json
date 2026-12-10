@@ -4174,6 +4174,26 @@
         }
       ],
       "notes": "8ツールを症状別（年齢・学年／勤続年数／定年退職日／誕生日が近い人／カレンダー変換／重複統合／シリアル値化／和暦西暦混在）に分類し、各1行で案内。FAQ（JSON-LDのFAQPage）とCSV・Excelトラブルガイドへの相互リンクも設置。HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で表示・言語切替・アンカーリンク・横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。対象8ツールの関連ツールセクションにもmeibo-troubleへのリンクをja/en双方に追加し、grepで全ファイルへの追加（各ファイル2件＝ja+en）を確認。docs/index.html・sitemap.xmlも更新。"
+    },
+    {
+      "slug": "docx-rireki",
+      "title": "Wordの変更履歴を日付順の一覧に・CSV書き出し",
+      "url": "https://tenohira-tools.github.io/docx-rireki/",
+      "published": "2026-12-10",
+      "status": "継続",
+      "lang": [
+        "ja",
+        "en"
+      ],
+      "source": "ideas/backlog.md",
+      "why": "backlog1番。着手前にWebSearch2件（日本語・英語）を実施し、Wordの変更履歴を「誰が・いつ・何を」変更したかCSV化できる無料のブラウザ完結ツールは見当たらないことを確認（見つかったのはVBAマクロの自作例や有料アドインのみ）。Word自体には変更履歴を日付で並べ替える機能が無く、複数人が長期間編集した文書で時系列を追いたい需要に対応。docx-shodakuのZIP/XML読み込みとfindTags（タグ名ごとに深さを追跡する走査）を流用し、挿入・削除・移動・書式変更の記録・セル結合関連の履歴を一覧化。読み取り専用で、確定・元に戻す操作はdocx-shodakuに誘導する。",
+      "metrics": [
+        {
+          "date": "2026-12-10T17:40:00Z",
+          "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+        }
+      ],
+      "notes": "docx-shodaku由来のZIP解凍・XML走査（findTags・parseOpenTag・decodeXmlEntities）を再利用し、新規にw:ins/w:del/moveFrom/moveTo/pPrChange/rPrChange/tblPrChange/trPrChange/tcPrChange/tblGridChange/cellIns/cellDel/cellMerge の13種を検出する走査を実装。削除文字列はw:delText（w:tではない）に入っている点を最初のテストで取りこぼし、修正した。日時の古い順・新しい順・作成者順の並べ替え、ファイル・種類（挿入削除／移動／書式・セル変更）・作成者での絞り込み、検索、CSVダウンロード（複数ファイル時はファイル名列付き、UTF-8 BOM）・印刷に対応。検証：Node.jsでpython-docx+zipfileで手組みした2種のフィクスチャ（13種の革正を1件ずつ含むもの、ins内にdelがネストする複合ケース）を直接解析し、作成者・日時・内容（delTextの復元含む）が期待通りであることを確認。Playwright（ja/en・390/1280px）で両フィクスチャを同時アップロードし、集計件数・並べ替え・種類/作成者での絞り込み・ファイル削除後の件数・CSVの中身（BOM・ヘッダー・各行）を期待値と突き合わせ、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。関連ツール欄はdocx-shodaku・docx-comment・docx-kakure・sakusha-kesu・office-trouble・docx-mojisuの6ページに絞り、双方向リンクをgrepで確認（office-troubleには新しい症状セクションも追加）。docs/index.html・sitemap.xmlも更新。"
     }
   ],
   "review_summary_2026-10-24": {
