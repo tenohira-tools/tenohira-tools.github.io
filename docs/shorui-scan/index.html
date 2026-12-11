@@ -47,6 +47,8 @@ h2{font-size:1.05rem;margin:0 0 12px}
 #magnifier.magnifier{position:absolute;width:112px;height:112px;max-width:112px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;z-index:5;display:none;background:#222}
 .stageWrap{overflow-x:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row input[type=number],.row select{font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:36px;max-width:100%}
+#targetSizeInput{width:5.5em}
 label.chk{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer}
 label.chk input{width:18px;height:18px;accent-color:var(--accent)}
 button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
@@ -162,6 +164,13 @@ html[lang=en] .en-only{display:block}
     <button type="button" class="secondary" id="shrinkStrongBtn" data-i="shrinkStrongBtn">もっと軽くする</button>
   </div>
   <p class="hint" id="shrinkStatus"></p>
+  <div class="row" id="targetSizeRow">
+    <span data-i="targetSizeLabel">提出先の上限（例：2MB）に合わせる：</span>
+    <input type="number" id="targetSizeInput" min="0.05" step="0.1" value="2" inputmode="decimal">
+    <select id="targetSizeUnit"><option value="mb" selected>MB</option><option value="kb">KB</option></select>
+    <button type="button" class="secondary" id="targetSizeBtn" data-i="targetSizeBtn">指定サイズ以下に下げる</button>
+  </div>
+  <p class="hint" id="targetSizeStatus"></p>
   <div class="row">
     <button type="button" class="primary" id="makePdfBtn" data-i="makePdfBtn">まとめてPDFをダウンロード</button>
     <button type="button" class="secondary" id="makeZipBtn" data-i="makeZipBtn">画像をまとめてZIPでダウンロード</button>
@@ -203,6 +212,8 @@ html[lang=en] .en-only{display:block}
     <p>A. はい。「文書一覧」の「各ページの右下にページ番号を入れる」にチェックを入れてPDFを書き出すと、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。契約書や提出書類など、複数ページの順序をあとで確認したい場合にお使いください（数字のみのため日本語フォントの埋め込みは不要です）。</p>
     <h3>Q. PDFのファイルサイズが大きすぎて、メールやシステムに送れません。</h3>
     <p>A. 「文書一覧」に表示される「合計サイズ：約◯◯」を確認し、大きい場合は「画質を下げて軽くする」「もっと軽くする」を押してください。一覧にある全ページの画質をまとめて下げ、文字が読める範囲でファイルサイズを抑えます。写真や紙面の内容によって縮小の効き方は変わるため、下げたあとも合計サイズを確認し、必要なら段階的にもう一段階下げてください。一度下げた画質は元に戻せないため、高画質のまま使いたい場合は該当の写真を一覧から外し、もう一度読み込み直してください。</p>
+    <h3>Q. 応募サイトや役所の提出先に「○MB以下」「○KB以下」という容量の決まりがあります。何回も試すのは面倒です。</h3>
+    <p>A. 「提出先の上限（例：2MB）に合わせる」に数値と単位（MB／KB）を入力し、「指定サイズ以下に下げる」を押してください。一覧の全ページを対象に、画質を複数段階（高い方から順に）試しながら、合計サイズが指定値以下になる組み合わせを自動で探して適用します。文字が読みにくくなる下限の画質まで下げても指定サイズに収まらない場合は、その旨を表示します（ページ数を減らすか、指定サイズを見直してください）。「画質を下げて軽くする」等の個別ボタンと同様、一度下げた画質は元に戻せません。</p>
     <h3>Q. これは電子帳簿保存法などの要件を満たすことを保証しますか？</h3>
     <p>A. いいえ。本ツールは写真の見た目を整える補助ツールであり、保存要件の充足を保証するものではありません。複数の書類を1つのPDFにまとめると取引ごとの検索性が下がる場合があるため、税務上の保存が目的の場合は、姉妹ツールの「<a href="../shohyo-rename/">証憑ファイル名整理ツール</a>」で取引ごとにファイルを分けて保存することをおすすめします。正式な保存要件は国税庁の資料や顧問税理士など専門家にご確認ください。本ツールは税務・法律上の助言を行うものではありません。</p>
     <h3>Q. PDFではなく画像のままダウンロードしたいです。</h3>
@@ -240,6 +251,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes — check "Add a page number to the bottom-right of each page" in the document list before downloading the PDF, and each page gets a "1 / 3"-style number (current page / total pages) printed in its bottom-right corner. Handy for contracts or submissions where you'll later need to confirm the page order (it's digits only, so no Japanese font needs to be embedded).</p>
     <h3>Q. The PDF is too large to email or upload to a system.</h3>
     <p>A. Check the "Total size: about ..." line shown above the document list. If it's too large, click "Lower quality to shrink it" or "Shrink it further" to re-encode every page in the list at once, reducing file size while keeping the text readable. How much it shrinks depends on the photo and the page content, so check the total again afterward and apply another step if needed. Once lowered, the quality can't be restored — to keep a page at its original quality, remove that photo from the list and load it again.</p>
+    <h3>Q. The place I'm submitting to has a stated limit (e.g. "under 2MB"). Trying the shrink buttons repeatedly is tedious.</h3>
+    <p>A. Enter the number and unit (MB or KB) next to "Match an upload limit", then click "Shrink to this size or smaller". It tries a series of quality levels, from highest to lowest, across every page in the list, and applies the first one whose combined total fits under your target. If even the lowest usable quality can't get under your target, it tells you so (try removing a page or raising the target). As with the other shrink buttons, once lowered the quality can't be restored.</p>
     <h3>Q. Does this guarantee compliance with Japan's electronic bookkeeping law?</h3>
     <p>A. No. This tool only improves how a photo looks; it does not guarantee any legal record-keeping requirement. Bundling documents into one PDF can make individual transactions harder to search, so for tax records use the companion "<a href="../shohyo-rename/">receipt filename organizer</a>" to keep files separate instead. Check official guidance or a tax professional for actual requirements — this is not tax or legal advice.</p>
     <h3>Q. I'd rather keep the separate images instead of a combined PDF.</h3>
@@ -301,6 +314,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"枚数が多く、1枚ずつ四隅を合わせるのが大変です。","acceptedAnswer":{"@type":"Answer","text":"「複数枚を四隅・濃さの自動検出でまとめて処理し、確認なしで一覧に追加する」にチェックを入れて複数枚を渡すと、四隅と濃さの自動検出をまとめて適用しそのまま文書一覧に追加します。検出に自信が持てなかった写真は「要確認」と表示され、「手直し」から調整し直せます。"}},
     {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「文書一覧」の「各ページの右下にページ番号を入れる」にチェックを入れてPDFを書き出すと、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}},
     {"@type":"Question","name":"PDFのファイルサイズが大きすぎて送れません。","acceptedAnswer":{"@type":"Answer","text":"「文書一覧」の合計サイズを確認し、「画質を下げて軽くする」「もっと軽くする」を押すと、一覧の全ページをまとめて低い画質に再処理してファイルサイズを抑えられます。元に戻すには該当の写真を読み込み直してください。"}},
+    {"@type":"Question","name":"応募サイトや役所の提出先に「○MB以下」という容量の決まりがあります。","acceptedAnswer":{"@type":"Answer","text":"「提出先の上限（例：2MB）に合わせる」に数値と単位を入力し「指定サイズ以下に下げる」を押すと、一覧の全ページを対象に画質を複数段階で試し、合計サイズが指定値以下になる組み合わせを自動で探して適用します。収まらない場合はその旨を表示します。"}},
     {"@type":"Question","name":"これは電子帳簿保存法などの要件を満たすことを保証しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。写真の見た目を整えるだけの補助ツールです。税務上の保存が目的の場合は、取引ごとにファイルを分ける姉妹ツール（証憑ファイル名整理ツール）の利用をおすすめします。税務・法律上の助言ではありません。"}},
     {"@type":"Question","name":"PDFではなく画像のままダウンロードしたいです。","acceptedAnswer":{"@type":"Answer","text":"「画像をまとめてZIPでダウンロード」を押すと、文書一覧の各ページを1枚ずつ補正済みのJPEGファイルとしてZIPにまとめてダウンロードできます。PDFに結合せず画像のまま使いたい場合にお使いください。"}}
   ]
@@ -908,7 +922,13 @@ var T={
     sizeTotal:function(txt){return "合計サイズ：約"+txt+"（PDFにしてもこれに近いサイズになります）";},
     shrinkLabel:"合計サイズが大きい場合：", shrinkMediumBtn:"画質を下げて軽くする", shrinkStrongBtn:"もっと軽くする",
     shrinking:"画質を下げて再処理中…",
-    shrinkDone:function(before,after){return "合計サイズを"+before+"から"+after+"に抑えました。元の画質に戻すには、該当の写真を一覧から外し、もう一度読み込み直してください。";}
+    shrinkDone:function(before,after){return "合計サイズを"+before+"から"+after+"に抑えました。元の画質に戻すには、該当の写真を一覧から外し、もう一度読み込み直してください。";},
+    targetSizeLabel:"提出先の上限（例：2MB）に合わせる：", targetSizeBtn:"指定サイズ以下に下げる",
+    targetSizeWorking:"指定サイズに収まる画質を探しています…",
+    targetSizeAlready:function(now){return "すでに指定サイズ以下です（合計"+now+"）。";},
+    targetSizeDone:function(before,after){return "合計サイズを"+before+"から"+after+"に下げ、指定サイズ以下になりました。元の画質に戻すには、該当の写真を一覧から外し、もう一度読み込み直してください。";},
+    targetSizeNotReached:function(before,after,target){return "画質を下げられる範囲（"+before+"→"+after+"）では、指定サイズ（"+target+"）以下にはなりませんでした。これ以上は文字が読みにくくなるため、ページ数を減らすか、指定サイズを見直してください。";},
+    targetSizeInvalid:"サイズには0より大きい数値を入力してください。"
   },
   en:{
     title:"Document Scan Correction",
@@ -951,7 +971,13 @@ var T={
     sizeTotal:function(txt){return "Total size: about "+txt+" (the PDF will be close to this).";},
     shrinkLabel:"If the total is too large:", shrinkMediumBtn:"Lower quality to shrink it", shrinkStrongBtn:"Shrink it further",
     shrinking:"Re-processing at a lower quality…",
-    shrinkDone:function(before,after){return "Shrunk the total from "+before+" to "+after+". To restore the higher quality, remove the affected photo from the list and load it again.";}
+    shrinkDone:function(before,after){return "Shrunk the total from "+before+" to "+after+". To restore the higher quality, remove the affected photo from the list and load it again.";},
+    targetSizeLabel:"Match an upload limit (e.g. 2MB):", targetSizeBtn:"Shrink to this size or smaller",
+    targetSizeWorking:"Searching for a quality level that fits…",
+    targetSizeAlready:function(now){return "Already under that size (total "+now+").";},
+    targetSizeDone:function(before,after){return "Shrunk the total from "+before+" to "+after+", now within your target. To restore the higher quality, remove the affected photo from the list and load it again.";},
+    targetSizeNotReached:function(before,after,target){return "Even at the lowest usable quality ("+before+" → "+after+"), it couldn't get under your target ("+target+"). Going lower would make the text hard to read — remove some pages or raise the target instead.";},
+    targetSizeInvalid:"Enter a size greater than 0."
   }
 };
 
@@ -1390,7 +1416,7 @@ async function reencodeDocAtQuality(doc,quality){
 async function shrinkAllDocs(quality){
   if(state.docs.length===0) return;
   var before=totalDocBytes();
-  $("shrinkMediumBtn").disabled=true; $("shrinkStrongBtn").disabled=true;
+  $("shrinkMediumBtn").disabled=true; $("shrinkStrongBtn").disabled=true; $("targetSizeBtn").disabled=true;
   $("shrinkStatus").textContent=T[lang].shrinking;
   try{
     for(var i=0;i<state.docs.length;i++){ await reencodeDocAtQuality(state.docs[i],quality); }
@@ -1398,7 +1424,57 @@ async function shrinkAllDocs(quality){
     renderList();
     $("shrinkStatus").textContent=T[lang].shrinkDone(fmtBytes(before),fmtBytes(after));
   } finally {
-    $("shrinkMediumBtn").disabled=false; $("shrinkStrongBtn").disabled=false;
+    $("shrinkMediumBtn").disabled=false; $("shrinkStrongBtn").disabled=false; $("targetSizeBtn").disabled=false;
+  }
+}
+
+/* ---------- 目標サイズ以下まで段階的に画質を下げる（提出先の上限対策） ---------- */
+/* 探索中はdoc.jpegBytesを直接書き換えず、各ページを一度だけデコードしたcanvasから
+   候補の画質ごとに再エンコードして合計を比べる（失敗した候補の分だけ画質が繰り返し落ちるのを防ぐ）。 */
+var TARGET_SIZE_QUALITIES=[0.85,0.75,0.65,0.55,0.48,0.42,0.36,0.3];
+async function decodeDocCanvas(doc){
+  var blob=new Blob([doc.jpegBytes],{type:"image/jpeg"});
+  var bitmap=await createImageBitmap(blob);
+  var canvas=document.createElement("canvas");
+  canvas.width=doc.w; canvas.height=doc.h;
+  canvas.getContext("2d").drawImage(bitmap,0,0,doc.w,doc.h);
+  if(bitmap.close) bitmap.close();
+  return canvas;
+}
+async function shrinkAllDocsToTarget(targetBytes){
+  if(state.docs.length===0) return;
+  var before=totalDocBytes();
+  $("targetSizeBtn").disabled=true; $("shrinkMediumBtn").disabled=true; $("shrinkStrongBtn").disabled=true;
+  $("targetSizeStatus").textContent=T[lang].targetSizeWorking;
+  try{
+    if(before<=targetBytes){
+      $("targetSizeStatus").textContent=T[lang].targetSizeAlready(fmtBytes(before));
+      return;
+    }
+    var canvases=[];
+    for(var i=0;i<state.docs.length;i++){ canvases.push(await decodeDocCanvas(state.docs[i])); }
+    var bestBlobs=null, bestTotal=null, metTarget=false;
+    for(var q=0;q<TARGET_SIZE_QUALITIES.length;q++){
+      var quality=TARGET_SIZE_QUALITIES[q];
+      var blobs=[], total=0;
+      for(var j=0;j<canvases.length;j++){
+        var b=await canvasToBlob(canvases[j],"image/jpeg",quality);
+        blobs.push(b); total+=b.size;
+      }
+      bestBlobs=blobs; bestTotal=total;
+      if(total<=targetBytes){ metTarget=true; break; }
+    }
+    for(var k=0;k<state.docs.length;k++){
+      var buf=await bestBlobs[k].arrayBuffer();
+      state.docs[k].jpegBytes=new Uint8Array(buf);
+    }
+    var after=totalDocBytes();
+    renderList();
+    $("targetSizeStatus").textContent = metTarget
+      ? T[lang].targetSizeDone(fmtBytes(before),fmtBytes(after))
+      : T[lang].targetSizeNotReached(fmtBytes(before),fmtBytes(after),fmtBytes(targetBytes));
+  } finally {
+    $("targetSizeBtn").disabled=false; $("shrinkMediumBtn").disabled=false; $("shrinkStrongBtn").disabled=false;
   }
 }
 
@@ -1499,6 +1575,13 @@ $("makePdfBtn").addEventListener("click", makeAndDownloadPdf);
 $("makeZipBtn").addEventListener("click", makeAndDownloadZip);
 $("shrinkMediumBtn").addEventListener("click", function(){ shrinkAllDocs(0.6); });
 $("shrinkStrongBtn").addEventListener("click", function(){ shrinkAllDocs(0.35); });
+$("targetSizeBtn").addEventListener("click", function(){
+  var raw=parseFloat($("targetSizeInput").value);
+  if(!isFinite(raw) || raw<=0){ $("targetSizeStatus").textContent=T[lang].targetSizeInvalid; return; }
+  var unit=$("targetSizeUnit").value;
+  var bytes = unit==="kb" ? raw*1024 : raw*1024*1024;
+  shrinkAllDocsToTarget(Math.round(bytes));
+});
 $("clearListBtn").addEventListener("click", function(){ state.docs=[]; renderList(); $("pdfSummary").textContent=""; $("shrinkStatus").textContent=""; });
 
 /* ---------- 言語切替 ---------- */
