@@ -18,6 +18,8 @@
 
 ### 実施済みの記録
 
+（2026-12-11実施済み（同日2回目）：改善：backlog0件・直近改善ページは全て週1回ルールで対象外のため、唯一対象外だったwarekiの年齢早見表に「節目」列を追加（還暦・古希・喜寿等を赤字表示、tanjobi-chikaiのMILESTONES表を移植）。詳細はexperiments.json参照。）
+
 （2026-12-11実施済み：見送り→改善に転用：「書類写真を申請サイトの上限に収まるよう一括縮小」。backlog1番。確認検索2件で、指定サイズ(KB/MB)への一括圧縮は既に無料・ブラウザ完結の競合（Codia・lynote・WPS・Picsart等、学校ポータル・求人応募向けの訴求も含む）が多数あり単独ツールとしては差別化なしと判断し見送り。代わりにshorui-scan（既に差別化済みの書類スキャン補正ツール）の既存2段階画質下げ機能を拡張し、複数ページ合計のPDFサイズを提出先の上限（KB/MB指定）に自動で合わせる機能を追加した。詳細はexperiments.json参照。）
 
 （2026-12-10実施済み（同日2回目）：新規：Wordの変更履歴を日付順の一覧・CSVに書き出すツール（docx-rireki）を公開。backlog1番。確認検索2件で無料のブラウザ完結ツールが無いことを確認。docx-shodaku・docx-comment・docx-kakure・sakusha-kesu・office-trouble・docx-mojisuと双方向リンク。詳細はexperiments.json参照。）
