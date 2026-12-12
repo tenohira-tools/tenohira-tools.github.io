@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化：区別を残したまま社外に渡す | てのひらツール</title>
+<meta name="description" content="Wordでユーザー名を変更しても、すでに記録された変更履歴・コメントの名前（w:author）は変わりません。「ドキュメントの検査」で消すと全員「作成者」という表示に統一され、誰が何を変更したか区別できなくなります。このツールは複数のWordファイルから変更履歴・コメント・Word 365等の人物情報(people.xml)に記録された校閲者名をまとめて検出し、名前ごとに置き換え先を指定できます（例：佐藤太郎→A社、鈴木次郎→B社）。区別を保ったまま社外に渡せます。コメントのイニシャルは置き換え先から自動生成。ファイルはサーバーに送らずブラウザの中だけで処理します。Word won't let you rename the reviewers already recorded in tracked changes or comments — map each name to a replacement across multiple files at once, keeping distinct reviewers distinguishable, entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-kouetsusha/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+.fileCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.fileCard .fTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.fileCard .fName{font-weight:700;word-break:break-all}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.fmt{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.detectBox{font-size:.9rem;margin:6px 0 2px;color:var(--fg)}
+.detectBox.empty{color:var(--muted)}
+.mapRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.mapRow:last-child{border-bottom:0;padding-bottom:0}
+.mapFrom{font-weight:700;min-width:8em;word-break:break-all}
+.mapArrow{color:var(--muted)}
+.mapInput{flex:1;min-width:10em;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--diff);background:var(--diff-bg);color:var(--diff);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</h1>
+    <p class="sub" data-i="sub">Word自身の「ユーザー名」を変えても、すでに記録された変更履歴・コメントの名前は変わりません。Windows版の「ドキュメントの検査」で消すと、全員が「作成者」という表示に統一されてしまい、誰が何を変更したか区別できなくなります。このツールは複数のWordファイルから、変更履歴とコメント、Word 365等の人物情報（people.xml）に記録された校閲者名をまとめて検出し、名前ごとに置き換え先を指定できます（例：佐藤太郎→A社、鈴木次郎→B社）。区別を保ったまま社外に渡せます。コメントのイニシャルは置き換え先の名前から自動生成します。対象は本文・ヘッダー・フッター・脚注・文末脚注・コメント。複数ファイルを一度に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p><strong data-i="dropzoneStrong">ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong><span data-i="dropzoneRest">、またはクリックして選択</span></p>
+    <p class="hint" data-i="dropzoneHint">.docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="listSec" style="display:none">
+  <h2 data-i="listHeading">読み込んだファイル</h2>
+  <div id="fileList"></div>
+</section>
+
+<section class="card" id="mapSec" style="display:none">
+  <h2 data-i="mapHeading">検出された校閲者名 → 置き換え先</h2>
+  <p class="hint" data-i="mapHint">空欄のままにすると、その名前は変更されません。同じ名前はすべてのファイルで同じ置き換え先が使われます。</p>
+  <div id="mapList"></div>
+</section>
+
+<section class="card" id="actionSec" style="display:none">
+  <p><button type="button" class="primary" id="buildBtn" data-i="buildBtn">置き換えて書き出す</button></p>
+  <p class="hint" id="noMapHint" data-i="noMapHint" style="display:none">校閲者名が見つからなかったファイルも、そのまま書き出して動作を確認できます。</p>
+  <div id="buildMsg"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord(.docx)ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル可）。</li>
+      <li>各ファイルを読み込むと、変更履歴・コメント・人物情報に記録された校閲者名が自動でスキャンされ、「検出された校閲者名」に一覧表示されます。名前ごとに置き換え先を入力し（空欄なら変更なし）、「置き換えて書き出す」を押すとダウンロードされます。元のファイルはそのまま残ります。</li>
+    </ol>
+    <h3>Q. Wordで「ユーザー名」を変えれば、既存の変更履歴の名前も変わりますか？</h3>
+    <p>A. いいえ。Wordのオプションにある「ユーザー名」はこれから記録する変更にだけ使われ、すでに記録済みの変更履歴・コメントの名前（内部的には w:author属性）は書き換わりません。古い名前のまま文書に残り続けます。</p>
+    <h3>Q. 「ドキュメントの検査」で個人情報を削除すると何が起きますか？</h3>
+    <p>A. Windows版Wordの「ドキュメントの検査」で変更履歴・コメントの「個人情報」を削除すると、記録されていた名前がすべて「作成者」という表示に統一されます。複数の人が編集した文書では、誰が何を変更したかの区別が完全に失われてしまいます。このツールは名前ごとに別々の置き換え先を指定できるので、区別を残したまま社外に渡せます。</p>
+    <h3>Q. 具体的に何を検出・置き換えますか？</h3>
+    <p>A. 本文・ヘッダー・フッター・脚注・文末脚注にある変更履歴（挿入・削除・移動・書式変更の記録）の記録者名、コメントの投稿者名、Word 365等の「スレッド形式」コメントの人物情報（people.xml）に登場する名前です。重複を除いて一覧表示し、入力した置き換え先の文字列にそのまま置き換えます。変更履歴やコメントの本文（挿入・削除された文章、コメントの内容）自体は変更しません。</p>
+    <h3>Q. コメントのイニシャル（吹き出しなどに出る頭文字）はどうなりますか？</h3>
+    <p>A. 置き換え先の名前から自動で作り直します。英字でスペース区切りの名前（例：A Company）は各単語の頭文字（AC）、それ以外（例：A社）は先頭の1文字を使います。置き換え先を空欄にした場合はイニシャルも変更されません。</p>
+    <h3>Q. 名前を空欄のままにするとどうなりますか？</h3>
+    <p>A. その名前は元のまま変更されません。一覧に出た名前のうち、置き換えたい人だけ入力すれば十分です。</p>
+    <h3>Q. 作成者・最終更新者・会社名などのファイルのプロパティも消せますか？</h3>
+    <p>A. このツールでは変更しません。変更履歴・コメントの「校閲者名」専用です。ファイルのプロパティ（作成者・最終更新者・会社名・所属部門）を消したい場合は、<a href="../sakusha-kesu/">作成者名消去ツール</a>や<a href="../docx-shodaku/">変更履歴の一括確定ツール</a>（プロパティ消去オプション付き）を併用してください。</p>
+    <h3>Q. 複数ファイルで同じ人を同じ名前に統一できますか？</h3>
+    <p>A. はい。アップロードしたすべてのファイルから検出した校閲者名を1つの一覧にまとめて表示します。名前ごとに1回だけ置き換え先を指定すれば、その名前が登場するすべてのファイルに同じ置き換えが適用されます。</p>
+    <h3>Q. 書き出したファイルはどうダウンロードされますか？</h3>
+    <p>A. 1ファイルのみの場合はそのまま.docxとしてダウンロードされます。複数ファイルの場合は、まとめて1つのZIPファイルでダウンロードされます。ファイル名の末尾には「_校閲者名置換済み」が付きます。</p>
+    <h3>Q. 校閲者名が見つからないファイルを処理すると何が起きますか？</h3>
+    <p>A. 何も変わりません。置き換え先を何も入力しなければ、内容が同じファイルがそのままダウンロードされます（安全に使えることの確認用にお使いください）。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) files into the box above, or click it to choose (multiple files are fine).</li>
+      <li>As each file loads, it's scanned for reviewer names recorded in tracked changes, comments and threaded-comment person info, listed under "Detected reviewer names". Type a replacement for any name you want changed (leave blank to keep it as-is), then click "Rename &amp; build" to download the result. Your original files are untouched.</li>
+    </ol>
+    <h3>Q. If I change my Word "user name", does that rename existing tracked changes too?</h3>
+    <p>A. No. Word's "User name" option only applies to changes recorded from now on — the name already stored in existing tracked changes and comments (internally, the w:author attribute) is not rewritten. The old name stays in the document.</p>
+    <h3>Q. What happens if I remove personal information with "Inspect Document"?</h3>
+    <p>A. Windows Word's "Inspect Document" removes every recorded reviewer name from tracked changes and comments by replacing them all with the single label "Author" — in a file multiple people edited, you completely lose the ability to tell who changed what. This tool lets you map each name to its own replacement, so distinct reviewers stay distinguishable when you share the file.</p>
+    <h3>Q. What exactly does it detect and rename?</h3>
+    <p>A. The author names recorded on tracked changes (insertions, deletions, moves, formatting-change records) in the document body, headers, footers, footnotes and endnotes; comment authors; and names appearing in the threaded-comment person list (people.xml) used by Word 365 and similar. Detected names are deduplicated and listed; each is replaced verbatim with whatever text you type. The content of the changes/comments themselves is never touched.</p>
+    <h3>Q. What happens to comment initials (the short label shown in the margin/balloon)?</h3>
+    <p>A. They're regenerated from the replacement name: for an ASCII, space-separated name (e.g. "A Company") it takes each word's first letter (AC); otherwise (e.g. "A社") it takes the first character. Leaving a name blank also leaves its initials unchanged.</p>
+    <h3>Q. What if I leave a name blank?</h3>
+    <p>A. It stays exactly as it was. You only need to fill in the names you actually want replaced.</p>
+    <h3>Q. Can it also clear file properties like Creator or Company?</h3>
+    <p>A. No, this tool is only for the reviewer names in tracked changes and comments. For file properties, use the dedicated <a href="../sakusha-kesu/">author-name remover</a> or <a href="../docx-shodaku/">bulk-accept tool</a> (which has a property-clearing option).</p>
+    <h3>Q. Can the same person be mapped to the same name across multiple files?</h3>
+    <p>A. Yes. Names detected across every file you've added are merged into one list. Set a replacement once, and it's applied to every file where that name appears.</p>
+    <h3>Q. How is the result downloaded?</h3>
+    <p>A. A single file downloads directly as .docx. Multiple files are bundled and downloaded together as one ZIP. The filename gets "_reviewer-renamed" appended.</p>
+    <h3>Q. What if a file has no detected reviewer names?</h3>
+    <p>A. Nothing changes. With no replacements entered, an unchanged copy is downloaded (useful to confirm the tool is safe to use).</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, analyzed and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。他のWord・PowerPointツールへのリンクも。</li>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す</a> — 名前を置き換えたあと、変更履歴そのものをまとめて確定したいときに。コメント削除・プロパティ消去のオプションも。</li>
+      <li><a href="../docx-rireki/">Wordの変更履歴を日付順の一覧に・CSV書き出し</a> — 置き換え前に、誰が・いつ・何を変更したかを日付順に確認・CSV書き出ししたいときに（このツールはファイルを書き換えません）。</li>
+      <li><a href="../docx-comment/">散らばったWordのコメントを全部一覧に（返信・解決済みも）</a> — 名前を置き換える前に、対象の文章・投稿者・本文を一覧でCSV書き出しして残しておきたいときに。</li>
+      <li><a href="../docx-kakure/">社外に渡す前に確認：Wordの「隠れた情報」一括チェック</a> — 変更履歴が残っているか・編集者名・コメント・隠し文字をまとめて診断（読み取り専用）。名前を置き換える前の確認に。</li>
+      <li><a href="../sakusha-kesu/">社外に渡す前に：Excel・Word・PowerPointの「作成者・最終更新者・コメントの投稿者名」を消す</a> — 区別を残さず全部まとめて消したいだけなら、こちらの一括消去ツールが簡単です。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to other Word/PowerPoint tools too.</li>
+      <li><a href="../docx-shodaku/">Accept — or revert — tracked changes across multiple Word files at once</a> — Once names are renamed, finalize the tracked changes themselves. Also offers comment removal and property clearing.</li>
+      <li><a href="../docx-rireki/">List Word tracked changes in date order, export as CSV</a> — Check who changed what and when, in date order, before renaming (read-only — never rewrites your file).</li>
+      <li><a href="../docx-comment/">List every comment scattered across a Word document (incl. replies/resolved)</a> — Export the commented text, author and body as CSV before renaming.</li>
+      <li><a href="../docx-kakure/">Check a Word file for &quot;hidden&quot; information before sending it outside your company</a> — Checks tracked changes, editor names, comments and hidden text at once (read-only). Useful before renaming.</li>
+      <li><a href="../sakusha-kesu/">Strip creator, last-modified-by and comment-author names from Excel/Word/PowerPoint</a> — If you just want every name gone (no distinction kept), this bulk remover is simpler.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Wordで「ユーザー名」を変えれば、既存の変更履歴の名前も変わりますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Wordの「ユーザー名」はこれから記録する変更にだけ使われ、すでに記録済みの変更履歴・コメントの名前は書き換わりません。"}},
+    {"@type":"Question","name":"「ドキュメントの検査」で個人情報を削除すると何が起きますか？","acceptedAnswer":{"@type":"Answer","text":"記録されていた名前がすべて「作成者」という表示に統一され、誰が何を変更したか区別できなくなります。このツールは名前ごとに別々の置き換え先を指定できるので、区別を残したまま社外に渡せます。"}},
+    {"@type":"Question","name":"具体的に何を検出・置き換えますか？","acceptedAnswer":{"@type":"Answer","text":"変更履歴（挿入・削除・移動・書式変更の記録）の記録者名、コメントの投稿者名、Word 365等の人物情報(people.xml)に登場する名前を重複なく一覧表示し、入力した文字列に置き換えます。内容そのものは変更しません。"}},
+    {"@type":"Question","name":"コメントのイニシャルはどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"置き換え先の名前から自動で作り直します。英字の名前は各単語の頭文字、それ以外は先頭の1文字を使います。"}},
+    {"@type":"Question","name":"名前を空欄のままにするとどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"その名前は元のまま変更されません。"}},
+    {"@type":"Question","name":"複数ファイルで同じ人を同じ名前に統一できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。全ファイルから検出した名前を1つの一覧にまとめ、1回指定すれば全ファイルに同じ置き換えが適用されます。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-suushiki/.../docx-shodaku/sakusha-kesu (no external
+   libraries; only standard browser APIs: DecompressionStream /
+   CompressionStream / TextDecoder / TextEncoder). Compressed buildZip
+   (deflate-raw), not the uncompressed buildStoreZip variant — see
+   state/retro.md 2026-10-10.
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   Reviewer-name detection & replacement. Unlike docx-shodaku (which has
+   to walk the XML tree because accepting/rejecting a change means
+   dropping or unwrapping arbitrarily-nested elements), renaming a
+   w:author/w:initials/w15:author ATTRIBUTE VALUE never changes document
+   structure, so a plain attribute-level regex replace is sufficient and
+   much simpler — verified against hand-built fixtures (see state/log.md).
+   ===================================================================== */
+var TARGET_FILE_RE=/^word\/(document|header\d+|footer\d+|footnotes|endnotes|people)\.xml$/i;
+var COMMENTS_FILE="word/comments.xml";
+var AUTHOR_ATTR_RE=/(\s(?:[A-Za-z0-9_]+:)?author)="([^"]*)"/g;
+var COMMENT_TAG_RE=/<(?:[A-Za-z0-9_]+:)?comment\b[^>]*>/g;
+
+function decodeXmlEntitiesSimple(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function escXmlAttr(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function extractAuthorsGeneric(xml){
+  var out=[], m;
+  AUTHOR_ATTR_RE.lastIndex=0;
+  while((m=AUTHOR_ATTR_RE.exec(xml))){
+    var decoded=decodeXmlEntitiesSimple(m[2]);
+    if(decoded) out.push(decoded);
+  }
+  return out;
+}
+function replaceAuthorsGeneric(xml, mapping){
+  return xml.replace(AUTHOR_ATTR_RE, function(m, attrPart, rawVal){
+    var decoded=decodeXmlEntitiesSimple(rawVal);
+    if(decoded && mapping[decoded]) return attrPart+'="'+escXmlAttr(mapping[decoded])+'"';
+    return m;
+  });
+}
+function deriveInitials(name){
+  name=String(name).trim();
+  if(!name) return "";
+  if(/^[\x00-\x7F\s]*$/.test(name)){
+    var words=name.match(/[A-Za-z0-9]+/g);
+    if(words && words.length) return words.map(function(w){return w.charAt(0).toUpperCase();}).join("").slice(0,3);
+  }
+  return name.charAt(0);
+}
+function replaceCommentAuthors(xml, mapping){
+  return xml.replace(COMMENT_TAG_RE, function(tag){
+    var am=/(?:[A-Za-z0-9_]+:)?author="([^"]*)"/.exec(tag);
+    if(!am) return tag;
+    var decoded=decodeXmlEntitiesSimple(am[1]);
+    if(!decoded || !mapping[decoded]) return tag;
+    var repl=mapping[decoded];
+    var newTag=tag.replace(/((?:[A-Za-z0-9_]+:)?author)="([^"]*)"/, function(m2,attr){
+      return attr+'="'+escXmlAttr(repl)+'"';
+    });
+    var initials=deriveInitials(repl);
+    if(/(?:[A-Za-z0-9_]+:)?initials="[^"]*"/.test(newTag)){
+      newTag=newTag.replace(/((?:[A-Za-z0-9_]+:)?initials)="([^"]*)"/, function(m3,attr2){
+        return attr2+'="'+escXmlAttr(initials)+'"';
+      });
+    }
+    return newTag;
+  });
+}
+function inspectDocx(entries){
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var names=entries.map(function(e){return e.name});
+  if(names.indexOf("word/document.xml")===-1) return null;
+  var dec=new TextDecoder("utf-8");
+  var targetFiles=names.filter(function(n){return TARGET_FILE_RE.test(n) || n===COMMENTS_FILE});
+  var seen={}, authors=[], total=0;
+  targetFiles.forEach(function(n){
+    var xml=dec.decode(byName[n].bytes);
+    extractAuthorsGeneric(xml).forEach(function(a){
+      total++;
+      if(!seen[a]){ seen[a]=true; authors.push(a); }
+    });
+  });
+  authors.sort(function(a,b){return a.localeCompare(b,"ja")});
+  return {targetFiles:targetFiles, authors:authors, total:total};
+}
+function renameReviewers(entries, mapping){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  return entries.map(function(e){
+    if(e.name===COMMENTS_FILE){
+      var cxml=dec.decode(e.bytes);
+      cxml=replaceCommentAuthors(cxml, mapping);
+      return {name:e.name, bytes:enc.encode(cxml)};
+    }
+    if(TARGET_FILE_RE.test(e.name)){
+      var xml=dec.decode(e.bytes);
+      xml=replaceAuthorsGeneric(xml, mapping);
+      return {name:e.name, bytes:enc.encode(xml)};
+    }
+    return e;
+  });
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+var T={
+ ja:{
+  title:"Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化",
+  sub:"Word自身の「ユーザー名」を変えても、すでに記録された変更履歴・コメントの名前は変わりません。Windows版の「ドキュメントの検査」で消すと、全員が「作成者」という表示に統一されてしまい、誰が何を変更したか区別できなくなります。このツールは複数のWordファイルから、変更履歴とコメント、Word 365等の人物情報（people.xml）に記録された校閲者名をまとめて検出し、名前ごとに置き換え先を指定できます（例：佐藤太郎→A社、鈴木次郎→B社）。区別を保ったまま社外に渡せます。コメントのイニシャルは置き換え先の名前から自動生成します。対象は本文・ヘッダー・フッター・脚注・文末脚注・コメント。複数ファイルを一度に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
+  dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
+  listHeading:"読み込んだファイル",
+  mapHeading:"検出された校閲者名 → 置き換え先",
+  mapHint:"空欄のままにすると、その名前は変更されません。同じ名前はすべてのファイルで同じ置き換え先が使われます。",
+  mapPlaceholder:"変更しない",
+  noMapHint:"校閲者名が見つからなかったファイルも、そのまま書き出して動作を確認できます。",
+  buildBtn:"置き換えて書き出す",buildBtnBusy:"書き出し中…",
+  detectedLabel:function(n,total){return "検出された校閲者名："+n.join("、")+"（計"+total+"件）"},
+  noneDetected:"（校閲者名は見つかりませんでした）",
+  doneMsgOne:"ダウンロードしました：",doneMsgZip:"まとめてダウンロードしました（ZIP）：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  loadingLabel:"読み込み中…",removeLabel:"削除",noFilesWarn:"先にWord(.docx)ファイルを追加してください。",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"Rename or anonymize reviewer names in Word's tracked changes & comments",
+  sub:"Changing Word's own \"user name\" does not rename the reviewers already recorded in tracked changes or comments. Removing personal information via Windows Word's \"Inspect Document\" replaces every name with the single label \"Author\", losing the ability to tell who changed what. This tool scans multiple Word files for reviewer names recorded in tracked changes, comments and Word 365's threaded-comment person info (people.xml), and lets you map each name to its own replacement (e.g. Taro Sato → Company A, Jiro Suzuki → Company B) — so distinct reviewers stay distinguishable when you share the file. Comment initials are regenerated from the replacement name. Covers the document body, headers, footers, footnotes, endnotes and comments. Process multiple files at once — files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
+  dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
+  listHeading:"Loaded files",
+  mapHeading:"Detected reviewer names → replacement",
+  mapHint:"Leave a field blank to keep that name unchanged. The same name gets the same replacement across every file.",
+  mapPlaceholder:"keep unchanged",
+  noMapHint:"Even a file with no detected reviewer names can be built as-is, to confirm the tool works safely.",
+  buildBtn:"Rename & build",buildBtnBusy:"Building…",
+  detectedLabel:function(n,total){return "Detected reviewer names: "+n.join(", ")+" ("+total+" occurrences)"},
+  noneDetected:"(no reviewer names found)",
+  doneMsgOne:"Downloaded: ",doneMsgZip:"Downloaded as one ZIP: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  loadingLabel:"Loading…",removeLabel:"Remove",noFilesWarn:"Add a Word (.docx) file first.",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[]; // {id,name,size,loading,error,info,entries}
+var seq=0;
+var mapping={}; // detected name -> replacement string
+var globalAuthors=[]; // sorted unique names across all loaded files
+var building=false;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function recomputeGlobalAuthors(){
+  var seen={}; globalAuthors=[];
+  files.forEach(function(f){
+    if(f.info && f.info.authors){
+      f.info.authors.forEach(function(a){ if(!seen[a]){seen[a]=true; globalAuthors.push(a);} });
+    }
+  });
+  globalAuthors.sort(function(a,b){return a.localeCompare(b,"ja")});
+  globalAuthors.forEach(function(a){ if(!(a in mapping)) mapping[a]=""; });
+}
+
+function addFiles(fileList){
+  Array.prototype.slice.call(fileList).forEach(function(file){
+    var id=++seq;
+    var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null};
+    files.push(rec);
+    render();
+    (async function(){
+      try{
+        var buf=await file.arrayBuffer();
+        var entries=await unzipAllEntries(new Uint8Array(buf));
+        var info=inspectDocx(entries);
+        if(!info) throw new Error("NOT_DOCX");
+        rec.loading=false; rec.entries=entries; rec.info=info;
+      }catch(e){
+        rec.loading=false; rec.error=T[lang].errBad;
+      }
+      recomputeGlobalAuthors();
+      render();
+    })();
+  });
+}
+function removeFile(id){ files=files.filter(function(r){return r.id!==id}); recomputeGlobalAuthors(); render(); }
+
+async function buildAll(){
+  var t=T[lang];
+  var ready=files.filter(function(r){return r.entries && !r.error});
+  if(!ready.length){ $("buildMsg").innerHTML='<p class="errBox">'+t.noFilesWarn+'</p>'; return; }
+  building=true; render();
+  try{
+    var outputs=[];
+    for(var i=0;i<ready.length;i++){
+      var rec=ready[i];
+      var outEntries=renameReviewers(rec.entries, mapping);
+      var outBytes=await buildZip(outEntries);
+      var dot=rec.name.lastIndexOf(".");
+      var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
+      var suffix=lang==="ja"?"_校閲者名置換済み":"_reviewer-renamed";
+      outputs.push({name:base+suffix+ext, bytes:outBytes});
+    }
+    var blob, url, downloadName;
+    if(outputs.length===1){
+      blob=new Blob([outputs[0].bytes],{type:"application/octet-stream"});
+      downloadName=outputs[0].name;
+    } else {
+      var zipBytes=await buildZip(outputs);
+      blob=new Blob([zipBytes],{type:"application/zip"});
+      downloadName=(lang==="ja"?"校閲者名置換済み":"reviewer-renamed")+".zip";
+    }
+    url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=downloadName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    $("buildMsg").innerHTML='<p class="okBox">'+(outputs.length===1?t.doneMsgOne:t.doneMsgZip)+esc(downloadName)+'</p>';
+  }catch(e){
+    $("buildMsg").innerHTML='<p class="errBox">'+t.errBad+'</p>';
+  }
+  building=false; render();
+}
+
+function fileCardHtml(rec){
+  var t=T[lang];
+  if(rec.loading) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+t.loadingLabel+'</span></div></div>';
+  if(rec.error) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div><p class="errBox">'+t.errBad+'</p></div>';
+  var info=rec.info;
+  var detectHtml=info.authors.length
+    ? '<p class="detectBox">'+esc(t.detectedLabel(info.authors,info.total))+'</p>'
+    : '<p class="detectBox empty">'+esc(t.noneDetected)+'</p>';
+  return '<div class="fileCard">'
+    +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
+    +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div>'
+    +detectHtml
+    +'</div>';
+}
+
+function mapListHtml(){
+  var t=T[lang];
+  return globalAuthors.map(function(name,idx){
+    return '<div class="mapRow"><span class="mapFrom">'+esc(name)+'</span><span class="mapArrow">→</span>'
+      +'<input type="text" class="mapInput" data-mapidx="'+idx+'" value="'+esc(mapping[name]||"")+'" placeholder="'+esc(t.mapPlaceholder)+'"></div>';
+  }).join("");
+}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  $("listSec").style.display=files.length?"block":"none";
+  $("fileList").innerHTML=files.map(fileCardHtml).join("");
+  $("mapSec").style.display=globalAuthors.length?"block":"none";
+  $("mapList").innerHTML=mapListHtml();
+  var ready=files.some(function(r){return r.entries && !r.error});
+  $("actionSec").style.display=ready?"block":"none";
+  $("noMapHint").style.display=(ready && !globalAuthors.length)?"block":"none";
+  $("buildBtn").disabled=building;
+  $("buildBtn").textContent=building?t.buildBtnBusy:t.buildBtn;
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined && typeof t[k]==="string") el.textContent=t[k];
+  });
+}
+
+document.addEventListener("click",function(e){
+  var rm=e.target.getAttribute && e.target.getAttribute("data-remove");
+  if(rm){ removeFile(parseInt(rm,10)); return; }
+  if(e.target.id==="buildBtn"){ buildAll(); return; }
+});
+document.addEventListener("input",function(e){
+  var idx=e.target.getAttribute && e.target.getAttribute("data-mapidx");
+  if(idx!==null && idx!==undefined && idx!==""){
+    var name=globalAuthors[parseInt(idx,10)];
+    if(name!==undefined) mapping[name]=e.target.value;
+  }
+});
+
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){ fi.click(); });
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+fi.addEventListener("change",function(){ if(fi.files.length) addFiles(fi.files); fi.value=""; });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

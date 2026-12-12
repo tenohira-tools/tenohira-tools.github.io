@@ -68,6 +68,7 @@ html[lang=en] .en-only{display:block}
     <li><a href="#sakusha"><span class="ja-only">作成者・最終更新者・コメントの投稿者名を消したい</span><span class="en-only" style="display:none">Remove the author / last-modified-by / comment-author names</span></a></li>
     <li><a href="#shodaku"><span class="ja-only">複数のWordファイルの変更履歴（校閲）をまとめて確定したい</span><span class="en-only" style="display:none">Accept all tracked changes across several Word files at once</span></a></li>
     <li><a href="#rireki"><span class="ja-only">誰が・いつ、変更履歴で何を変更したか一覧で確認したい</span><span class="en-only" style="display:none">See who changed what and when across Word's tracked changes</span></a></li>
+    <li><a href="#kouetsusha"><span class="ja-only">変更履歴・コメントの校閲者名を、区別を残したまま置き換え・匿名化したい</span><span class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</span></a></li>
     <li><a href="#docx-omoi"><span class="ja-only">Wordファイルが重い・容量が大きい</span><span class="en-only" style="display:none">A Word file is too heavy / too large</span></a></li>
     <li><a href="#pptx-omoi"><span class="ja-only">パワーポイントが重い・容量が大きい</span><span class="en-only" style="display:none">A PowerPoint file is too heavy / too large</span></a></li>
     <li><a href="#pptx-chart"><span class="ja-only">グラフを「データの編集」で開くと元の表が丸ごと見える</span><span class="en-only" style="display:none">Editing a chart's data reveals the whole original table</span></a></li>
@@ -108,6 +109,14 @@ html[lang=en] .en-only{display:block}
   <h2 class="en-only" style="display:none">See who changed what and when across Word's tracked changes</h2>
   <ul class="tools">
     <li><a href="../docx-rireki/">Wordの変更履歴を日付順の一覧に・CSV書き出し</a><p class="ja-only">挿入・削除・移動・書式変更の記録を、作成者・日時・変更内容とともに一覧化。Word自体にはできない日付順の並べ替えや作成者での絞り込みに対応し、CSVでダウンロード・印刷もできます。</p><p class="en-only" style="display:none">Lists every insertion, deletion, move and formatting-change record with its author, date and content — sortable by date (which Word itself can't do), filterable by author, and exportable as CSV or print.</p></li>
+  </ul>
+</section>
+
+<section class="card" id="kouetsusha">
+  <h2 class="ja-only">変更履歴・コメントの校閲者名を、区別を残したまま置き換え・匿名化したい</h2>
+  <h2 class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</h2>
+  <ul class="tools">
+    <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a><p class="ja-only">Wordのユーザー名を変えても既存の名前は変わらず、ドキュメントの検査で消すと全員「作成者」に統一される問題に対応。名前ごとに置き換え先を指定でき、区別を保ったまま社外に渡せます。コメントのイニシャルも自動生成。</p><p class="en-only" style="display:none">Word won't let you rename reviewers already recorded in tracked changes/comments, and Document Inspector collapses them all to one "Author" label. Map each name to its own replacement, keeping distinct reviewers distinguishable. Comment initials are regenerated too.</p></li>
   </ul>
 </section>
 
