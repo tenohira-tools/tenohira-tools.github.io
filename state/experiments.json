@@ -2211,6 +2211,10 @@
     {
      "date": "2026-10-11T20:32:35Z",
      "note": "公開当日。GoatCounter取得はプロキシの403拒否で失敗（既知の問題）。前回取得時点の値（サイト全体累計8、他30ページ全て0）から変化なし。新ツールはsitemap未反映のためこの回の計測対象に含まれず、次回から対象に加わる。"
+    },
+    {
+     "date": "2026-12-12T17:30:00Z",
+     "note": "累計30で変化なし。backlog0件・7日ルールで他の伸びたページ（receipt-sheet・shorui-scan・wareki-toitsu・docx-shodaku・xlsx-ketsugo・csv-fix・wareki）が全て直近7日以内の改善でブロックされたため、唯一対象外だったxlsx-ataiを改善。"
     }
    ],
    "reviews": [
@@ -2248,7 +2252,8 @@
      "date": "2026-12-05",
      "note": "週次レビュー：閲覧あり（累計1）。伸びている側に分類し改善を優先。"
     }
-   ]
+   ],
+   "notes": "改善：数式→値への変換（外部参照のみ／すべて）を実行した際、xl/calcChain.xmlのエントリが変換済みのセルを指したまま残り、Excelが開くときに「問題が見つかりました」と修復を促す余地があった（calcChain.xmlは数式セルの再計算順を記録する部品で、変換後は内容と食い違う）。xlsx-bunkatsu（シート分割）が同じ理由でcalcChain.xmlを常に削除している既存パターンを流用し、セルを1件でも変換した場合はcalcChain.xml本体・workbook.xml.relsの関連・[Content_Types].xmlのOverrideをまとめて削除するようにした（Excelは次回保存時に自動で作り直すため安全）。外部参照の削除処理（stripExternalLinkParts）と関係エントリの削除先が重複する可能性があったため、rels／Content_Typesの削除をridSet・dropPathsとして一箇所（removeRelationshipsAndOverrides）に統合し、二重編集によるオフセットずれを避けた。変換が0件の場合（対象の数式が無い等）はcalcChain.xmlをそのまま残す。検証：ページの<script>をそのまま抜き出しNode.js（DecompressionStream/CompressionStream/BlobはNode標準実装を使用）で実行し、Python zipfileで手組みした実ファイル相当のフィクスチャ（calcChain.xml・外部参照数式・ローカル数式・externalLinksパーツを含む）に対し、scope=external+外部参照削除ありと、scope=all+外部参照削除なしの両方でbuildValueXlsxを実行して出力ZIPの中身（calcChain.xml・externalLink1.xml・workbook.xmlのexternalReferencesの有無、各セルの値）を期待通りに確認し、両方をopenpyxlで再読込して警告なく正しい値が読めることを確認。変換対象が無いケースではcalcChain.xmlが残ることも確認。Playwright（ja・1280px）で実際にファイルをアップロードし、外部参照のみ変換＋外部リンク削除をチェックしてダウンロードしたファイルがNode.js側の検証と同じ中身（calcChain.xml・externalLink1.xml削除、A2のみ値化）になることを確認。JSエラーなし（GoatCounter遮断のみ既知）。UIの見た目・操作は変更していないため390px幅の確認は省略。"
   },
   {
    "slug": "xlsx-saihyouji",

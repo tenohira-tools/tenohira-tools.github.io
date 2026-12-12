@@ -794,35 +794,34 @@ function buildPatchedSheetXml(sheetXml,records,scope){
   });
   return newXml;
 }
-function stripExternalLinkParts(parsed){
-  var items=parsed.extInfo.items;
-  var removeTargets=[];
-  items.forEach(function(it){
-    if(!it.target) return;
-    var norm=it.target.replace(/^\.?\//,"");
-    var absPath=/^xl\//.test(norm)?norm:"xl/"+norm;
-    removeTargets.push(absPath);
-  });
-  var newWorkbookXml=parsed.workbookXml.slice(0,parsed.extInfo.block.start)+parsed.workbookXml.slice(parsed.extInfo.block.end);
-  var ridSet={}; items.forEach(function(it){ if(it.rId) ridSet[it.rId]=true; });
-  var relTags=findTags(parsed.relsXml,"Relationship").filter(function(r){return ridSet[r.attrs.Id]}).sort(function(a,b){return b.start-a.start});
-  var newRelsXml=parsed.relsXml;
+// Remove a set of relationship Ids from relsXml, and a set of part paths
+// (PartName without the leading "/") from contentTypesXml's <Override> list.
+// Used for both the external-link cleanup and the stale calc-chain cleanup
+// below, applied together in one pass so neither edit's offsets go stale.
+function removeRelationshipsAndOverrides(relsXml,contentTypesXml,ridSet,dropPathSet){
+  var relTags=findTags(relsXml,"Relationship").filter(function(r){return ridSet[r.attrs.Id]}).sort(function(a,b){return b.start-a.start});
+  var newRelsXml=relsXml;
   relTags.forEach(function(r){ newRelsXml=newRelsXml.slice(0,r.start)+newRelsXml.slice(r.end); });
-  var newContentTypesXml=parsed.contentTypesXml;
-  var dropPaths={};
-  removeTargets.forEach(function(p){
-    dropPaths[p]=true;
-    var m=/^(.*)\/([^/]+)$/.exec(p);
-    if(m) dropPaths[m[1]+"/_rels/"+m[2]+".rels"]=true;
-  });
+  var newContentTypesXml=contentTypesXml;
   if(newContentTypesXml!==null){
     var overrideTags=findTags(newContentTypesXml,"Override").filter(function(o){
       var pn=(o.attrs.PartName||"").replace(/^\//,"");
-      return dropPaths[pn]===true;
+      return dropPathSet[pn]===true;
     }).sort(function(a,b){return b.start-a.start});
     overrideTags.forEach(function(o){ newContentTypesXml=newContentTypesXml.slice(0,o.start)+newContentTypesXml.slice(o.end); });
   }
-  return {newWorkbookXml:newWorkbookXml, newRelsXml:newRelsXml, newContentTypesXml:newContentTypesXml, dropPaths:dropPaths};
+  return {newRelsXml:newRelsXml, newContentTypesXml:newContentTypesXml};
+}
+// xl/calcChain.xml records which cells had formulas, by sheet/cell order.
+// Once a formula cell is converted to a plain value, a leftover calcChain
+// entry can point at a cell that is no longer a formula; Excel sometimes
+// flags this as content needing repair when the file is reopened. Excel
+// always rebuilds this part itself, so dropping it is safe whenever we've
+// actually changed a formula cell (xlsx-bunkatsu uses the same cleanup for
+// the same reason when it rewrites formula/cell content).
+function findCalcChainRid(relsXml){
+  var tag=findTags(relsXml,"Relationship").filter(function(r){return /\/calcChain$/.test(r.attrs.Type||"")})[0];
+  return tag?tag.attrs.Id:null;
 }
 async function buildValueXlsx(parsed,scope,removeExtLinks){
   var enc=new TextEncoder();
@@ -831,14 +830,39 @@ async function buildValueXlsx(parsed,scope,removeExtLinks){
     var newXml=buildPatchedSheetXml(sh.xml,sh.records,scope);
     if(newXml!==null) patchedByPath[sh.path]=enc.encode(newXml);
   });
+
   var dropPaths={};
+  var ridSet={};
+  var newWorkbookXml=parsed.workbookXml;
+
   if(removeExtLinks && computeCleanup(parsed,scope).available && parsed.extInfo.block){
-    var r=stripExternalLinkParts(parsed);
-    patchedByPath["xl/workbook.xml"]=enc.encode(r.newWorkbookXml);
-    patchedByPath["xl/_rels/workbook.xml.rels"]=enc.encode(r.newRelsXml);
-    if(r.newContentTypesXml!==null) patchedByPath["[Content_Types].xml"]=enc.encode(r.newContentTypesXml);
-    dropPaths=r.dropPaths;
+    parsed.extInfo.items.forEach(function(it){
+      if(it.rId) ridSet[it.rId]=true;
+      if(!it.target) return;
+      var norm=it.target.replace(/^\.?\//,"");
+      var absPath=/^xl\//.test(norm)?norm:"xl/"+norm;
+      dropPaths[absPath]=true;
+      var m=/^(.*)\/([^/]+)$/.exec(absPath);
+      if(m) dropPaths[m[1]+"/_rels/"+m[2]+".rels"]=true;
+    });
+    newWorkbookXml=newWorkbookXml.slice(0,parsed.extInfo.block.start)+newWorkbookXml.slice(parsed.extInfo.block.end);
   }
+
+  if(Object.keys(patchedByPath).length && parsed.byName["xl/calcChain.xml"]){
+    var ccRid=findCalcChainRid(parsed.relsXml);
+    if(ccRid) ridSet[ccRid]=true;
+    dropPaths["xl/calcChain.xml"]=true;
+  }
+
+  if(Object.keys(ridSet).length || Object.keys(dropPaths).length){
+    var rc=removeRelationshipsAndOverrides(parsed.relsXml,parsed.contentTypesXml,ridSet,dropPaths);
+    patchedByPath["xl/_rels/workbook.xml.rels"]=enc.encode(rc.newRelsXml);
+    if(rc.newContentTypesXml!==null) patchedByPath["[Content_Types].xml"]=enc.encode(rc.newContentTypesXml);
+  }
+  if(newWorkbookXml!==parsed.workbookXml){
+    patchedByPath["xl/workbook.xml"]=enc.encode(newWorkbookXml);
+  }
+
   var outFiles=parsed.entries.filter(function(e){return !dropPaths[e.name]}).map(function(e){
     if(patchedByPath[e.name]!==undefined) return {name:e.name, bytes:patchedByPath[e.name]};
     return {name:e.name, bytes:e.bytes};

@@ -1023,3 +1023,9 @@
 - やったこと：backlog0件。直近7日以内に改善済みで週1回ルールの対象外となった閲覧ありページ（receipt-sheet12-06・docx-shodaku12-10・xlsx-ketsugo12-09・csv-fix12-08）を避け、唯一対象外だったwareki（12-09に初閲覧・前回改善は11-26）の年齢早見表に「節目」列を追加。誕生日後の満年齢が還暦・古希・喜寿・傘寿・米寿・卒寿・白寿・百寿にあたる行の名前を赤字表示する（tanjobi-chikaiのMILESTONES表を移植）。画面表・印刷用2列表の両方に反映。FAQ・meta descriptionも更新。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文を確認。Playwright（ja/en・390/1280px）で節目列ヘッダー・8件の節目行の表示、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。印刷用2列表にも8件の節目セルが含まれること、page.pdf()でA4 1ページに収まることを確認。印刷PDF中段のヘッダー重なりは変更前の本番ファイルでも同じ箇所に再現する既存事象（sticky指定が影響と推測）のため今回は対応せず。
 - 次回：warekiの節目列への反応を確認。backlogは0件のため、次回は閲覧が増えたページの改善（週1回ルール解禁分）を優先し、無ければ集中分野で確認検索2〜3件で1件補充する。
+
+## 2026-12-12 実験121（改善）
+- 計測：累計30（変化なし）・点検不備なし（80パス全て成功、health.md80ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog0件。7日ルールで他の伸びたページ（receipt-sheet・shorui-scan・wareki-toitsu・docx-shodaku・xlsx-ketsugo・csv-fix・wareki）が全て直近改善済みでブロックされたため、唯一対象外のxlsx-ataiを改善。数式→値への変換後にxl/calcChain.xmlが変換済みセルを指したまま残り、Excelの「問題が見つかりました」修復ダイアログを招く恐れがあったのを修正（xlsx-bunkatsuが使う既存パターンを流用し、1件でも変換した場合だけcalcChain.xml本体・関連rels・Content_Types Overrideを削除。変換0件なら残す）。外部参照削除処理との二重編集でオフセットがずれないよう、rels/Content_Types削除を1箇所の関数に統合。画面・操作に変更なし。
+- 検証：ページの<script>をNode.js（標準のDecompressionStream/CompressionStream/Blobを使用）にそのまま抜き出して実行。Pythonのzipfileで手組みしたcalcChain・外部参照数式・externalLinksパーツ入りの実ファイル相当フィクスチャで、scope=external＋外部リンク削除とscope=all（削除なし）の両方を実行し、出力ZIPの中身とopenpyxlでの再読込（警告なし・値一致）を確認。変換0件時はcalcChain.xmlが残ることも確認。Playwright（ja・1280px）で実際にアップロード→外部参照のみ変換＋外部リンク削除をダウンロードし、Node.js側の検証と同じ中身になることを確認。JSエラーなし（GoatCounter遮断のみ既知）。UI変更なしのため390px確認は省略。
+- 次回：backlogは0件のため、次回は閲覧が増えたページの改善（週1回ルール解禁分）を優先し、無ければ集中分野で確認検索2〜3件で1件補充する。
