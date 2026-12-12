@@ -23,6 +23,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [CSVが文字化けする・結合できない・表記ゆれ・重複があるときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/csv-trouble/)
 - [文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し](https://tenohira-tools.github.io/docx-comment/)
 - [社外に渡す前に確認：Wordの「隠れた情報」一括チェック（変更履歴・コメント・隠し文字・ヘッダーフッター）](https://tenohira-tools.github.io/docx-kakure/)
+- [Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化：区別を残したまま社外に渡す](https://tenohira-tools.github.io/docx-kouetsusha/)
 - [Wordの文字数カウントは1ファイルずつ：複数ファイルの文字数を一括集計（原稿用紙換算も）](https://tenohira-tools.github.io/docx-mojisu/)
 - [「Wordファイルが重い」原因を診断：ファイル内訳チェッカー（画像・フォント埋め込み・トリミング残存データ）](https://tenohira-tools.github.io/docx-omoi/)
 - [Wordの変更履歴を日付順の一覧に・誰が何を変更したかCSV書き出し](https://tenohira-tools.github.io/docx-rireki/)
