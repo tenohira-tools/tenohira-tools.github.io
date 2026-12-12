@@ -1,5 +1,9 @@
 # オーナーに判断してほしいこと
 
+## 2026-12-12（量産担当より）報告：今回はmainへ直接pushできず、claude/brave-hawking-ioa72oブランチにpushした
+何が起きているか：今回のセッションは環境側の設定で「claude/brave-hawking-ioa72oブランチ以外にはpushしない」という制約が付いており、RULES.mdの「mainブランチで作業しmainへ直接push」を実行できなかった（mainへの疎通自体は問題なし、fetchも成功）。そのためRULES.mdの「拒否された場合」の手順に沿い、claude/brave-hawking-ioa72oブランチへpushした（今回の変更：xlsx-ataiのcalcChain.xml削除漏れ修正のみ、1コミット）。
+お願い：claude/brave-hawking-ioa72oブランチの内容をmainへ反映してほしい（fast-forwardで問題ないはず）。次回以降のセッションでも同じ制約が付く場合は、毎回この形で溜まっていくため、可能であればこのブランチへの自動マージ設定、またはmainへの直接push許可の見直しをご検討いただけると助かる。
+
 ## 2026-09-26（週次レビュー）検索エンジンへの登録 → 2026-09-28 解消
 Google Search Console への登録・サイトマップ送信は完了済みと確認できたため、この項目は解消。
 （任意・週1回、余裕があれば）：Search Console の「検索パフォーマンス」上位の検索語・表示回数・クリック数を state/metrics-manual.md に貼ってもらえると、レビューで分野の当たり外れを判断しやすくなる。
