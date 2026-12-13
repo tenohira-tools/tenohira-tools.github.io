@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tenohira-tools.github.io/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/config-convert/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-fix/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-group-split/</loc><lastmod>2026-11-21</lastmod></url>
@@ -11,13 +11,14 @@
   <url><loc>https://tenohira-tools.github.io/csv-seiri/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-to-xlsx/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-trouble/</loc><lastmod>2026-12-08</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/docx-comment/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/docx-comment/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/docx-hikaku/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-kakure/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/docx-kouetsusha/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/docx-kouetsusha/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-mojisu/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-omoi/</loc><lastmod>2026-11-21</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/docx-rireki/</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/docx-shodaku/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/docx-rireki/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/docx-shodaku/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/excel-trouble/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/hizuke-modosu/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/hoshou-kigen/</loc><lastmod>2026-12-02</lastmod></url>
@@ -36,7 +37,7 @@
   <url><loc>https://tenohira-tools.github.io/nenrei-ikkatsu/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/office-gazou/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/office-link/</loc><lastmod>2026-11-07</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/office-trouble/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/office-trouble/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/pptx-chart-kakure/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/pptx-font/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/pptx-kakure/</loc><lastmod>2026-11-21</lastmod></url>
