@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに自動配置｜領収書まとめ台紙メーカー | てのひらツール</title>
-<meta name="description" content="レシート・領収書を台紙にまとめて印刷したいときに。スマホで撮った複数枚の写真の余白・背景を自動で切り抜き、並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置し、そのまま印刷や経費精算の添付に使えます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
+<meta name="description" content="レシート・領収書を台紙にまとめて印刷したいときに。スマホで撮った複数枚の写真の余白・背景を自動で切り抜き、並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置し、そのまま印刷や経費精算の添付に使えます。日付・金額・用途を書き込む手書き欄付きのPDFも作成できます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/receipt-sheet/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--bad:#a4353a;--bad-bg:#fbe9ea}
@@ -110,6 +110,7 @@ html[lang=en] .en-only{display:block}
   <p class="optlabel" data-i="captionLabel">番号の表示</p>
   <label class="chk"><input type="checkbox" id="captionChk" checked><span data-i="captionChkLabel">各写真の下に通し番号を印字する</span></label>
   <label class="chk"><input type="checkbox" id="pageNumChk"><span data-i="pageNumChkLabel">各ページの下部にページ番号（1 / 3）を印字する</span></label>
+  <label class="chk"><input type="checkbox" id="writeFieldChk"><span data-i="writeFieldChkLabel">各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する（通し番号も一緒に印字）</span></label>
 </section>
 
 <section class="card">
@@ -191,6 +192,8 @@ html[lang=en] .en-only{display:block}
     <p>A. 「撮影日時順に並べ替え」ボタンで、写真に記録されている撮影日時（EXIFのDateTimeOriginal）の古い順に自動で並べ替えます。EXIF情報が無い写真（スクリーンショット、一度加工・送信してEXIFが失われた画像など）は、代わりにファイルの更新日時を使います。SNSやチャットで転送した写真は更新日時が転送時刻になっている場合があるため、正確な順番にならないときは一覧の↑↓ボタンで手動調整してください。並べ替え後にボタン横へ、EXIFを使えた枚数とファイルの更新日時で代用した枚数を表示します。</p>
     <h3>Q. ページ番号（ノンブル）を入れられますか？</h3>
     <p>A. はい。「並べ方の設定」の「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。複数ページになったPDFを提出・保管する際に、順序やページ数の確認に使えます（数字のみのため日本語フォントの埋め込みは不要です）。</p>
+    <h3>Q. 印刷してから手書きで日付・金額・用途を書き込みたい。</h3>
+    <p>A. 「並べ方の設定」の「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と「日付」「金額」「用途」を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告などで、台紙に手書きで記入してから提出する様式に合わせられます（この欄は画像として生成しているため、PDF内の文字が英数字に限られる通し番号・ページ番号と違い、日本語のラベルも問題なく印字できます）。デジタル入力した日付・支払先・費目・金額（上の「各写真に日付・支払先・費目・金額を入力する」）とは別の機能で、両方を同時に使うこともできます。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -220,6 +223,8 @@ html[lang=en] .en-only{display:block}
     <p>A. The "Sort by date taken" button reorders the list from oldest to newest using each photo's EXIF capture time (DateTimeOriginal). When a photo has no EXIF data (screenshots, or photos that lost it after editing/forwarding), its file's last-modified date is used instead. Forwarded photos sometimes have a modified date that reflects when they were sent rather than taken, so check the order and use the ↑↓ buttons to fix it if needed. The message next to the button shows how many photos used EXIF versus the fallback.</p>
     <h3>Q. Can I add page numbers?</h3>
     <p>A. Yes. Turn on "Add a page number to the bottom of each page" in the layout settings before creating the PDF, and each page gets a "1 / 3"-style current page / total pages printed at the bottom-right. Handy for checking order and page count when submitting or filing a multi-page PDF (digits only, so no Japanese font needs to be embedded).</p>
+    <h3>Q. Can I write the date, amount and purpose by hand after printing?</h3>
+    <p>A. Yes. Turn on "Add blank date/amount/purpose fields to write by hand under each photo" in the layout settings before creating the PDF, and each photo gets its running number plus ruled fields for date, amount and purpose to fill in by hand after printing — handy for expense or subsidy-report sheets that require a handwritten form. This label area is generated as an image, so Japanese text renders correctly there (unlike the running number and page number, which are built-in PDF text limited to digits). It's independent of the digital date/payee/category/amount fields above the preview, and you can use both at once.</p>
   </div>
 </section>
 
@@ -267,7 +272,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"キャプションに好きな文字を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"現在は通し番号（1, 2, 3…）のみに対応しています。PDF内の文字は日本語フォントを埋め込まずに生成しているため、自由記述の日本語キャプションは正しく表示できません。日付・支払先・費目・金額などのメモを残したい場合は、「写真一覧」の「各写真に日付・支払先・費目・金額を入力する」を有効にしたうえで、「明細一覧を印刷」ボタンからPDFと同じ番号付きの一覧表をブラウザの印刷機能でA4に印刷できます。入力内容はこの端末の中だけで扱われ、外部には送信されません。"}},
     {"@type":"Question","name":"金額を入力したら合計や費目別の集計を見られますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各写真に日付・支払先・費目・金額を入力する」を有効にすると、金額を入力した枚数と合計金額が一覧の下にその場で表示されます。「明細一覧を印刷」では2種類以上の費目がある場合に費目別の小計表も印刷され、「明細一覧をCSVでダウンロード」でNo.・日付・支払先・費目・金額の列を持つCSVファイルとして保存できます。処理はすべてこの端末の中だけで行われます。"}},
     {"@type":"Question","name":"日付の古い順に並べ替えたい（スマホで撮った順）。","acceptedAnswer":{"@type":"Answer","text":"「撮影日時順に並べ替え」ボタンで、写真のEXIF撮影日時の古い順に自動で並べ替えます。EXIFが無い写真はファイルの更新日時を代わりに使い、必要なら↑↓ボタンで手動調整できます。"}},
-    {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}}
+    {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}},
+    {"@type":"Question","name":"印刷してから手書きで日付・金額・用途を書き込みたい。","acceptedAnswer":{"@type":"Answer","text":"「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と日付・金額・用途を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告で、台紙に手書きで記入してから提出する様式に合わせられます。"}}
   ]
 }
 </script>
@@ -661,7 +667,7 @@ function buildPdf(pages){
 /* =========================================================
    状態・UI
    ========================================================= */
-var MARGIN=24, GUTTER=8, CAPTION_H=16;
+var MARGIN=24, GUTTER=8, CAPTION_H=16, WRITE_FIELD_H=56;
 var GRID_PRESETS=[
   {cols:2,rows:2,ja:"4枚 (2×2)",en:"4 (2×2)"},
   {cols:2,rows:3,ja:"6枚 (2×3)",en:"6 (2×3)"},
@@ -676,7 +682,7 @@ var ORIENT_OPTS=[
 
 var lang="ja";
 var uid=1;
-var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, files:[] };
+var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, writeFieldOn:false, files:[] };
 
 var T={
   ja:{
@@ -685,6 +691,7 @@ var T={
     h_layout:"並べ方の設定", orientLabel:"用紙の向き", gridLabel:"1ページの枚数",
     captionLabel:"番号の表示", captionChkLabel:"各写真の下に通し番号を印字する",
     pageNumChkLabel:"各ページの下部にページ番号（1 / 3）を印字する",
+    writeFieldChkLabel:"各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する（通し番号も一緒に印字）",
     h_source:"写真を追加", dropText:"ここに写真をドラッグ＆ドロップ、またはクリックして選択（複数可）",
     formatNote:"JPEG・PNG・WebPに対応。HEIC（iPhoneの写真形式）はブラウザによって読み込めない場合があります。うまく読み込めない場合はFAQをご覧ください。",
     cropChkLabel:"余白・背景の自動切り抜きを使う（検出できた写真のみ）",
@@ -720,6 +727,7 @@ var T={
     h_layout:"Layout settings", orientLabel:"Page orientation", gridLabel:"Photos per page",
     captionLabel:"Numbering", captionChkLabel:"Print a running number under each photo",
     pageNumChkLabel:"Add a page number (1 / 3) to the bottom of each page",
+    writeFieldChkLabel:"Add blank date/amount/purpose fields to write by hand under each photo (includes the running number)",
     h_source:"Add photos", dropText:"Drag and drop photos here, or click to choose (multiple allowed)",
     formatNote:"JPEG, PNG and WebP are supported. HEIC (iPhone) may not load in every browser — see the FAQ if it fails.",
     cropChkLabel:"Auto-crop margins/background (only when detected)",
@@ -937,12 +945,65 @@ async function makeEmbedJpeg(entry){
   return { bytes:new Uint8Array(buf), w:outCanvas.width, h:outCanvas.height };
 }
 
+/* ---------- 手書き記入欄（日付・金額・用途）の画像を生成 ----------
+   PDF本体の文字は埋め込みフォントを使わないHelveticaのため日本語を直接描けない。
+   このラベルは写真と同じ仕組み（JPEGをXObjectとして埋め込み）で、canvasに
+   日本語テキストを描いてビットマップ化することで印字する。 */
+function writeFieldRows(){
+  return [
+    {label:"日付：", suffix:""},
+    {label:"金額：", suffix:"円"},
+    {label:"用途：", suffix:""}
+  ];
+}
+function drawWriteFieldContent(ctx, w, h, num, scale){
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+  var rowH=h/4, padX=6*scale;
+  ctx.textBaseline="middle";
+  ctx.fillStyle="#444444";
+  ctx.textAlign="left";
+  ctx.font="bold "+(rowH*0.55)+"px sans-serif";
+  ctx.fillText("No."+num, padX, rowH*0.5);
+  ctx.font=(rowH*0.46)+"px 'Hiragino Sans','Noto Sans JP',sans-serif";
+  ctx.strokeStyle="#b7b7b0";
+  ctx.lineWidth=Math.max(1,scale*0.6);
+  writeFieldRows().forEach(function(r,i){
+    var cy=rowH*(1.5+i);
+    ctx.fillStyle="#444444";
+    ctx.fillText(r.label, padX, cy);
+    var labelW=ctx.measureText(r.label).width;
+    var sufW = r.suffix ? ctx.measureText(r.suffix).width : 0;
+    var x0=padX+labelW+4*scale, x1=w-padX-sufW-(r.suffix?4*scale:0);
+    if(x1>x0){
+      ctx.beginPath();
+      ctx.moveTo(x0, cy+rowH*0.3);
+      ctx.lineTo(x1, cy+rowH*0.3);
+      ctx.stroke();
+    }
+    if(r.suffix){ ctx.fillText(r.suffix, w-padX-sufW, cy); }
+  });
+}
+function makeWriteFieldCanvas(num, boxWpt, boxHpt){
+  var SCALE=4;
+  var w=Math.max(20,Math.round(boxWpt*SCALE)), h=Math.max(20,Math.round(boxHpt*SCALE));
+  var c=document.createElement("canvas"); c.width=w; c.height=h;
+  drawWriteFieldContent(c.getContext("2d"), w, h, num, SCALE);
+  return c;
+}
+async function makeWriteFieldJpeg(num, boxWpt, boxHpt){
+  var c=makeWriteFieldCanvas(num, boxWpt, boxHpt);
+  var blob=await canvasToBlob(c, "image/jpeg", 0.85);
+  var buf=await blob.arrayBuffer();
+  return { bytes:new Uint8Array(buf), w:c.width, h:c.height };
+}
+
 /* ---------- レイアウト取得 ---------- */
 function currentGrid(){ return GRID_PRESETS[state.gridIdx]; }
 function currentCells(){
   var ps=pageSizePt(state.orientation);
   var g=currentGrid();
-  return { pageSize:ps, cells: computeCells(ps.width, ps.height, MARGIN, GUTTER, g.cols, g.rows, state.captionOn?CAPTION_H:0) };
+  var footH = state.writeFieldOn ? WRITE_FIELD_H : (state.captionOn?CAPTION_H:0);
+  return { pageSize:ps, cells: computeCells(ps.width, ps.height, MARGIN, GUTTER, g.cols, g.rows, footH) };
 }
 function validFiles(){ return state.files.filter(function(f){return !f.error && f.bitmap}); }
 
@@ -1144,7 +1205,15 @@ function renderPreview(){
       var fit=fitContain(rs.w, rs.h, cell.photoBox);
       var fx=fit.x*s, fy=canvas.height-(fit.y+fit.h)*s, fw=fit.w*s, fh=fit.h*s;
       try{ drawRotated(ctx, a.bmp, a.w, a.h, entry.rotate, fx, fy, fw, fh); }catch(e){}
-      if(state.captionOn && cell.captionBox){
+      if(cell.captionBox && state.writeFieldOn){
+        var wbx=cell.captionBox.x*s, wby=canvas.height-(cell.captionBox.y+cell.captionBox.h)*s, wbw=cell.captionBox.w*s, wbh=cell.captionBox.h*s;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(wbx,wby,wbw,wbh); ctx.clip();
+        ctx.translate(wbx,wby);
+        drawWriteFieldContent(ctx, wbw, wbh, gi+1, s);
+        ctx.restore();
+        ctx.strokeStyle="#ddd"; ctx.strokeRect(wbx+0.5,wby+0.5,wbw-1,wbh-1);
+      } else if(state.captionOn && cell.captionBox){
         ctx.fillStyle="#8a8a84";
         ctx.font=(11*s/2)+"px sans-serif";
         ctx.textAlign="center";
@@ -1190,7 +1259,10 @@ async function makeAndDownloadPdf(){
         var cell=layout.cells[ci];
         var fit=fitContain(jpeg.w, jpeg.h, cell.photoBox);
         images.push({jpeg:jpeg.bytes, w:jpeg.w, h:jpeg.h, drawW:fit.w, drawH:fit.h, x:fit.x, y:fit.y});
-        if(state.captionOn && cell.captionBox){
+        if(state.writeFieldOn && cell.captionBox){
+          var wf=await makeWriteFieldJpeg(gi+1, cell.captionBox.w, cell.captionBox.h);
+          images.push({jpeg:wf.bytes, w:wf.w, h:wf.h, drawW:cell.captionBox.w, drawH:cell.captionBox.h, x:cell.captionBox.x, y:cell.captionBox.y});
+        } else if(state.captionOn && cell.captionBox){
           var label=String(gi+1);
           texts.push({x:cell.captionBox.x+cell.captionBox.w/2-3*label.length, y:cell.captionBox.y+cell.captionBox.h/2-3, size:9, str:label});
         }
@@ -1374,6 +1446,11 @@ $("captionChk").addEventListener("change",function(){
 });
 $("detailChk").addEventListener("change",function(){
   state.detailOn=$("detailChk").checked;
+  renderAll();
+});
+$("writeFieldChk").addEventListener("change",function(){
+  state.writeFieldOn=$("writeFieldChk").checked;
+  $("captionChk").disabled=state.writeFieldOn;
   renderAll();
 });
 $("printListBtn").addEventListener("click",function(){ printItemizedList(); });

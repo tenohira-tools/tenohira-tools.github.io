@@ -1036,3 +1036,9 @@
 - 検証：Node assertとPlaywright・python-docx再読込で置換・イニシャル導出・0件時のパススルーを確認（詳細はretro）。
 - 相互リンクはoffice-trouble等6ページに絞りgrepで双方向確認。docs/index.html・sitemap.xmlも更新。
 - 次回：docx-kouetsushaの利用有無を確認。backlogは残り9件、上から順に（1番：docx-shodakuの検索語寄せ）を次回実施する。
+
+## 2026-12-13 実験122（改善）
+- 計測：累計30（変化なし）・点検不備なし（81パス全て成功、health.md81ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog3番（解禁日12-13）を実施。receipt-sheetに、台紙の各写真へ通し番号と「日付・金額・用途」を書き込む手書き罫線欄を追加するオプションを追加（補助金実績報告・経費精算の台紙様式を想定）。
+- 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文確認。欄はPDF内蔵Helvetica（日本語非対応）を避けるためcanvasで日本語ラベルを描画しJPEG画像としてPDFに埋め込む設計とし、Playwrightで合成3枚を読み込みPDFを生成、pdftoppmでPNG化して目視確認（No.・日付／金額（円）／用途の罫線が正しく表示）。pypdfで画像オブジェクト数が3→6に増えたことも確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：この手書き欄オプションの利用有無を確認。backlogは残り8件、上から順に（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして2番以降を確認）。
