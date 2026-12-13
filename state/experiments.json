@@ -4798,6 +4798,35 @@
           "note": "30日判定まで継続。"
         }
       ]
+    },
+    {
+      "slug": "docx-hikaku",
+      "title": "2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成",
+      "url": "https://tenohira-tools.github.io/docx-hikaku/",
+      "published": "2026-12-13",
+      "status": "継続",
+      "lang": [
+        "ja",
+        "en"
+      ],
+      "source": "ideas/backlog.md",
+      "why": "backlog3番（12-12週次レビューで確認検索済み）。Word for the webには比較機能が無く、無料のブラウザ完結競合（poyo・surmado）は画面の色分け表示のみ。出力をWordの変更履歴（docx）そのものにし、docx-shodakuで確定できる点が勝ち筋。1回で収めるため段落＋文字単位の比較のみ、書式・表構造・画像は引き継がない設計。",
+      "metrics": [
+        {
+          "date": "2026-12-13T20:28:58Z",
+          "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+        }
+      ],
+      "notes": "新規作成のシンプルなdocxパッケージ（既存ファイルの流用なし）にLCS文字diffの結果をw:ins/w:delで書き込む設計。段落単位のLCS→連続するdel/insブロックをペアリングして文字単位diff、閾値超過時は段落ごと置換にフォールバック。docx-shodakuのaccept/rejectロジックで実際にpython/Node経由で確定・元に戻す検証済み（詳細はretro参照）。",
+      "reviews": [
+        {
+          "date": "2026-12-13",
+          "views_this_week": 0,
+          "views_total": 0,
+          "class": "閲覧0（公開直後・判定前）",
+          "note": "30日判定まで継続。"
+        }
+      ]
     }
   ],
   "review_summary_2026-10-24": {

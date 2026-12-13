@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成：追加・削除した文章を色分け表示 | てのひらツール</title>
+<meta name="description" content="Word for the webには文書を比較する機能が無く、ブラウザ完結の無料ツールも画面上の色分け表示だけで終わってしまうときに。「変更前」「変更後」の2つのWord(.docx)ファイルを選ぶだけで、段落単位・文字単位で追加・削除された文章を画面で色分け表示し、さらにWordの「変更履歴（挿入・削除）」として記録された新しいdocxファイルを書き出せます。書き出したファイルはWordでそのまま確認・承諾でき、このサイトの変更履歴一括確定ツールでも確定できます。段落と文字単位の比較のみで書式・表・画像は比較対象外。ファイルはサーバーに送らずブラウザの中だけで処理します。Compare two Word files and get the differences back as real Word tracked changes (insertions/deletions) in a new .docx — not just an on-screen view. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-hikaku/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;
+--ins:#1a7a3c;--ins-bg:#e3f3e8;--del:#9c3b3b;--del-bg:#f7e9e8}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;
+--ins:#79c98f;--ins-bg:#17301f;--del:#e0958a;--del-bg:#3a2320}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+.dzRow{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media (max-width:640px){.dzRow{grid-template-columns:1fr}}
+.dz{border:2px dashed var(--line);border-radius:10px;padding:20px 12px;text-align:center;cursor:pointer;color:var(--muted)}
+.dz.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+.dz strong{color:var(--fg);display:block;margin-bottom:6px}
+.dz .fname{color:var(--fg);font-weight:700;word-break:break-all;margin-top:8px}
+.dz .fmeta{color:var(--muted);font-size:.85rem;margin-top:2px}
+.dz .err{color:var(--del);font-size:.85rem;margin-top:6px}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 2px}
+.statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:84px}
+.statBox .n{font-size:1.4rem;font-weight:700}
+.statBox .l{color:var(--muted);font-size:.82rem}
+.statBox.ins .n{color:var(--ins)}
+.statBox.del .n{color:var(--del)}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--del);background:var(--del-bg);color:var(--del);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.diffPreview{border:1px solid var(--line);border-radius:8px;padding:12px 14px;max-height:520px;overflow:auto;font-size:.95rem}
+.diffPreview p{white-space:pre-wrap;margin:0 0 .7em;word-break:break-word}
+.diffPreview ins{text-decoration:none;color:var(--ins);background:var(--ins-bg);border-radius:3px;padding:0 1px}
+.diffPreview del{text-decoration:line-through;color:var(--del);background:var(--del-bg);border-radius:3px;padding:0 1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin:8px 0 0}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.sw.ins{background:var(--ins-bg);border:1px solid var(--ins)}
+.sw.del{background:var(--del-bg);border:1px solid var(--del)}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成</h1>
+    <p class="sub" data-i="sub">Word for the webには2つの文書を比較する機能が無く、ブラウザ完結の無料ツールも画面上の色分け表示だけで終わってしまうときに。「変更前」「変更後」の2つのWord(.docx)ファイルを選ぶだけで、段落単位・文字単位で追加・削除された文章をこの画面で色分け表示し、さらにWordの「変更履歴」として記録された新しいdocxファイルを書き出せます。書き出したファイルはWordでそのまま確認・承諾でき、このサイトの<a href="../docx-shodaku/">変更履歴一括確定ツール</a>でまとめて確定することもできます。段落と文字単位の比較のみを行い、書式・表・画像は比較の対象外です（詳しくはFAQ）。ファイルはサーバーに送らず、このブラウザの中だけで処理します。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <h2 data-i="uploadHeading">ファイルを選択</h2>
+  <div class="dzRow">
+    <div id="dzOld" class="dz" tabindex="0" role="button" aria-label="変更前のファイルを選択">
+      <strong data-i="dzOldTitle">① 変更前のファイル</strong>
+      <span data-i="dzHint">ドラッグ＆ドロップ、またはクリックして選択</span>
+      <div class="fname" id="dzOldName"></div>
+      <div class="fmeta" id="dzOldMeta"></div>
+      <div class="err" id="dzOldErr"></div>
+    </div>
+    <div id="dzNew" class="dz" tabindex="0" role="button" aria-label="変更後のファイルを選択">
+      <strong data-i="dzNewTitle">② 変更後のファイル</strong>
+      <span data-i="dzHint">ドラッグ＆ドロップ、またはクリックして選択</span>
+      <div class="fname" id="dzNewName"></div>
+      <div class="fmeta" id="dzNewMeta"></div>
+      <div class="err" id="dzNewErr"></div>
+    </div>
+  </div>
+  <input type="file" id="fileOldInput" accept=".docx" style="display:none">
+  <input type="file" id="fileNewInput" accept=".docx" style="display:none">
+  <p class="hint" data-i="uploadHint">2つのファイルは選択した端末の中だけで読み込み・比較されます。サーバーには送信されません。</p>
+  <p><button type="button" class="primary" id="compareBtn" disabled data-i="compareBtn">比較する</button></p>
+  <div id="compareErr"></div>
+</section>
+
+<section class="card" id="resultSec" style="display:none">
+  <h2 data-i="resultHeading">比較結果</h2>
+  <div class="statGrid">
+    <div class="statBox ins"><div class="n" id="statIns">0</div><div class="l" data-i="statInsLabel">追加された段落</div></div>
+    <div class="statBox del"><div class="n" id="statDel">0</div><div class="l" data-i="statDelLabel">削除された段落</div></div>
+    <div class="statBox"><div class="n" id="statChg">0</div><div class="l" data-i="statChgLabel">書き換えられた段落</div></div>
+    <div class="statBox"><div class="n" id="statSame">0</div><div class="l" data-i="statSameLabel">変更なしの段落</div></div>
+  </div>
+  <div class="legend">
+    <span><span class="sw ins"></span><span data-i="legendIns">追加</span></span>
+    <span><span class="sw del"></span><span data-i="legendDel">削除</span></span>
+  </div>
+  <div id="capWarn"></div>
+  <p style="margin-top:14px"><button type="button" class="primary" id="buildBtn" data-i="buildBtn">変更履歴付きのWordファイルをダウンロード</button></p>
+  <div id="buildMsg"></div>
+  <h2 style="margin-top:18px" data-i="previewHeading">プレビュー（読み取り専用）</h2>
+  <div class="diffPreview" id="diffPreview"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>「① 変更前のファイル」「② 変更後のファイル」にそれぞれWord(.docx)を選び、「比較する」を押します。</li>
+      <li>追加・削除された段落数と、色分けしたプレビューが表示されます。そのまま確認するだけでも、「変更履歴付きのWordファイルをダウンロード」を押してWordで開いてもかまいません。</li>
+    </ol>
+    <h3>Q. ダウンロードしたファイルを開くと何が起きていますか？</h3>
+    <p>A. 変更前の文書をもとに、追加された文章はWordの「挿入」として記録された変更履歴、削除された文章は「削除」として記録された変更履歴になっています。Wordで開くと校閲タブに変更履歴として表示され、1件ずつ承諾・元に戻す、または<a href="../docx-shodaku/">変更履歴一括確定ツール</a>でまとめて確定・元に戻すこともできます。記録される校閲者名は「文書比較（docx-hikaku）」という匿名の名前で、個人名は使われません。</p>
+    <h3>Q. 書式（フォント・太字・表のレイアウトなど）は引き継がれますか？</h3>
+    <p>A. いいえ。1回の比較で確実に動くことを優先し、文章の内容（段落単位・文字単位の追加／削除）だけを比較・反映する設計にしています。書き出すファイルは新規に作成したシンプルなdocxで、変更前のファイルの書式・スタイル・ヘッダー/フッター・画像は引き継がれません。書式ごと見比べたい場合は、Word自身の「校閲」タブ→「比較」機能（デスクトップ版のみ）もあわせてご利用ください。</p>
+    <h3>Q. 表の中の文章や画像、ヘッダー・フッターは比較されますか？</h3>
+    <p>A. 本文中の表のセルに入った文章は、表の罫線構造を無視して通常の段落として比較・出力されます（結果のファイルでは表ではなく普通の文章になります）。画像、ヘッダー・フッター、脚注・文末脚注は比較の対象外です。表や画像を含めた正確な比較が必要な場合は、Word自身の「比較」機能をご利用ください。</p>
+    <h3>Q. なぜ「段落単位・文字単位」の比較で、「単語単位」ではないのですか？</h3>
+    <p>A. 日本語には単語の間にスペースが無く、どこで区切るかの判定自体が難しいためです。1文字単位で比較することで、日本語・英語のどちらでも同じ仕組みで安定して動くようにしています。そのため、英語の長い単語の一部だけが変わった場合などは、Wordの「単語単位」の比較より細かい単位で色分けされることがあります。</p>
+    <h3>Q. とても長い文書や、とても長い1つの段落を比較するとどうなりますか？</h3>
+    <p>A. 段落の組み合わせ、または1つの段落内の文字数の組み合わせが一定の規模を超える場合は、細かい対応付けを省略し、該当する範囲を「段落ごと削除＋段落ごと追加」として扱うことがあります（内容は正しく反映されますが、色分けが単語・文字単位ではなく段落単位になります）。該当した場合はこの画面に注記を表示します。</p>
+    <h3>Q. 元のファイルは変更されますか？</h3>
+    <p>A. いいえ。読み込んだ2つのファイルはブラウザのメモリ上でのみ扱われ、変更履歴付きのファイルは新しく作成されます。元の2つのファイルは変更しません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・比較・作成が行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Choose a Word (.docx) file for "① Before" and "② After", then click "Compare".</li>
+      <li>You'll see counts of added/removed paragraphs and a color-coded preview. You can just read the preview, or click "Download as a Word file with tracked changes" to open the result in Word.</li>
+    </ol>
+    <h3>Q. What happens when I open the downloaded file?</h3>
+    <p>A. Starting from the "before" text, every added passage becomes a tracked "insertion" and every removed passage becomes a tracked "deletion" — exactly like Word's own Track Changes. Open it in Word's Review tab to accept/reject each one, or use this site's <a href="../docx-shodaku/">bulk accept/revert tool</a> to finalize or undo them all at once. The recorded reviewer name is the anonymous "Document comparison (docx-hikaku)" — no personal name is used.</p>
+    <h3>Q. Is formatting (fonts, bold, table layout, etc.) carried over?</h3>
+    <p>A. No. To keep this reliable in a single pass, only the text content is compared and reflected (paragraph-level and character-level additions/removals). The output is a freshly built, simple .docx — it does not inherit the original files' styles, headers/footers, or images. For a formatting-aware comparison, also try Word's own Review → Compare feature (desktop only).</p>
+    <h3>Q. Are tables, images, headers and footers compared?</h3>
+    <p>A. Text inside table cells is compared as ordinary paragraphs, ignoring the table's grid structure (it comes back as plain text, not a table, in the result). Images, headers/footers, footnotes and endnotes are not compared at all. Use Word's own Compare feature if you need a table- and image-aware comparison.</p>
+    <h3>Q. Why character-level instead of word-level diffing?</h3>
+    <p>A. Japanese text has no spaces between words, so deciding where a "word" starts and ends is itself ambiguous. Comparing character by character keeps the same logic working reliably for both Japanese and English, though it can mark changes at a finer grain than Word's own word-level compare for long English words that only partly changed.</p>
+    <h3>Q. What happens with very large documents or a very long single paragraph?</h3>
+    <p>A. If the number of paragraph combinations, or the character combinations within one paragraph pair, exceeds a safe limit, detailed matching is skipped for that part and it's instead treated as a whole paragraph removed plus a whole paragraph added (the content is still correct, just marked at paragraph granularity instead of character granularity). A note appears on screen when this happens.</p>
+    <h3>Q. Are my original files changed?</h3>
+    <p>A. No. Both files you load are only ever held in your browser's memory; the tracked-changes file is newly created. Your two original files are never modified.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, compared and built inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴（校閲）を一括で確定・元に戻す</a> — この比較結果のdocxをまとめて確定・元に戻したいときに。</li>
+      <li><a href="../docx-rireki/">Wordの変更履歴を日付順の一覧に・CSV書き出し</a> — 比較結果を確定したあと、誰が・いつ変更したかを一覧で確認したいときに（このツールの記録者は全件同じ日時・同じ名前になります）。</li>
+      <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a> — 比較結果の校閲者名「文書比較（docx-hikaku）」を別の名前に変えたいときに。</li>
+      <li><a href="../docx-comment/">散らばったWordのコメントを全部一覧に（返信・解決済みも）</a> — 比較とは別に、既存のコメントを確認・CSV化したいときに。</li>
+      <li><a href="../docx-mojisu/">複数のWordファイルの文字数を一括集計</a> — 変更前・変更後それぞれの文字数を見積もりに使いたいときに。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。この他のWord・PowerPointツールへのリンクも。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files</a> — Finalize or undo this comparison's result in bulk.</li>
+      <li><a href="../docx-rireki/">List Word tracked changes in date order, export as CSV</a> — After finalizing, see who/when changed what (this tool's result records a single author and timestamp for everything).</li>
+      <li><a href="../docx-kouetsusha/">Rename or anonymize reviewer names in Word's tracked changes &amp; comments</a> — Rename the "Document comparison (docx-hikaku)" reviewer to something else.</li>
+      <li><a href="../docx-comment/">List every comment scattered across a Word document (incl. replies/resolved)</a> — For existing comments, separate from this comparison.</li>
+      <li><a href="../docx-mojisu/">Count characters across multiple Word files at once</a> — Get before/after character counts for a quote.</li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to other Word/PowerPoint tools too.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"ダウンロードしたファイルを開くと何が起きていますか？","acceptedAnswer":{"@type":"Answer","text":"追加された文章はWordの「挿入」、削除された文章は「削除」として記録された変更履歴になります。Wordの校閲タブで確認・承諾でき、変更履歴一括確定ツールでまとめて確定・元に戻すこともできます。記録される校閲者名は匿名の「文書比較（docx-hikaku）」です。"}},
+    {"@type":"Question","name":"書式（フォント・太字・表のレイアウトなど）は引き継がれますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。文章の内容（段落単位・文字単位の追加／削除）だけを比較・反映します。書き出すファイルは新規作成のシンプルなdocxで、元ファイルの書式・スタイル・ヘッダー/フッター・画像は引き継がれません。"}},
+    {"@type":"Question","name":"表の中の文章や画像、ヘッダー・フッターは比較されますか？","acceptedAnswer":{"@type":"Answer","text":"表のセルの文章は罫線構造を無視した通常の段落として比較・出力されます。画像、ヘッダー・フッター、脚注・文末脚注は比較の対象外です。"}},
+    {"@type":"Question","name":"なぜ単語単位ではなく文字単位の比較なのですか？","acceptedAnswer":{"@type":"Answer","text":"日本語には単語の間にスペースが無く区切りの判定が難しいため、1文字単位で比較することで日本語・英語のどちらでも同じ仕組みで安定して動くようにしています。"}},
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。読み込んだ2つのファイルはブラウザのメモリ上でのみ扱われ、変更履歴付きのファイルは新しく作成されます。元のファイルは変更されません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-suushiki/.../docx-shodaku (no external libraries;
+   only standard browser APIs: DecompressionStream / CompressionStream /
+   TextDecoder / TextEncoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   word/document.xml -> paragraph text (same regex-based walk as
+   docx-mojisu: w:tab -> "\t", w:br/w:cr -> "\n", w:t runs decoded.
+   Text inside a tracked deletion uses <w:delText> (excluded), text
+   inside a tracked insertion still uses <w:t> (included) — i.e. we
+   compare the CURRENT visible text of each file, same as opening it
+   in Word. Table-cell paragraphs are picked up too (the regex walk
+   ignores w:tbl/w:tr/w:tc nesting), by design per the page's FAQ.
+   ===================================================================== */
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function extractParagraphs(xml){
+  if(!xml) return [];
+  var paras=[], buf=null;
+  var TOKEN_RE=/<w:p\b[^>]*>|<\/w:p>|<w:tab\b[^>]*\/>|<w:br\b[^>]*\/>|<w:cr\b[^>]*\/>|<w:t\b[^>]*\/>|<w:t\b([^>]*?)>([\s\S]*?)<\/w:t>/g;
+  var m;
+  while((m=TOKEN_RE.exec(xml))){
+    var whole=m[0];
+    if(whole.charAt(0)==="<" && whole.charAt(1)==="/"){
+      if(buf!==null){ paras.push(buf); buf=null; }
+      continue;
+    }
+    if(/^<w:p\b/.test(whole)){
+      if(buf!==null) paras.push(buf);
+      buf="";
+      continue;
+    }
+    if(buf===null) continue;
+    if(/^<w:tab\b/.test(whole)){ buf+="\t"; continue; }
+    if(/^<w:br\b/.test(whole) || /^<w:cr\b/.test(whole)){ buf+="\n"; continue; }
+    if(m[2]!==undefined){ buf+=decodeXmlEntities(m[2]); }
+  }
+  if(buf!==null) paras.push(buf);
+  return paras;
+}
+async function loadDocxParagraphs(file){
+  var buf=await file.arrayBuffer();
+  var entries=await unzipAllEntries(new Uint8Array(buf));
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  if(!byName["word/document.xml"]) throw new Error("NOT_DOCX");
+  var xml=new TextDecoder("utf-8").decode(byName["word/document.xml"].bytes);
+  return extractParagraphs(xml);
+}
+
+/* =====================================================================
+   Generic longest-common-subsequence diff over any array (paragraphs
+   of strings, or Array.from(text) for a character-level diff). O(n*m)
+   time/memory via a full DP table — callers cap n*m before calling
+   this so the table never grows unreasonably large (see
+   PARA_DIFF_CAP / CHAR_DIFF_CAP below).
+   ===================================================================== */
+function diffSeq(a,b){
+  var n=a.length, m=b.length;
+  var dp=new Int32Array((n+1)*(m+1));
+  function idx(i,j){return i*(m+1)+j}
+  for(var i=n-1;i>=0;i--){
+    for(var j=m-1;j>=0;j--){
+      if(a[i]===b[j]) dp[idx(i,j)]=dp[idx(i+1,j+1)]+1;
+      else dp[idx(i,j)]=Math.max(dp[idx(i+1,j)],dp[idx(i,j+1)]);
+    }
+  }
+  var ops=[], i=0, j=0;
+  while(i<n && j<m){
+    if(a[i]===b[j]){ ops.push({op:"eq",a:a[i]}); i++; j++; }
+    else if(dp[idx(i+1,j)]>=dp[idx(i,j+1)]){ ops.push({op:"del",a:a[i]}); i++; }
+    else { ops.push({op:"ins",a:b[j]}); j++; }
+  }
+  while(i<n){ ops.push({op:"del",a:a[i]}); i++; }
+  while(j<m){ ops.push({op:"ins",a:b[j]}); j++; }
+  return ops;
+}
+var PARA_DIFF_CAP=4000000; // ~2000x2000 paragraphs
+var CHAR_DIFF_CAP=250000;  // ~500x500 characters within one paragraph pair
+
+function mergeOpsToSegs(ops){
+  var segs=[];
+  ops.forEach(function(op){
+    var last=segs[segs.length-1];
+    if(last && last.op===op.op){ last.text+=op.a; }
+    else segs.push({op:op.op,text:op.a});
+  });
+  return segs;
+}
+function charDiffParagraph(oldText,newText){
+  if(oldText===newText) return {entry:{kind:"equal",text:oldText},capHit:false};
+  if(oldText.length*newText.length>CHAR_DIFF_CAP){
+    return {entry:{kind:"mixed",segs:[{op:"del",text:oldText},{op:"ins",text:newText}]},capHit:true};
+  }
+  var oldArr=Array.from(oldText), newArr=Array.from(newText);
+  var ops=diffSeq(oldArr,newArr);
+  return {entry:{kind:"mixed",segs:mergeOpsToSegs(ops)},capHit:false};
+}
+function buildDiffParagraphs(oldParas,newParas){
+  var capExceeded=false, ops;
+  if(oldParas.length*newParas.length>PARA_DIFF_CAP){
+    capExceeded=true;
+    ops=oldParas.map(function(p){return {op:"del",a:p}}).concat(newParas.map(function(p){return {op:"ins",a:p}}));
+  } else {
+    ops=diffSeq(oldParas,newParas);
+  }
+  var result=[], stats={added:0,deleted:0,changed:0,unchanged:0}, charCapHits=0;
+  var i=0;
+  while(i<ops.length){
+    if(ops[i].op==="eq"){ result.push({kind:"equal",text:ops[i].a}); stats.unchanged++; i++; continue; }
+    var dels=[], inss=[];
+    while(i<ops.length && ops[i].op!=="eq"){
+      if(ops[i].op==="del") dels.push(ops[i].a); else inss.push(ops[i].a);
+      i++;
+    }
+    var pairCount=Math.min(dels.length,inss.length);
+    for(var k=0;k<pairCount;k++){
+      var pair=charDiffParagraph(dels[k],inss[k]);
+      if(pair.capHit) charCapHits++;
+      result.push(pair.entry);
+      if(pair.entry.kind==="equal") stats.unchanged++; else stats.changed++;
+    }
+    for(var k2=pairCount;k2<dels.length;k2++){ result.push({kind:"deleteAll",text:dels[k2]}); stats.deleted++; }
+    for(var k3=pairCount;k3<inss.length;k3++){ result.push({kind:"insertAll",text:inss[k3]}); stats.added++; }
+  }
+  return {paragraphs:result, stats:stats, capExceeded:capExceeded, charCapHits:charCapHits};
+}
+
+/* =====================================================================
+   Build a brand-new, minimal .docx whose body is the diff result,
+   with real w:ins / w:del tracked-change markup (not just color).
+   A fresh minimal package is used on purpose (see the page's FAQ):
+   reusing either original file's styles/theme/sections reliably in
+   one pass is out of scope, so formatting is intentionally not
+   carried over.
+   ===================================================================== */
+var REVIEW_AUTHOR_JA="文書比較（docx-hikaku）", REVIEW_AUTHOR_EN="Document comparison (docx-hikaku)";
+function xmlEscape(s){ return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]}); }
+function runsForText(text,delMode){
+  var tag=delMode?"w:delText":"w:t";
+  var parts=[], cur="";
+  function flush(){ if(cur){ parts.push("<w:r><"+tag+' xml:space="preserve">'+xmlEscape(cur)+"</"+tag+"></w:r>"); cur=""; } }
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(c==="\t"){ flush(); parts.push("<w:r><w:tab/></w:r>"); }
+    else if(c==="\n"){ flush(); parts.push("<w:r><w:br/></w:r>"); }
+    else cur+=c;
+  }
+  flush();
+  return parts.join("");
+}
+function buildDocumentXml(paragraphs, lang){
+  var seq=0;
+  function nextId(){ return ++seq; }
+  var author=lang==="en"?REVIEW_AUTHOR_EN:REVIEW_AUTHOR_JA;
+  var authorAttr=xmlEscape(author);
+  var dateAttr=new Date().toISOString().replace(/\.\d+Z$/,"Z");
+  function segXml(op,text){
+    if(op==="eq") return runsForText(text,false);
+    if(op==="ins") return '<w:ins w:id="'+nextId()+'" w:author="'+authorAttr+'" w:date="'+dateAttr+'">'+runsForText(text,false)+"</w:ins>";
+    return '<w:del w:id="'+nextId()+'" w:author="'+authorAttr+'" w:date="'+dateAttr+'">'+runsForText(text,true)+"</w:del>";
+  }
+  var body=paragraphs.map(function(p){
+    var inner;
+    if(p.kind==="equal") inner=segXml("eq",p.text);
+    else if(p.kind==="insertAll") inner=segXml("ins",p.text);
+    else if(p.kind==="deleteAll") inner=segXml("del",p.text);
+    else inner=p.segs.map(function(seg){ return segXml(seg.op,seg.text); }).join("");
+    return "<w:p>"+inner+"</w:p>";
+  }).join("");
+  if(!body) body="<w:p/>";
+  var sectPr='<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1133" w:bottom="1417" w:left="1133" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    "<w:body>"+body+sectPr+"</w:body></w:document>";
+}
+var CONTENT_TYPES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+  '<Default Extension="xml" ContentType="application/xml"/>'+
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+  '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'+
+  '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'+
+  "</Types>";
+var RELS_ROOT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'+
+  '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'+
+  '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>'+
+  "</Relationships>";
+var DOC_RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+  "</Relationships>";
+var STYLES_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+  '<w:docDefaults><w:rPrDefault><w:rPr>'+
+  '<w:rFonts w:ascii="Yu Gothic" w:hAnsi="Yu Gothic" w:eastAsia="游ゴシック" w:cs="Yu Gothic"/>'+
+  '<w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="ja-JP" w:eastAsia="ja-JP" w:bidi="ar-SA"/>'+
+  "</w:rPr></w:rPrDefault></w:docDefaults>"+
+  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
+  "</w:styles>";
+function buildCoreXml(){
+  var now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'+
+    "<dc:title>比較差分</dc:title>"+
+    '<dcterms:created xsi:type="dcterms:W3CDTF">'+now+"</dcterms:created>"+
+    '<dcterms:modified xsi:type="dcterms:W3CDTF">'+now+"</dcterms:modified>"+
+    "</cp:coreProperties>";
+}
+var APP_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>てのひらツール</Application></Properties>';
+async function buildTrackedDocx(paragraphs, lang){
+  var enc=new TextEncoder();
+  var files=[
+    {name:"[Content_Types].xml", bytes:enc.encode(CONTENT_TYPES)},
+    {name:"_rels/.rels", bytes:enc.encode(RELS_ROOT)},
+    {name:"word/document.xml", bytes:enc.encode(buildDocumentXml(paragraphs,lang))},
+    {name:"word/_rels/document.xml.rels", bytes:enc.encode(DOC_RELS)},
+    {name:"word/styles.xml", bytes:enc.encode(STYLES_XML)},
+    {name:"docProps/core.xml", bytes:enc.encode(buildCoreXml())},
+    {name:"docProps/app.xml", bytes:enc.encode(APP_XML)}
+  ];
+  return buildZip(files);
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+
+var T={
+ ja:{
+  title:"2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成",
+  dzOldTitle:"① 変更前のファイル", dzNewTitle:"② 変更後のファイル",
+  dzHint:"ドラッグ＆ドロップ、またはクリックして選択",
+  uploadHeading:"ファイルを選択", uploadHint:"2つのファイルは選択した端末の中だけで読み込み・比較されます。サーバーには送信されません。",
+  compareBtn:"比較する", compareBtnBusy:"比較中…",
+  resultHeading:"比較結果",
+  statInsLabel:"追加された段落", statDelLabel:"削除された段落", statChgLabel:"書き換えられた段落", statSameLabel:"変更なしの段落",
+  legendIns:"追加", legendDel:"削除",
+  buildBtn:"変更履歴付きのWordファイルをダウンロード", buildBtnBusy:"作成中…",
+  previewHeading:"プレビュー（読み取り専用）",
+  doneMsg:"ダウンロードしました：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  capWarnMsg:"文書の規模が大きいため、一部は細かい対応付けを省略し、段落ごとの削除・追加として表示しています（内容は正しく反映されています）。",
+  removeLabel:"削除",
+  feedback:"フィードバックはこちら", privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"Compare two Word files and get the diff back as tracked changes",
+  dzOldTitle:"① Before", dzNewTitle:"② After",
+  dzHint:"Drag and drop, or click to choose",
+  uploadHeading:"Choose files", uploadHint:"Both files are read and compared only on this device — nothing is uploaded.",
+  compareBtn:"Compare", compareBtnBusy:"Comparing…",
+  resultHeading:"Result",
+  statInsLabel:"Paragraphs added", statDelLabel:"Paragraphs removed", statChgLabel:"Paragraphs changed", statSameLabel:"Paragraphs unchanged",
+  legendIns:"Added", legendDel:"Removed",
+  buildBtn:"Download as a Word file with tracked changes", buildBtnBusy:"Building…",
+  previewHeading:"Preview (read-only)",
+  doneMsg:"Downloaded: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  capWarnMsg:"This document is large, so some parts skipped fine-grained matching and are shown as a whole paragraph removed plus a whole paragraph added (the content is still correct).",
+  removeLabel:"Remove",
+  feedback:"Feedback", privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var slot={old:{file:null,paras:null,error:""}, neu:{file:null,paras:null,error:""}};
+var diffResult=null;
+
+function paragraphPreviewHtml(p){
+  var inner;
+  if(p.kind==="equal") inner=esc(p.text||"");
+  else if(p.kind==="insertAll") inner=p.text?"<ins>"+esc(p.text)+"</ins>":"";
+  else if(p.kind==="deleteAll") inner=p.text?"<del>"+esc(p.text)+"</del>":"";
+  else inner=p.segs.map(function(seg){
+    if(seg.op==="eq") return esc(seg.text);
+    if(seg.op==="ins") return "<ins>"+esc(seg.text)+"</ins>";
+    return "<del>"+esc(seg.text)+"</del>";
+  }).join("");
+  return "<p>"+(inner||"&nbsp;")+"</p>";
+}
+
+function setSlotUI(which, nameId, metaId, errId){
+  var s=slot[which], t=T[lang];
+  $(nameId).textContent=s.file?s.file.name:"";
+  $(metaId).textContent=s.file?fmtBytes(s.file.size):"";
+  $(errId).textContent=s.error?t.errBad:"";
+}
+function refreshSlots(){
+  setSlotUI("old","dzOldName","dzOldMeta","dzOldErr");
+  setSlotUI("neu","dzNewName","dzNewMeta","dzNewErr");
+  var ready=slot.old.paras && slot.neu.paras;
+  $("compareBtn").disabled=!ready;
+}
+async function handleFile(which, file){
+  var s=slot[which];
+  s.file=file; s.paras=null; s.error="";
+  refreshSlots();
+  try{
+    s.paras=await loadDocxParagraphs(file);
+  }catch(e){
+    s.error="bad";
+  }
+  refreshSlots();
+}
+
+function baseName(name){
+  var dot=name.lastIndexOf(".");
+  return dot>0?name.slice(0,dot):name;
+}
+
+function renderResult(){
+  var t=T[lang];
+  $("statIns").textContent=diffResult.stats.added;
+  $("statDel").textContent=diffResult.stats.deleted;
+  $("statChg").textContent=diffResult.stats.changed;
+  $("statSame").textContent=diffResult.stats.unchanged;
+  $("capWarn").innerHTML=(diffResult.capExceeded||diffResult.charCapHits)?'<p class="warnBox">'+t.capWarnMsg+"</p>":"";
+  $("diffPreview").innerHTML=diffResult.paragraphs.map(paragraphPreviewHtml).join("");
+  $("resultSec").style.display="block";
+  $("buildMsg").innerHTML="";
+}
+
+async function doCompare(){
+  var btn=$("compareBtn"), t=T[lang];
+  btn.disabled=true; btn.textContent=t.compareBtnBusy;
+  $("compareErr").innerHTML="";
+  try{
+    diffResult=buildDiffParagraphs(slot.old.paras, slot.neu.paras);
+    renderResult();
+  }catch(e){
+    $("compareErr").innerHTML='<p class="errBox">'+t.errBad+"</p>";
+  }
+  btn.disabled=false; btn.textContent=t.compareBtn;
+}
+
+async function doBuild(){
+  if(!diffResult) return;
+  var btn=$("buildBtn"), t=T[lang];
+  btn.disabled=true; btn.textContent=t.buildBtnBusy;
+  try{
+    var outBytes=await buildTrackedDocx(diffResult.paragraphs, lang);
+    var outName=baseName(slot.old.file.name)+"_"+baseName(slot.neu.file.name)+(lang==="en"?"_compared.docx":"_比較.docx");
+    var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    $("buildMsg").innerHTML='<p class="okBox">'+t.doneMsg+esc(outName)+"</p>";
+  }catch(e){
+    $("buildMsg").innerHTML='<p class="errBox">'+t.errBad+"</p>";
+  }
+  btn.disabled=false; btn.textContent=t.buildBtn;
+}
+
+function wireDropzone(which, dzId, inputId){
+  var dz=$(dzId), fi=$(inputId);
+  dz.addEventListener("click",function(){ fi.click(); });
+  dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+  fi.addEventListener("change",function(){ if(fi.files.length) handleFile(which, fi.files[0]); fi.value=""; });
+  ["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+  ["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+  dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) handleFile(which, e.dataTransfer.files[0]); });
+}
+wireDropzone("old","dzOld","fileOldInput");
+wireDropzone("neu","dzNew","fileNewInput");
+
+$("compareBtn").addEventListener("click",doCompare);
+$("buildBtn").addEventListener("click",doBuild);
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined) el.textContent=t[k];
+  });
+  $("compareBtn").textContent=t.compareBtn;
+  $("buildBtn").textContent=t.buildBtn;
+  refreshSlots();
+}
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

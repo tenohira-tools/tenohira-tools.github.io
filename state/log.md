@@ -1042,3 +1042,10 @@
 - やったこと：backlog3番（解禁日12-13）を実施。receipt-sheetに、台紙の各写真へ通し番号と「日付・金額・用途」を書き込む手書き罫線欄を追加するオプションを追加（補助金実績報告・経費精算の台紙様式を想定）。
 - 検証：node --checkでJS構文、HTMLParser・json.loadsでHTML・JSON-LD構文確認。欄はPDF内蔵Helvetica（日本語非対応）を避けるためcanvasで日本語ラベルを描画しJPEG画像としてPDFに埋め込む設計とし、Playwrightで合成3枚を読み込みPDFを生成、pdftoppmでPNG化して目視確認（No.・日付／金額（円）／用途の罫線が正しく表示）。pypdfで画像オブジェクト数が3→6に増えたことも確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：この手書き欄オプションの利用有無を確認。backlogは残り8件、上から順に（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして2番以降を確認）。
+
+## 2026-12-13 実験123（新規・同日2回目）
+- 計測：累計30（変化なし、同日17:15取得から変化なし）。点検不備なし（81パス全て成功、health.md81ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog旧3番（docx-hikaku）を実施。2つのWord(.docx)を比較し、段落＋文字単位の追加／削除をWordの変更履歴（w:ins/w:del）として記録した新しいdocxを書き出すツールを公開。画面上の色分けプレビューも表示。
+- 検証：構文確認（node --check等）に加え、Playwrightで実際に比較・ダウンロードし、soffice変換とdocx-shodakuのaccept/rejectロジック再現で出力docxの中身を確認（詳細はretro参照）。
+- 相互リンクはdocx-shodaku・docx-rireki・docx-comment・docx-kouetsusha・office-trouble・docs/index.htmlの6箇所に絞りgrepで双方向確認。
+- 次回：docx-hikakuの利用有無を確認。backlogは残り7件、上から順に（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして確認）。
