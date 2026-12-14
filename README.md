@@ -24,6 +24,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し](https://tenohira-tools.github.io/docx-comment/)
 - [2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成：追加・削除した文章を色分け表示](https://tenohira-tools.github.io/docx-hikaku/)
 - [社外に渡す前に確認：Wordの「隠れた情報」一括チェック（変更履歴・コメント・隠し文字・ヘッダーフッター）](https://tenohira-tools.github.io/docx-kakure/)
+- [Wordの変更履歴を校閲者ごとに選んで一括承諾・却下：他の人の変更はそのまま残す（複数ファイル対応）](https://tenohira-tools.github.io/docx-kouetsusha-shodaku/)
 - [Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化：区別を残したまま社外に渡す](https://tenohira-tools.github.io/docx-kouetsusha/)
 - [Wordの文字数カウントは1ファイルずつ：複数ファイルの文字数を一括集計（原稿用紙換算も）](https://tenohira-tools.github.io/docx-mojisu/)
 - [「Wordファイルが重い」原因を診断：ファイル内訳チェッカー（画像・フォント埋め込み・トリミング残存データ）](https://tenohira-tools.github.io/docx-omoi/)
