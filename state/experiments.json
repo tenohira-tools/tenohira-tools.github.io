@@ -2597,6 +2597,10 @@
         {
           "date": "2026-10-13T17:30:00Z",
           "note": "公開当日。GoatCounter取得はプロキシの403拒否で失敗（既知の問題）。新ページはsitemap未反映のためこの回の計測対象に含まれず、次回から対象に加わる。"
+        },
+        {
+          "date": "2026-12-14T17:30:00Z",
+          "note": "累計0→1（初の閲覧）。公開から2ヶ月超で初めて反応。"
         }
       ],
       "reviews": [
@@ -3710,6 +3714,10 @@
         {
           "date": "2026-12-10T17:25:26Z",
           "note": "累計2→3（+1）。他ページは不変。backlog1番（12-10解禁）を実施：確定・元に戻すと同時に「作成者・最終更新者・会社名・所属部門」のプロパティも消すオプションを追加（sakusha-kesuの該当ロジックをdocProps/core.xml・app.xml向けに簡略移植）。設定がある場合のみチェックが選べる。"
+        },
+        {
+          "date": "2026-12-14T17:30:00Z",
+          "note": "累計3→4（+1）。12-10改善後も伸び継続。"
         }
       ],
       "reviews": [
@@ -4743,7 +4751,7 @@
     },
     {
       "slug": "docx-rireki",
-      "title": "Wordの変更履歴を日付順の一覧に・CSV書き出し",
+      "title": "Wordの変更履歴を一覧抽出してExcelで確認：作成者別・日付別に集計",
       "url": "https://tenohira-tools.github.io/docx-rireki/",
       "published": "2026-12-10",
       "status": "継続",
@@ -4759,7 +4767,7 @@
           "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
         }
       ],
-      "notes": "docx-shodaku由来のZIP解凍・XML走査（findTags・parseOpenTag・decodeXmlEntities）を再利用し、新規にw:ins/w:del/moveFrom/moveTo/pPrChange/rPrChange/tblPrChange/trPrChange/tcPrChange/tblGridChange/cellIns/cellDel/cellMerge の13種を検出する走査を実装。削除文字列はw:delText（w:tではない）に入っている点を最初のテストで取りこぼし、修正した。日時の古い順・新しい順・作成者順の並べ替え、ファイル・種類（挿入削除／移動／書式・セル変更）・作成者での絞り込み、検索、CSVダウンロード（複数ファイル時はファイル名列付き、UTF-8 BOM）・印刷に対応。検証：Node.jsでpython-docx+zipfileで手組みした2種のフィクスチャ（13種の革正を1件ずつ含むもの、ins内にdelがネストする複合ケース）を直接解析し、作成者・日時・内容（delTextの復元含む）が期待通りであることを確認。Playwright（ja/en・390/1280px）で両フィクスチャを同時アップロードし、集計件数・並べ替え・種類/作成者での絞り込み・ファイル削除後の件数・CSVの中身（BOM・ヘッダー・各行）を期待値と突き合わせ、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。関連ツール欄はdocx-shodaku・docx-comment・docx-kakure・sakusha-kesu・office-trouble・docx-mojisuの6ページに絞り、双方向リンクをgrepで確認（office-troubleには新しい症状セクションも追加）。docs/index.html・sitemap.xmlも更新。",
+      "notes": "docx-shodaku由来のZIP解凍・XML走査（findTags・parseOpenTag・decodeXmlEntities）を再利用し、新規にw:ins/w:del/moveFrom/moveTo/pPrChange/rPrChange/tblPrChange/trPrChange/tcPrChange/tblGridChange/cellIns/cellDel/cellMerge の13種を検出する走査を実装。削除文字列はw:delText（w:tではない）に入っている点を最初のテストで取りこぼし、修正した。日時の古い順・新しい順・作成者順の並べ替え、ファイル・種類（挿入削除／移動／書式・セル変更）・作成者での絞り込み、検索、CSVダウンロード（複数ファイル時はファイル名列付き、UTF-8 BOM）・印刷に対応。検証：Node.jsでpython-docx+zipfileで手組みした2種のフィクスチャ（13種の革正を1件ずつ含むもの、ins内にdelがネストする複合ケース）を直接解析し、作成者・日時・内容（delTextの復元含む）が期待通りであることを確認。Playwright（ja/en・390/1280px）で両フィクスチャを同時アップロードし、集計件数・並べ替え・種類/作成者での絞り込み・ファイル削除後の件数・CSVの中身（BOM・ヘッダー・各行）を期待値と突き合わせ、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。関連ツール欄はdocx-shodaku・docx-comment・docx-kakure・sakusha-kesu・office-trouble・docx-mojisuの6ページに絞り、双方向リンクをgrepで確認（office-troubleには新しい症状セクションも追加）。docs/index.html・sitemap.xmlも更新。 / 2026-12-14改善：作成者別（多い順）・日付別（古い順）の件数集計表を追加。title・h1・meta descriptionをExcel確認・集計訴求に変更。",
       "reviews": [
         {
           "date": "2026-12-12",

@@ -1049,3 +1049,9 @@
 - 検証：構文確認（node --check等）に加え、Playwrightで実際に比較・ダウンロードし、soffice変換とdocx-shodakuのaccept/rejectロジック再現で出力docxの中身を確認（詳細はretro参照）。
 - 相互リンクはdocx-shodaku・docx-rireki・docx-comment・docx-kouetsusha・office-trouble・docs/index.htmlの6箇所に絞りgrepで双方向確認。
 - 次回：docx-hikakuの利用有無を確認。backlogは残り7件、上から順に（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして確認）。
+
+## 2026-12-14（改善：docx-rirekiに作成者別・日付別集計）
+- 計測：累計30→32（+2）。docx-shodaku3→4（+1、継続）・xlsx-comment0→1（初）。点検不備なし（82パス全て成功、health.mdのdocx-hikaku404はPages反映待ちの一時的なもので再確認済み、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog旧3番。docx-rirekiの「変更履歴の集計」欄に、作成者別（多い順）・日付別（古い順、時刻除く）の件数集計表を追加。title・h1・meta descriptionを「一覧抽出してExcelで確認」訴求に変更、FAQ・JSON-LDにも1問追加。
+- 検証：Playwrightで複数作成者・複数日付の変更履歴を含むフィクスチャをnode --checkと再読込で用意し、集計件数が期待通りであることを確認。作成者・日付が空の行がそれぞれ正しく分類されることも別フィクスチャで確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：docx-rireki自体の閲覧・集計機能の利用有無を確認。backlogは残り6件、上から順に（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして確認）。

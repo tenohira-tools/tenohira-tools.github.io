@@ -9,12 +9,12 @@
 
 1. 改善：docx-shodaku の検索語寄せ（title・h1先頭を「Word 変更履歴 一括 承諾／すべて反映」寄せ、FAQに「複数ファイルを一度に」を明記）【解禁日 12-17】
 2. 改善：wareki を「2027年（令和9年）」の年齢早見表として年末年始の検索に合わせる（title・h1・description に2027年版、基準年の既定が新年に自動で切り替わることを明記）【解禁日 12-18】
-3. 改善：docx-rireki に作成者別・日付別の件数集計を追加し、title を「Word 変更履歴 一覧 抽出 Excel」寄せに（公開直後のため改善はいつでも可）
-4. 改善：office-trouble に「Word変更履歴・校閲」の入口セクションを整え、docx-shodaku・docx-rireki・docx-comment・1番・3番を束ねる（新ページは作らない）【解禁日 12-17】
-5. 改善：csv-fix の title・description に「UTF-8→Shift_JIS 保存」「機種依存文字チェック」を加える（12-08の機能追加がtitleに未反映）【解禁日 12-15】
-6. 改善：docx-comment の title を「Word コメント 一覧 抜き出し Excel」寄せに（短く、検索語を先頭へ）【解禁日 12-17】
-7. 新規：PowerPointのコメントを一覧・CSV書き出し（slug案 pptx-comment）。docx-commentのpptx版。着手前に確認検索2件（無料のブラウザ完結ツールが既にあれば見送り）。
+3. 改善：office-trouble に「Word変更履歴・校閲」の入口セクションを整え、docx-shodaku・docx-rireki・docx-comment・1番を束ねる（新ページは作らない）【解禁日 12-17】
+4. 改善：csv-fix の title・description に「UTF-8→Shift_JIS 保存」「機種依存文字チェック」を加える（12-08の機能追加がtitleに未反映）【解禁日 12-15】
+5. 改善：docx-comment の title を「Word コメント 一覧 抜き出し Excel」寄せに（短く、検索語を先頭へ）【解禁日 12-17】
+6. 新規：PowerPointのコメントを一覧・CSV書き出し（slug案 pptx-comment）。docx-commentのpptx版。着手前に確認検索2件（無料のブラウザ完結ツールが既にあれば見送り）。
 
+（2026-12-14実施：旧3番docx-rireki に作成者別・日付別の件数集計を追加、title/h1/descriptionをExcel確認訴求に変更。詳細はlog.md参照。）
 （2026-12-13実施：3番receipt-sheetの台紙に通し番号＋日付・金額・用途の手書き記入欄オプションを追加。詳細はlog.md参照。）
 （2026-12-13実施（同日2回目）：旧3番の新規docx-hikaku（2つのWord文書比較→変更履歴docx作成）を公開。詳細はlog.md参照。）
 

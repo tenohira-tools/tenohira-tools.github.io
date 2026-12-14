@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>Wordの変更履歴を日付順の一覧に・誰が何を変更したかCSV書き出し | てのひらツール</title>
-<meta name="description" content="Wordの「変更履歴の記録」が付いた複数のファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、CSVでダウンロード・印刷できます。ファイルは書き換えません（確定・元に戻すには別ツールがあります）。サーバーに送らずブラウザの中だけで処理します。List every tracked change (insertion, deletion, move, formatting-change record, table/cell structural change) across multiple Word files with author and date, sortable by date (which Word itself cannot do) and exportable as CSV. Entirely in your browser.">
+<title>Wordの変更履歴を一覧抽出してExcelで確認：作成者別・日付別に集計 | てのひらツール</title>
+<meta name="description" content="Wordの「変更履歴の記録」が付いた複数のファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧抽出し、Excelでそのまま開けるCSVに書き出します。作成者ごと・日付ごとの件数集計も自動表示。Word自体には日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、印刷もできます。ファイルは書き換えません（確定・元に戻すには別ツールがあります）。サーバーに送らずブラウザの中だけで処理します。List every tracked change (insertion, deletion, move, formatting-change record, table/cell structural change) across multiple Word files with author and date, sortable by date (which Word itself cannot do), with per-author and per-date counts, and exportable as CSV that opens directly in Excel. Entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/docx-rireki/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -41,6 +41,10 @@ select:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-offs
 .statBox .n{font-size:1.4rem;font-weight:700}
 .statBox .l{color:var(--muted);font-size:.82rem}
 .statBox.total .n{color:var(--accent)}
+.breakdownGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.breakdownGrid h3{font-size:.95rem;margin:0 0 6px}
+.scrollSmall{max-height:220px}
+@media (max-width:560px){.breakdownGrid{grid-template-columns:1fr}}
 .filterRow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:10px}
 .filterRow label{display:flex;align-items:center;gap:6px}
 .filterRow input[type=text]{min-width:200px}
@@ -83,8 +87,8 @@ html[lang=en] .en-only{display:block}
 <p class="top"><a href="../">← てのひらツール</a></p>
 <header>
   <div>
-    <h1 data-i="title">Wordの変更履歴を日付順の一覧に・CSV書き出し</h1>
-    <p class="sub" data-i="sub">Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧をCSVでダウンロードまたは印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。</p>
+    <h1 data-i="title">Wordの変更履歴を一覧抽出してExcelで確認</h1>
+    <p class="sub" data-i="sub">Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にし、Excelでそのまま開けるCSVに書き出します。作成者ごと・日付ごとの件数集計も自動表示。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧を印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -109,6 +113,17 @@ html[lang=en] .en-only{display:block}
   <h2 data-i="statsHeading">変更履歴の集計</h2>
   <div class="statGrid" id="statGrid"></div>
   <p class="hint" data-i="statsHint">「書式・セル変更」は、段落・文字・表・行・セルの書式変更の記録と、表のセル結合に関する履歴です。いずれも変更された文字列を持たないため、一覧の「内容」欄は空欄になります。</p>
+  <div class="breakdownGrid">
+    <div>
+      <h3 data-i="byAuthorHeading">作成者別の件数（多い順）</h3>
+      <div class="scroll scrollSmall"><table><thead><tr><th data-i="colAuthor">作成者</th><th data-i="colCount">件数</th></tr></thead><tbody id="byAuthorBody"></tbody></table></div>
+    </div>
+    <div>
+      <h3 data-i="byDateHeading">日付別の件数（古い順）</h3>
+      <div class="scroll scrollSmall"><table><thead><tr><th data-i="colDateOnly">日付</th><th data-i="colCount">件数</th></tr></thead><tbody id="byDateBody"></tbody></table></div>
+    </div>
+  </div>
+  <p class="hint" data-i="byDateHint">日付別は時刻を除いた日付（Wordファイルに記録された値。多くは協定世界時＝UTC）ごとの件数です。どちらの集計も、下の絞り込みとは関係なく常に全件を対象にします。</p>
 </section>
 
 <section class="card" id="filterCard" style="display:none">
@@ -147,6 +162,8 @@ html[lang=en] .en-only{display:block}
     </ol>
     <h3>Q. 一覧には何が入りますか？</h3>
     <p>A. 挿入・削除・移動（元の位置／移動後）・書式変更の記録（段落・文字・表全体・行・セル）・表のセル結合に関する履歴です。それぞれの作成者名・日時と、挿入・削除・移動については実際に変更された文字列を一覧にします。対象は本文・ヘッダー・フッター・脚注・文末脚注のすべてです。</p>
+    <h3>Q. 作成者別・日付別の集計は何ができますか？</h3>
+    <p>A. 「変更履歴の集計」欄に、作成者ごとの件数（多い順）と日付ごとの件数（時刻を除いた日付の古い順）を自動で一覧表示します。複数人・長期間にわたる文書で、誰が多く変更したか、どの時期に変更が集中しているかをひと目で確認できます。下の絞り込み・並べ替えの設定に関わらず、常に追加した全ファイルの全件を対象に集計します。</p>
     <h3>Q. なぜ日付で並べ替えられると便利なのですか？</h3>
     <p>A. Wordの校閲タブ・変更履歴ウィンドウには、記録された変更を日付順に並べ替える機能がありません。複数人が長期間かけて編集した文書で「誰が・いつ・何を」直したかを時系列で追いたい場合、1件ずつ開いて確認するしかありませんでした。このツールは全ファイルの変更履歴を読み取ったあと、日時の古い順・新しい順・作成者順に並べ替えて一覧表示・CSV化できます。</p>
     <h3>Q. 「内容」欄が空欄の行があるのはなぜですか？</h3>
@@ -174,6 +191,8 @@ html[lang=en] .en-only{display:block}
     </ol>
     <h3>Q. What's included in the list?</h3>
     <p>A. Insertions, deletions, moves (from/to), formatting-change records (paragraph, character, whole table, row, cell), and table cell-merge-related history. For each one, it lists the author, date, and — for insertions, deletions and moves — the actual text that was changed. This covers the document body, headers, footers, footnotes and endnotes.</p>
+    <h3>Q. What do the per-author and per-date counts show?</h3>
+    <p>A. The summary panel also lists a count per author (busiest first) and per calendar date (oldest first, time excluded), so you can see at a glance who made the most changes and when changes were concentrated — across a document edited by several people over a long period. These counts always cover every row in every added file, regardless of the filters below.</p>
     <h3>Q. Why does sorting by date matter?</h3>
     <p>A. Word's own Review tab and tracked-changes pane have no built-in way to sort changes by date. In a document edited by several people over time, tracing who changed what and when meant opening each change one by one. This tool reads every tracked change across your files and lets you sort the combined list oldest-first, newest-first, or by author.</p>
     <h3>Q. Why are some rows blank in the "Text" column?</h3>
@@ -233,6 +252,7 @@ html[lang=en] .en-only{display:block}
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"一覧には何が入りますか？","acceptedAnswer":{"@type":"Answer","text":"挿入・削除・移動（元の位置／移動後）・書式変更の記録（段落・文字・表・行・セル）・表のセル結合に関する履歴を、作成者・日時・（挿入・削除・移動については）変更された文字列とともに一覧にします。本文・ヘッダー・フッター・脚注・文末脚注が対象です。"}},
+    {"@type":"Question","name":"作成者別・日付別の集計は何ができますか？","acceptedAnswer":{"@type":"Answer","text":"作成者ごとの件数（多い順）と日付ごとの件数（時刻を除いた日付の古い順）を自動で一覧表示します。誰が多く変更したか、どの時期に変更が集中しているかをひと目で確認できます。絞り込み・並べ替えの設定に関わらず、常に全ファイルの全件を対象に集計します。"}},
     {"@type":"Question","name":"なぜ日付で並べ替えられると便利なのですか？","acceptedAnswer":{"@type":"Answer","text":"Wordの変更履歴ウィンドウには日付で並べ替える機能が無いため、複数人が編集した文書で時系列を追うのが困難でした。このツールは全ファイルの変更履歴を日時の古い順・新しい順・作成者順に並べ替えられます。"}},
     {"@type":"Question","name":"「内容」欄が空欄の行があるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"書式変更の記録やセル結合に関する履歴は変更された文字列を持たないため、内容欄は空欄になります。種類欄で挿入・削除・移動と区別できます。"}},
     {"@type":"Question","name":"ファイルは書き換えられますか？確定したい場合は？","acceptedAnswer":{"@type":"Answer","text":"いいえ、一覧表示・CSV出力・印刷専用でファイルは書き換えません。確定・元に戻す場合は別の変更履歴確定ツールを使用します。"}},
@@ -456,14 +476,17 @@ function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).
    UI
    ===================================================================== */
 var T={
- ja:{title:"Wordの変更履歴を日付順の一覧に・CSV書き出し",
-  sub:"Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にします。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧をCSVでダウンロードまたは印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。",
+ ja:{title:"Wordの変更履歴を一覧抽出してExcelで確認",
+  sub:"Word(.docx)の「変更履歴の記録」が付いたファイルから、挿入・削除・移動・書式変更の記録・表の行列やセル結合の履歴を1件ずつ、作成者・日時・変更された文字列とともに一覧にし、Excelでそのまま開けるCSVに書き出します。作成者ごと・日付ごとの件数集計も自動表示。Word自体には変更履歴を日付で並べ替える機能が無いため、このツールで古い順・新しい順・作成者順に並べ替え、作成者で絞り込み、一覧を印刷できます。複数ファイルを一度に処理でき、ファイルは書き換えません（読み取り専用）。サーバーに送らずこのブラウザの中だけで処理します。",
   dropzoneText:"ここにWord(.docx)ファイルをドラッグ＆ドロップ、またはクリックして選択（複数可）",
   dropzoneHint:"変更履歴（挿入・削除・移動・書式変更の記録）だけを読み取ります。ファイルは書き換えません。選択した端末の中だけで処理されます。",
   fileListHeading:"追加したファイル",
   statsHeading:"変更履歴の集計",
   statsHint:"「書式・セル変更」は、段落・文字・表・行・セルの書式変更の記録と、表のセル結合に関する履歴です。いずれも変更された文字列を持たないため、一覧の「内容」欄は空欄になります。",
   statTotal:"合計",statInsDel:"挿入・削除",statMove:"移動",statFormat:"書式・セル変更",
+  byAuthorHeading:"作成者別の件数（多い順）",byDateHeading:"日付別の件数（古い順）",
+  byDateHint:"日付別は時刻を除いた日付（Wordファイルに記録された値。多くは協定世界時＝UTC）ごとの件数です。どちらの集計も、下の絞り込みとは関係なく常に全件を対象にします。",
+  colDateOnly:"日付",colCount:"件数",byMoreNote:"件数の多い上位{n}件のみ表示（全{total}件中）。",
   filterHeading:"絞り込み・並べ替え",
   filterFile:"ファイル：",filterType:"種類：",filterAuthor:"作成者：",filterSort:"並べ替え：",
   sortDateAsc:"日時が古い順",sortDateDesc:"日時が新しい順",sortAuthor:"作成者（あいうえお順）",
@@ -480,14 +503,17 @@ var T={
   errNone:"変更履歴は見つかりませんでした",
   moreNote:"件まで表示しています（ダウンロードには絞り込み後の全件が含まれます）。",
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
- en:{title:"List Word tracked changes in date order, export as CSV",
-  sub:"For Word (.docx) files that still carry \"Track Changes\" history: lists every insertion, deletion, move, formatting-change record and table/cell-merge history, each with its author, date and (for insertions/deletions/moves) the actual changed text. Word itself has no way to sort tracked changes by date — this tool sorts the combined list oldest-first, newest-first or by author, filters by author, and exports as CSV or prints. Handles multiple files at once and never rewrites them (read-only). Nothing leaves your browser.",
+ en:{title:"List Word tracked changes, export to Excel",
+  sub:"For Word (.docx) files that still carry \"Track Changes\" history: lists every insertion, deletion, move, formatting-change record and table/cell-merge history, each with its author, date and (for insertions/deletions/moves) the actual changed text, and exports it as a CSV that opens directly in Excel. Also shows automatic counts per author and per date. Word itself has no way to sort tracked changes by date — this tool sorts the combined list oldest-first, newest-first or by author, filters by author, and prints. Handles multiple files at once and never rewrites them (read-only). Nothing leaves your browser.",
   dropzoneText:"Drag and drop Word (.docx) file(s) here, or click to choose (multiple allowed)",
   dropzoneHint:"Only tracked-change history (insertions, deletions, moves, formatting-change records) is read. Your file is never rewritten. Everything happens on this device.",
   fileListHeading:"Added files",
   statsHeading:"Summary",
   statsHint:"\"Formatting/cell changes\" covers paragraph/character/table/row/cell formatting-change records and cell-merge history. None of these carry changed text, so the Text column stays blank for them.",
   statTotal:"Total",statInsDel:"Insertions/deletions",statMove:"Moves",statFormat:"Formatting/cell changes",
+  byAuthorHeading:"Count by author (busiest first)",byDateHeading:"Count by date (oldest first)",
+  byDateHint:"The date breakdown groups by calendar date only, without the time (as stored in the Word file, usually UTC). Both counts always cover every file regardless of the filters below.",
+  colDateOnly:"Date",colCount:"Count",byMoreNote:"Showing the top {n} only (out of {total}).",
   filterHeading:"Filter & sort",
   filterFile:"File:",filterType:"Type:",filterAuthor:"Author:",filterSort:"Sort:",
   sortDateAsc:"Oldest first",sortDateDesc:"Newest first",sortAuthor:"By author (A–Z)",
@@ -589,6 +615,46 @@ function renderStats(rows){
   $("statGrid").innerHTML=h;
 }
 
+var BREAKDOWN_MAX=60;
+function renderBreakdown(rows){
+  var byAuthor={}, byDate={};
+  rows.forEach(function(r){
+    var ak=r.author?("a:"+r.author):"\u0000noauthor";
+    byAuthor[ak]=(byAuthor[ak]||0)+1;
+    var m=r.date&&/^(\d{4}-\d{2}-\d{2})/.exec(r.date);
+    var dk=m?("d:"+m[1]):"\u0000nodate";
+    byDate[dk]=(byDate[dk]||0)+1;
+  });
+  function labelOf(k){
+    if(k==="\u0000noauthor") return T[lang].noAuthor;
+    if(k==="\u0000nodate") return T[lang].noDate;
+    return k.slice(2);
+  }
+  function renderTable(obj, tbodyId, sortMode){
+    var keys=Object.keys(obj);
+    var arr=keys.map(function(k){return [k, obj[k]];});
+    if(sortMode==="count"){
+      arr.sort(function(x,y){ if(y[1]!==x[1]) return y[1]-x[1]; return labelOf(x[0]).localeCompare(labelOf(y[0])); });
+    } else {
+      arr.sort(function(x,y){
+        if(x[0]==="\u0000nodate") return 1; if(y[0]==="\u0000nodate") return -1;
+        return x[0]<y[0]?-1:(x[0]>y[0]?1:0);
+      });
+    }
+    var total=arr.length, shown=arr.slice(0, BREAKDOWN_MAX);
+    var h="";
+    shown.forEach(function(it){ h+="<tr><td>"+esc(labelOf(it[0]))+"</td><td>"+it[1]+"</td></tr>"; });
+    if(!h) h="<tr><td colspan='2' class='empty'>－</td></tr>";
+    if(total>BREAKDOWN_MAX){
+      var msg=T[lang].byMoreNote.replace("{n}",BREAKDOWN_MAX).replace("{total}",total);
+      h+="<tr><td colspan='2' class='hint'>"+esc(msg)+"</td></tr>";
+    }
+    $(tbodyId).innerHTML=h;
+  }
+  renderTable(byAuthor,"byAuthorBody","count");
+  renderTable(byDate,"byDateBody","date");
+}
+
 function renderFilterOptions(){
   var multiFile=state.files.filter(function(f){return !f.loading&&!f.error}).length>1;
   $("fileFilterLabel").style.display=multiFile?"":"none";
@@ -673,6 +739,7 @@ function render(){
   $("sortSelect").value=state.sort;
   $("statsCard").style.display=""; $("filterCard").style.display=""; $("resultCard").style.display="";
   renderStats(allRows());
+  renderBreakdown(allRows());
   renderResult(filteredRows());
 }
 
