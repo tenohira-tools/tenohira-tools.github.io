@@ -4835,6 +4835,35 @@
           "note": "30日判定まで継続。"
         }
       ]
+    },
+    {
+      "slug": "docx-kouetsusha-shodaku",
+      "title": "Wordの変更履歴を校閲者ごとに選んで一括承諾・却下",
+      "url": "https://tenohira-tools.github.io/docx-kouetsusha-shodaku/",
+      "published": "2026-12-14",
+      "status": "継続",
+      "lang": [
+        "ja",
+        "en"
+      ],
+      "source": "backlog補充（確認検索2件、同日実施）",
+      "why": "docx-shodakuは校閲者を区別せず全員分を一括確定・元に戻すのみ。Wordの「特定のユーザー」フィルターも反映は1件ずつ・1ファイルずつで、複数ファイルをまたいだ校閲者別の一括反映はできない（確認検索2件で無料の競合ツールなしを確認）。docx-shodakuのXML木構造ウォーカーをw:author属性でのフィルタリングに拡張し、選ばなかった校閲者の変更は常にpass（無変更）にする設計。",
+      "metrics": [
+        {
+          "date": "2026-12-14T20:16:44Z",
+          "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+        }
+      ],
+      "notes": "python-docx+zipfileで作成者違いの挿入・削除・書式変更記録（pPrChange）を注入したフィクスチャをPlaywrightで操作し、選んだ校閲者のみ承諾・却下され他は手つかずで残ることをzipfile再読込で確認。校閲者名なし・0件ファイルでのボタン無効化・複数ファイル・ファイル削除もPlaywrightで確認、soffice変換でも出力が正常に開けることを確認（詳細はretro参照）。",
+      "reviews": [
+        {
+          "date": "2026-12-14",
+          "views_this_week": 0,
+          "views_total": 0,
+          "class": "閲覧0（公開直後・判定前）",
+          "note": "30日判定まで継続。"
+        }
+      ]
     }
   ],
   "review_summary_2026-10-24": {

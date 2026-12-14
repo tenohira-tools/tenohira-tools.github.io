@@ -12,8 +12,9 @@
 3. 改善：office-trouble に「Word変更履歴・校閲」の入口セクションを整え、docx-shodaku・docx-rireki・docx-comment・1番を束ねる（新ページは作らない）【解禁日 12-17】
 4. 改善：csv-fix の title・description に「UTF-8→Shift_JIS 保存」「機種依存文字チェック」を加える（12-08の機能追加がtitleに未反映）【解禁日 12-15】
 5. 改善：docx-comment の title を「Word コメント 一覧 抜き出し Excel」寄せに（短く、検索語を先頭へ）【解禁日 12-17】
-6. 新規：PowerPointのコメントを一覧・CSV書き出し（slug案 pptx-comment）。docx-commentのpptx版。着手前に確認検索2件（無料のブラウザ完結ツールが既にあれば見送り）。
 
+（2026-12-14見送り（6番・着手前調査で判明）：pptx-comment。現行PowerPoint既定の「スレッド形式コメント」はppt/commentAuthors.xml等の旧形式と別のスキーマで、公開仕様が薄くpython-pptx等も非対応。旧形式のみ対応だとpptx-kakureの「件数0でも見落としあり」と同じ注意書きになり差別化が弱いため、今回は見送り。仕様が固まれば再検討。）
+（2026-12-14実施：backlog補充・新規：docx-shodakuは校閲者を区別せず一括確定のみ、Wordの「特定のユーザー」フィルターも複数ファイル横断では使えない点を確認検索2件で確認し、校閲者を選んで一括承諾・却下するツール（docx-kouetsusha-shodaku）を公開。詳細はlog.md参照。）
 （2026-12-14実施：旧3番docx-rireki に作成者別・日付別の件数集計を追加、title/h1/descriptionをExcel確認訴求に変更。詳細はlog.md参照。）
 （2026-12-13実施：3番receipt-sheetの台紙に通し番号＋日付・金額・用途の手書き記入欄オプションを追加。詳細はlog.md参照。）
 （2026-12-13実施（同日2回目）：旧3番の新規docx-hikaku（2つのWord文書比較→変更履歴docx作成）を公開。詳細はlog.md参照。）

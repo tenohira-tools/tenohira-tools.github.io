@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordの変更履歴を校閲者ごとに選んで一括承諾・却下：他の人の変更はそのまま残す（複数ファイル対応）| てのひらツール</title>
+<meta name="description" content="Wordの校閲タブで「特定のユーザー」を選んでも、変更を反映できるのは1件ずつ、1ファイルずつです。複数のWord(.docx)ファイルを読み込み、校閲者ごとの変更件数（挿入・削除・移動・書式変更）を一覧表示して、承諾または却下したい校閲者だけをチェックで選べば、選んだ人の変更だけをまとめて反映し、選ばなかった人の変更履歴は変更履歴のまま残します。例：社内レビュアーの変更だけ先に確定し、外部のレビュアーの提案はあとで検討する。表の行・列やセル結合の履歴、移動の目印は対象外。ファイルはサーバーに送らずブラウザの中だけで処理します。Word only lets you filter tracked changes by reviewer one file, one change at a time. This tool lists how many changes each reviewer made across multiple Word files, lets you pick just the reviewers to accept or reject, and leaves everyone else's changes untouched as tracked changes. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-kouetsusha-shodaku/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+.fileCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.fileCard .fTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.fileCard .fName{font-weight:700;word-break:break-all}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.fmt{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.detectBox{font-size:.9rem;margin:6px 0 10px}
+.detectBox .row{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0}
+.detectBox .k{color:var(--muted);min-width:9em}
+.detectBox .v{word-break:break-all}
+.detectBox .v.empty{color:var(--muted)}
+.optRow{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0}
+.optRow label{display:flex;align-items:center;gap:6px}
+.modeRow{display:flex;flex-wrap:wrap;gap:6px 20px;margin:4px 0 2px}
+.modeRow label{display:flex;align-items:center;gap:6px;cursor:pointer}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.85rem}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--diff);background:var(--diff-bg);color:var(--diff);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.authorToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.authorGrid{display:grid;gap:6px}
+.authorRow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.authorRow label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.authorRow .aName{font-weight:600;word-break:break-all}
+.authorRow .aCount{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.emptyNote{color:var(--muted);font-size:.9rem}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">変更履歴を校閲者ごとに選んで一括承諾・却下</h1>
+    <p class="sub" data-i="sub">Wordの校閲タブで「特定のユーザー」の変更だけを表示しても、反映できるのは1件ずつ・1ファイルずつです。複数のWord(.docx)ファイルを読み込み、校閲者ごとの変更件数を一覧表示して、承諾・却下したい校閲者だけをチェックで選べば、選んだ人の変更だけをまとめて反映できます。選ばなかった校閲者の変更履歴は、そのまま変更履歴として残ります（例：社内レビュアーの変更だけ先に確定し、外部レビュアーの提案はあとで検討する）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p><strong data-i="dropzoneStrong">ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong><span data-i="dropzoneRest">、またはクリックして選択</span></p>
+    <p class="hint" data-i="dropzoneHint">.docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="authorSec" style="display:none">
+  <h2 data-i="authorHeading">校閲者を選ぶ</h2>
+  <p class="hint" data-i="authorHint">チェックした校閲者の変更だけが、下の「処理方法」に従って反映されます。チェックしなかった校閲者の変更履歴は、そのまま残ります。</p>
+  <div class="authorToolbar">
+    <button type="button" class="secondary" id="selAllBtn" data-i="selAllBtn">すべて選択</button>
+    <button type="button" class="secondary" id="selNoneBtn" data-i="selNoneBtn">選択解除</button>
+  </div>
+  <div class="authorGrid" id="authorGrid"></div>
+</section>
+
+<section class="card">
+  <h2 data-i="modeSectionTitle">処理方法（選んだ校閲者のみに適用）</h2>
+  <div class="modeRow" role="radiogroup" aria-label="処理方法">
+    <label><input type="radio" name="mode" value="accept" checked> <span data-i="modeAcceptLabel">承諾する（選んだ人の変更を反映）</span></label>
+    <label><input type="radio" name="mode" value="reject"> <span data-i="modeRejectLabel">却下する（選んだ人の変更を取り消す）</span></label>
+  </div>
+  <p class="hint" data-i="modeHint">これから書き出すすべてのファイルに同じ設定が使われます。あとから校閲者・処理方法を切り替えても構いません。</p>
+</section>
+
+<section class="card" id="listSec" style="display:none">
+  <h2 data-i="listHeading">読み込んだファイル</h2>
+  <div id="fileList"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord(.docx)ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル可）。</li>
+      <li>「校閲者を選ぶ」欄に、読み込んだファイル全体での校閲者一覧と変更件数が表示されます。承諾・却下したい校閲者だけにチェックを入れます。</li>
+      <li>「処理方法」で承諾・却下を選び、各ファイルの「書き出す」ボタンを押すとダウンロードされます。元のファイルはそのまま残ります。</li>
+    </ol>
+    <h3>Q. Wordの「特定のユーザー」フィルターと何が違いますか？</h3>
+    <p>A. Word自体にも校閲タブの「変更履歴の表示」→「特定のユーザー」で校閲者を絞り込む機能がありますが、絞り込んだあとに反映できるのは表示されている変更を1件ずつ（または「表示されている変更をすべて反映」で1ファイルずつ）です。複数ファイルをまたいで、選んだ校閲者の変更だけを一度にまとめて反映することはできません。このツールはその手間をなくします。</p>
+    <h3>Q. チェックしなかった校閲者の変更はどうなりますか？</h3>
+    <p>A. 変更履歴として、そのままファイルに残ります（承諾も却下もされません）。あとで別の機会に、このツールまたはWord自体で確認・反映してください。</p>
+    <h3>Q. 承諾・却下は具体的に何をしますか？</h3>
+    <p>A. 選んだ校閲者による挿入は本文として確定（却下の場合は削除）、削除は実際に取り除く（却下の場合は復元）、移動は移動後の位置で確定（却下の場合は元の位置に戻す）という扱いです。選んだ校閲者による書式変更の記録（元の書式を記憶している部分）は、承諾・却下のどちらでも記録だけを消し、現在の書式は変更しません。対象は本文・ヘッダー・フッター・脚注・文末脚注です。</p>
+    <h3>Q. 校閲者名が空欄（不明）で表示されるのはなぜですか？</h3>
+    <p>A. ファイルによっては、変更履歴に校閲者名が記録されていない場合があります（一部のアプリで保存されたファイルなど）。その場合は「（校閲者名なし）」としてまとめて表示し、他の校閲者と同じようにチェックで選べます。</p>
+    <h3>Q. 移動の目印や、表の行・列の挿入・削除、セルの結合の履歴はどうなりますか？</h3>
+    <p>A. 移動した文章の開始・終了位置を示す目印（ブックマーク）は、選んだかどうかに関わらず常にそのまま残します（表示や動作には影響しません）。表の行・列の挿入・削除、セルの結合の履歴は対象外で、選んだ校閲者のものであっても変更しません（安全のため、行・列ごと削除するような構造的な書き換えは行いません）。該当する表がある場合は、Word上で確認するか、<a href="../docx-shodaku/">変更履歴を一括確定するツール</a>を使ってください。</p>
+    <h3>Q. 誰がどれだけ変更したかを先に確認したいのですが？</h3>
+    <p>A. <a href="../docx-rireki/">Wordの変更履歴を一覧抽出するツール</a>で、作成者別・日付別の件数と内容をCSVで確認してから、このツールで承諾・却下する校閲者を選ぶと確実です。</p>
+    <h3>Q. 元のファイルは変更されますか？</h3>
+    <p>A. いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は別の新しいファイルとしてダウンロードされます（ファイル名の末尾に「_承諾済み」または「_却下済み」を付けます）。元のファイルを直接上書きすることはありません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) files into the box above, or click it to choose (multiple files are fine).</li>
+      <li>The "Choose reviewers" panel lists every reviewer found across all loaded files, with how many changes each made. Check only the reviewers whose changes you want to accept or reject.</li>
+      <li>Pick Accept or Reject, then click "Build" on each file to download the result. Your original file is untouched.</li>
+    </ol>
+    <h3>Q. How is this different from Word's "Specific People" filter?</h3>
+    <p>A. Word's Review tab lets you filter the visible changes down to "Specific People," but once filtered, you can still only accept the visible changes one at a time per document (or "Accept All Changes Shown," one file at a time). There's no way to accept just the selected reviewers' changes across multiple files in a single pass. This tool does exactly that.</p>
+    <h3>Q. What happens to the changes from reviewers I didn't check?</h3>
+    <p>A. They stay in the file as active tracked changes — neither accepted nor rejected. Review and act on them later, either here or in Word itself.</p>
+    <h3>Q. What exactly do Accept and Reject do?</h3>
+    <p>A. For the checked reviewers: an insertion becomes permanent body text (Reject: it's removed), a deletion is actually removed (Reject: the deleted text is restored), and a move is finalized at its new location (Reject: moved back to its original location). Formatting-change records from checked reviewers are cleared either way (the current formatting itself is never changed back). This covers the document body, headers, footers, footnotes and endnotes.</p>
+    <h3>Q. Why does a reviewer show up with a blank name?</h3>
+    <p>A. Some files simply don't record a reviewer name on certain tracked changes (for example, files saved by some other applications). Those are grouped and shown as "(no reviewer name)," and you can check or uncheck that group just like any other reviewer.</p>
+    <h3>Q. What about move-range bookmarks, or tracked row/column/cell-merge changes in a table?</h3>
+    <p>A. The bookmarks marking where a move starts and ends are always left in place regardless of your selection (this has no effect on how the file looks or behaves). Tracked row/column insertions or deletions in a table, and tracked cell merges, are never touched, even for a checked reviewer (no structural row/column deletion is performed, for safety). Check such tables in Word directly, or use <a href="../docx-shodaku/">the tool that accepts all tracked changes at once</a>.</p>
+    <h3>Q. I want to see who changed what before deciding — is there a tool for that?</h3>
+    <p>A. Yes — <a href="../docx-rireki/">list Word's tracked changes with per-author and per-date counts, exportable as CSV</a>, then come back here to pick which reviewers to accept or reject.</p>
+    <h3>Q. Is my original file modified?</h3>
+    <p>A. No. The file you load is only ever held in your browser's memory; the result is downloaded as a new file ("_accepted" or "_rejected" appended to the name). Your original file is never overwritten.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, analyzed and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻す</a> — 校閲者を区別せず、全員の変更をまとめて確定・元に戻したいときはこちら。</li>
+      <li><a href="../docx-rireki/">Wordの変更履歴を一覧抽出してExcelで確認</a> — 承諾・却下する前に、作成者別・日付別の件数と内容をCSVで確認したいときに。</li>
+      <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a> — 承諾する前に、記録された校閲者名を区別を残したまま置き換えたいときに。</li>
+      <li><a href="../docx-hikaku/">2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成</a> — 比較結果を変更履歴として新しく作ってから、このツールで校閲者を選んで承諾したいときに。</li>
+      <li><a href="../docx-comment/">散らばったWordのコメントを全部一覧に（返信・解決済みも）</a> — 変更履歴とは別の仕組みのコメントを一覧・CSV書き出し。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。この他のツールへのリンクも。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files at once</a> — When you don't need to distinguish reviewers and just want everything accepted or reverted together.</li>
+      <li><a href="../docx-rireki/">List Word tracked changes in date order, export as CSV</a> — Check per-author and per-date counts and content before deciding who to accept or reject here.</li>
+      <li><a href="../docx-kouetsusha/">Rename or anonymize reviewer names in Word's tracked changes &amp; comments</a> — Before accepting, rename the recorded reviewers while keeping them distinguishable.</li>
+      <li><a href="../docx-hikaku/">Compare two Word files and get the diff back as tracked changes</a> — Build the tracked changes themselves first, then pick which reviewer's changes to accept here.</li>
+      <li><a href="../docx-comment/">List every comment scattered across a Word document (incl. replies/resolved)</a> — A separate mechanism from tracked changes — list and export comments as CSV.</li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to this and other tools.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Wordの「特定のユーザー」フィルターと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"Wordは校閲者を絞り込んで表示はできますが、反映は表示されている変更を1件ずつ、1ファイルずつしかできません。複数ファイルをまたいで選んだ校閲者の変更だけをまとめて反映することはできません。"}},
+    {"@type":"Question","name":"チェックしなかった校閲者の変更はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"変更履歴としてそのままファイルに残り、承諾も却下もされません。"}},
+    {"@type":"Question","name":"承諾・却下は具体的に何をしますか？","acceptedAnswer":{"@type":"Answer","text":"選んだ校閲者による挿入・削除・移動を確定（却下の場合は取り消し）し、書式変更の記録は履歴だけを消します。本文・ヘッダー・フッター・脚注・文末脚注が対象です。"}},
+    {"@type":"Question","name":"移動の目印や表の行・列・セル結合の履歴はどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"移動の目印は常にそのまま残し、表の行・列の挿入・削除やセルの結合の履歴は安全のため対象外です。"}},
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。結果は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-suushiki/.../docx-shodaku (no external libraries;
+   only standard browser APIs: DecompressionStream/CompressionStream/
+   TextDecoder/TextEncoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   XML entity decode (attribute values only — simple, no tag nesting).
+   ===================================================================== */
+function decodeXmlEntitiesSimple(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function getAttrLocal(openText, attrLocal){
+  var re=new RegExp("(?:^|\\s)(?:[A-Za-z0-9_]+:)?"+attrLocal+"\\s*=\\s*\"([^\"]*)\"");
+  var m=re.exec(openText);
+  return m? decodeXmlEntitiesSimple(m[1]) : null;
+}
+
+/* =====================================================================
+   Generic XML -> node tree -> string (same approach as docx-shodaku).
+   Needed because accepting/rejecting a change for just the selected
+   reviewers means dropping an element's tags but keeping its children
+   ("unwrap"), dropping the element and everything inside ("delete"),
+   or leaving it completely untouched ("pass" — used for every change
+   by a reviewer the user did not check), arbitrarily nested.
+   ===================================================================== */
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=xml.slice(vs,i);
+    i++;
+  }
+}
+function parseXmlNodes(xml){
+  var i=0, n=xml.length;
+  function parseList(){
+    var nodes=[];
+    while(i<n){
+      if(xml[i]==="<"){
+        if(xml.slice(i,i+4)==="<!--"){
+          var end=xml.indexOf("-->",i+4); end = end===-1? n : end+3;
+          nodes.push({t:"raw",s:xml.slice(i,end)}); i=end; continue;
+        }
+        if(xml.slice(i,i+9)==="<![CDATA["){
+          var end2=xml.indexOf("]]>",i+9); end2 = end2===-1? n : end2+3;
+          nodes.push({t:"raw",s:xml.slice(i,end2)}); i=end2; continue;
+        }
+        if(xml.slice(i,i+2)==="<?"){
+          var end3=xml.indexOf("?>",i+2); end3 = end3===-1? n : end3+2;
+          nodes.push({t:"raw",s:xml.slice(i,end3)}); i=end3; continue;
+        }
+        if(xml.slice(i,i+2)==="</"){
+          return nodes; /* caller consumes the matching close tag */
+        }
+        var tagStart=i, j=i+1;
+        while(j<n && !/[\s/>]/.test(xml[j])) j++;
+        var tagName=xml.slice(i+1,j);
+        var open=parseOpenTag(xml, i+1+tagName.length);
+        var openText=xml.slice(tagStart, open.end);
+        i=open.end;
+        if(open.selfClose){
+          nodes.push({t:"el",name:tagName,openText:openText,selfClose:true,children:[]});
+        } else {
+          var children=parseList();
+          var closeTag="</"+tagName+">";
+          if(xml.slice(i,i+closeTag.length)===closeTag){ i+=closeTag.length; }
+          else { var gt=xml.indexOf(">",i); i = gt===-1? n : gt+1; }
+          nodes.push({t:"el",name:tagName,openText:openText,selfClose:false,children:children});
+        }
+        continue;
+      } else {
+        var ts=i;
+        while(i<n && xml[i]!=="<") i++;
+        nodes.push({t:"text",s:xml.slice(ts,i)});
+      }
+    }
+    return nodes;
+  }
+  return parseList();
+}
+function localName(name){ var p=name.indexOf(":"); return p===-1?name:name.slice(p+1); }
+/* Classification, aware of w:author (unlike docx-shodaku, which treats every
+   reviewer the same). A change by a reviewer NOT in opts.selectedAuthors is
+   always "pass" (left exactly as-is, still an active tracked change) —
+   regardless of accept/reject mode. Move-range bookmarks and anything else
+   this tool doesn't specifically target are always "pass" too (documented
+   in the page's FAQ: left in place, no effect on display or behavior). */
+function classifyNode(name, openText, opts){
+  var local=localName(name);
+  var reject=opts.mode==="reject";
+  var isRevisionEl = local==="ins"||local==="del"||local==="moveFrom"||local==="moveTo"
+    || /PrChange$/.test(local) || local==="tblGridChange";
+  if(!isRevisionEl) return "pass";
+  var author=getAttrLocal(openText,"author");
+  if(author===null) author="";
+  if(!opts.selectedAuthors[author]) return "pass";
+  if(local==="ins" || local==="moveTo") return reject?"delete":"unwrap";
+  if(local==="del" || local==="moveFrom") return reject?"unwrap":"delete";
+  return "delete"; /* *PrChange / tblGridChange: history-only, always dropped once this reviewer is selected */
+}
+function serializeNodes(nodes, opts){
+  var out=[];
+  for(var k=0;k<nodes.length;k++){
+    var nd=nodes[k];
+    if(nd.t==="text" || nd.t==="raw"){ out.push(nd.s); continue; }
+    var action=classifyNode(nd.name, nd.openText, opts);
+    if(action==="delete"){ continue; }
+    var childStr=serializeNodes(nd.children, opts);
+    if(action==="unwrap"){ out.push(childStr); continue; }
+    out.push(nd.openText, childStr);
+    if(!nd.selfClose) out.push("</"+nd.name+">");
+  }
+  return out.join("");
+}
+
+/* =====================================================================
+   Per-reviewer scan (cheap regex scan for the file list / author panel —
+   counts only; the actual accept/reject pass above does a full tree walk).
+   ===================================================================== */
+var DOCX_REVISION_FILE_RE=/^word\/(document|header\d+|footer\d+|footnotes|endnotes)\.xml$/i;
+var REV_TAG_RE=/<(?:[A-Za-z0-9_]+:)?(ins|del|moveFrom|moveTo|pPrChange|rPrChange|tblPrChange|tblCellPrChange|sectPrChange|tblGridChange)\b([^>]*)>/g;
+function scanAuthorsInXml(xml, agg){
+  var m;
+  REV_TAG_RE.lastIndex=0;
+  while((m=REV_TAG_RE.exec(xml))){
+    var tag=m[1], attrsText=m[2];
+    var am=/(?:^|\s)(?:[A-Za-z0-9_]+:)?author\s*=\s*"([^"]*)"/.exec(attrsText);
+    var author = am? decodeXmlEntitiesSimple(am[1]) : "";
+    if(!agg[author]) agg[author]={ins:0,del:0,move:0,prchange:0};
+    if(tag==="ins") agg[author].ins++;
+    else if(tag==="del") agg[author].del++;
+    else if(tag==="moveFrom"||tag==="moveTo") agg[author].move++;
+    else agg[author].prchange++;
+  }
+}
+function inspectDocx(entries){
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var names=entries.map(function(e){return e.name});
+  if(names.indexOf("word/document.xml")===-1) return null;
+  var dec=new TextDecoder("utf-8");
+  var targetFiles=names.filter(function(n){return DOCX_REVISION_FILE_RE.test(n)});
+  var agg={};
+  targetFiles.forEach(function(n){ scanAuthorsInXml(dec.decode(byName[n].bytes), agg); });
+  return {targetFiles:targetFiles, agg:agg, hasRevisions:Object.keys(agg).length>0};
+}
+function countOf(c){ return c.ins+c.del+c.move+c.prchange; }
+
+function acceptChanges(entries, opts){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  return entries.map(function(e){
+    if(!DOCX_REVISION_FILE_RE.test(e.name)) return e;
+    var xml=dec.decode(e.bytes);
+    var nodes=parseXmlNodes(xml);
+    var newXml=serializeNodes(nodes,{selectedAuthors:opts.selectedAuthors,mode:opts.mode});
+    return {name:e.name, bytes:enc.encode(newXml)};
+  });
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+var T={
+ ja:{
+  title:"変更履歴を校閲者ごとに選んで一括承諾・却下",
+  sub:"Wordの校閲タブで「特定のユーザー」の変更だけを表示しても、反映できるのは1件ずつ・1ファイルずつです。複数のWord(.docx)ファイルを読み込み、校閲者ごとの変更件数を一覧表示して、承諾・却下したい校閲者だけをチェックで選べば、選んだ人の変更だけをまとめて反映できます。選ばなかった校閲者の変更履歴は、そのまま変更履歴として残ります（例：社内レビュアーの変更だけ先に確定し、外部レビュアーの提案はあとで検討する）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
+  dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
+  authorHeading:"校閲者を選ぶ",
+  authorHint:"チェックした校閲者の変更だけが、下の「処理方法」に従って反映されます。チェックしなかった校閲者の変更履歴は、そのまま残ります。",
+  selAllBtn:"すべて選択",selNoneBtn:"選択解除",
+  unknownAuthor:"（校閲者名なし）",
+  authorCountFmt:function(n){return n+"件"},
+  noAuthorsYet:"ファイルを読み込むと、ここに校閲者の一覧が表示されます。",
+  modeSectionTitle:"処理方法（選んだ校閲者のみに適用）",
+  modeAcceptLabel:"承諾する（選んだ人の変更を反映）",
+  modeRejectLabel:"却下する（選んだ人の変更を取り消す）",
+  modeHint:"これから書き出すすべてのファイルに同じ設定が使われます。あとから校閲者・処理方法を切り替えても構いません。",
+  listHeading:"読み込んだファイル",
+  kChanges:"変更履歴",
+  changesDetail:function(sel,total){return "対象（選んだ校閲者）"+sel+"件／残す（他の校閲者）"+(total-sel)+"件"},
+  noneChanges:"（変更履歴なし）",
+  needSelect:"校閲者を1人以上選んでください",
+  buildBtnAccept:"承諾して書き出す",buildBtnReject:"却下して書き出す",buildBtnBusy:"書き出し中…",
+  doneMsg:"ダウンロードしました：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  loadingLabel:"読み込み中…",removeLabel:"削除",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"Accept or reject tracked changes, chosen by reviewer — leaving everyone else's untouched",
+  sub:"Filtering Word's Review tab down to \"Specific People\" still only lets you accept the visible changes one at a time, one document at a time. Load multiple Word (.docx) files, see how many changes each reviewer made, and check just the reviewers you want to accept or reject. Everyone else's changes stay exactly as active tracked changes (for example: finalize your in-house reviewers' edits now, and leave an outside reviewer's suggestions for later). Process multiple files at once; files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
+  dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
+  authorHeading:"Choose reviewers",
+  authorHint:"Only the checked reviewers' changes are affected, according to the mode below. Unchecked reviewers' tracked changes are left exactly as they are.",
+  selAllBtn:"Select all",selNoneBtn:"Clear selection",
+  unknownAuthor:"(no reviewer name)",
+  authorCountFmt:function(n){return n+(n===1?" change":" changes")},
+  noAuthorsYet:"The reviewer list will appear here once you load a file.",
+  modeSectionTitle:"What to do (applies only to checked reviewers)",
+  modeAcceptLabel:"Accept (apply the checked reviewers' changes)",
+  modeRejectLabel:"Reject (undo the checked reviewers' changes)",
+  modeHint:"The same setting is used for every file you build from here on. You can change the reviewers or mode at any time.",
+  listHeading:"Loaded files",
+  kChanges:"Tracked changes",
+  changesDetail:function(sel,total){return "targeted (checked reviewers): "+sel+" / left as-is (other reviewers): "+(total-sel)},
+  noneChanges:"(no tracked changes)",
+  needSelect:"Check at least one reviewer first",
+  buildBtnAccept:"Accept & build",buildBtnReject:"Reject & build",buildBtnBusy:"Building…",
+  doneMsg:"Downloaded: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  loadingLabel:"Loading…",removeLabel:"Remove",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[]; // {id,name,size,loading,error,info,entries}
+var seq=0;
+var mode="accept"; // applies to checked reviewers only
+var authorSelected={}; // authorName (""=unknown) -> true if checked
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function mergedAuthorTotals(){
+  var totals={};
+  files.forEach(function(f){
+    if(f.loading||f.error||!f.info) return;
+    var agg=f.info.agg;
+    for(var a in agg){
+      if(!totals[a]) totals[a]={ins:0,del:0,move:0,prchange:0};
+      totals[a].ins+=agg[a].ins; totals[a].del+=agg[a].del; totals[a].move+=agg[a].move; totals[a].prchange+=agg[a].prchange;
+    }
+  });
+  return totals;
+}
+
+function addFiles(fileList){
+  Array.prototype.slice.call(fileList).forEach(function(file){
+    var id=++seq;
+    var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,outBytes:null,outName:"",building:false};
+    files.push(rec);
+    render();
+    (async function(){
+      try{
+        var buf=await file.arrayBuffer();
+        var entries=await unzipAllEntries(new Uint8Array(buf));
+        var info=inspectDocx(entries);
+        if(!info) throw new Error("NOT_DOCX");
+        rec.loading=false; rec.entries=entries; rec.info=info;
+      }catch(e){
+        rec.loading=false; rec.error=T[lang].errBad;
+      }
+      render();
+    })();
+  });
+}
+function removeFile(id){ files=files.filter(function(r){return r.id!==id}); render(); }
+
+async function buildOne(rec){
+  rec.building=true; render();
+  try{
+    var outEntries=acceptChanges(rec.entries,{selectedAuthors:authorSelected,mode:mode});
+    var outBytes=await buildZip(outEntries);
+    var dot=rec.name.lastIndexOf(".");
+    var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
+    var suffix=mode==="reject"?(lang==="ja"?"_却下済み":"_rejected"):(lang==="ja"?"_承諾済み":"_accepted");
+    var outName=base+suffix+ext;
+    var blob=new Blob([outBytes],{type:"application/octet-stream"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    rec.outName=outName;
+  }catch(e){
+    rec.error=T[lang].errBad;
+  }
+  rec.building=false; render();
+}
+
+function anySelected(){ for(var a in authorSelected) if(authorSelected[a]) return true; return false; }
+
+function renderAuthorPanel(){
+  var totals=mergedAuthorTotals();
+  var names=Object.keys(totals);
+  $("authorSec").style.display = names.length? "block" : "none";
+  if(!names.length) return;
+  names.sort(function(a,b){ return countOf(totals[b])-countOf(totals[a]); });
+  var t=T[lang];
+  var h="";
+  names.forEach(function(a){
+    var label=a===""? t.unknownAuthor : a;
+    var checked=!!authorSelected[a];
+    h+='<div class="authorRow"><label>'
+      +'<input type="checkbox" data-author="'+esc(a)+'" '+(checked?"checked":"")+'>'
+      +'<span class="aName">'+esc(label)+'</span></label>'
+      +'<span class="aCount">'+esc(t.authorCountFmt(countOf(totals[a])))+'</span></div>';
+  });
+  $("authorGrid").innerHTML=h;
+}
+
+function fileCardHtml(rec){
+  var t=T[lang];
+  if(rec.loading) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+t.loadingLabel+'</span></div></div>';
+  if(rec.error) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div><p class="errBox">'+t.errBad+'</p></div>';
+  var info=rec.info;
+  var agg=info.agg, total=0, sel=0;
+  for(var a in agg){ var c=countOf(agg[a]); total+=c; if(authorSelected[a]) sel+=c; }
+  var changesLabel=info.hasRevisions? t.changesDetail(sel,total) : "";
+  var selectedNow=anySelected();
+  var html='<div class="fileCard">'
+    +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
+    +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div>'
+    +'<div class="detectBox">'
+    +'<div class="row"><span class="k">'+t.kChanges+'：</span><span class="'+(changesLabel?'v':'v empty')+'">'+(changesLabel?esc(changesLabel):t.noneChanges)+'</span></div>'
+    +'</div>'
+    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+((rec.building||!info.hasRevisions||!selectedNow)?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:(mode==="reject"?t.buildBtnReject:t.buildBtnAccept))+'</button>'
+    +(info.hasRevisions&&!selectedNow?' <span class="hint">'+esc(t.needSelect)+'</span>':'')
+    +'</p>'
+    +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
+    +'</div>';
+  return html;
+}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  renderAuthorPanel();
+  $("listSec").style.display=files.length?"block":"none";
+  $("fileList").innerHTML=files.map(fileCardHtml).join("");
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined && typeof t[k]==="string") el.textContent=t[k];
+  });
+}
+
+document.addEventListener("click",function(e){
+  var rm=e.target.getAttribute && e.target.getAttribute("data-remove");
+  if(rm){ removeFile(parseInt(rm,10)); return; }
+  var bd=e.target.getAttribute && e.target.getAttribute("data-build");
+  if(bd){ var rec=files.filter(function(r){return r.id===parseInt(bd,10)})[0]; if(rec) buildOne(rec); return; }
+  if(e.target.id==="selAllBtn"){ var tot=mergedAuthorTotals(); for(var a in tot) authorSelected[a]=true; render(); return; }
+  if(e.target.id==="selNoneBtn"){ authorSelected={}; render(); return; }
+});
+document.addEventListener("change",function(e){
+  var author=e.target.getAttribute && e.target.getAttribute("data-author");
+  if(author!==null && author!==undefined){ authorSelected[author]=e.target.checked; render(); return; }
+  if(e.target.name==="mode"){ mode=e.target.value==="reject"?"reject":"accept"; render(); }
+});
+
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){ fi.click(); });
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+fi.addEventListener("change",function(){ if(fi.files.length) addFiles(fi.files); fi.value=""; });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
