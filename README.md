@@ -27,7 +27,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化：区別を残したまま社外に渡す](https://tenohira-tools.github.io/docx-kouetsusha/)
 - [Wordの文字数カウントは1ファイルずつ：複数ファイルの文字数を一括集計（原稿用紙換算も）](https://tenohira-tools.github.io/docx-mojisu/)
 - [「Wordファイルが重い」原因を診断：ファイル内訳チェッカー（画像・フォント埋め込み・トリミング残存データ）](https://tenohira-tools.github.io/docx-omoi/)
-- [Wordの変更履歴を日付順の一覧に・誰が何を変更したかCSV書き出し](https://tenohira-tools.github.io/docx-rireki/)
+- [Wordの変更履歴を一覧抽出してExcelで確認：作成者別・日付別に集計](https://tenohira-tools.github.io/docx-rireki/)
 - [複数のWordファイルの変更履歴（校閲）を一括で確定・反映／元に戻す：挿入・削除・移動の承諾・取り消し](https://tenohira-tools.github.io/docx-shodaku/)
 - [エクセルが重い・保存できない・エラーが出るときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/excel-trouble/)
 - [CSV・Excelの日付が45123や20240102になった時の一括修正ツール](https://tenohira-tools.github.io/hizuke-modosu/)
