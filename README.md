@@ -12,7 +12,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 
 <!-- tools:start -->
 - [JSON・YAML・TOML 相互変換エディタ（3形式をリアルタイム同期）](https://tenohira-tools.github.io/config-convert/)
-- [ExcelでCSVが文字化けする：文字コード変換ツール（Shift_JIS・EUC-JP→UTF-8、複数ファイルZIP一括変換）](https://tenohira-tools.github.io/csv-fix/)
+- [ExcelでCSVが文字化けする：文字コード変換ツール（Shift_JIS⇔UTF-8変換・機種依存文字チェック・複数ファイルZIP一括）](https://tenohira-tools.github.io/csv-fix/)
 - [CSVを列の値ごとに自動分割（グループ分割）](https://tenohira-tools.github.io/csv-group-split/)
 - [名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール](https://tenohira-tools.github.io/csv-jufuku-toitsu/)
 - [CSVのセル内改行で行がずれる・列が崩れるときの削除・置換ツール](https://tenohira-tools.github.io/csv-kaigyo/)
