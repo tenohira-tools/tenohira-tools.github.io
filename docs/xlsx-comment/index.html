@@ -119,6 +119,7 @@ html[lang=en] .en-only{display:block}
     <label id="fileFilterLabel" style="display:none"><span data-i="filterFile">ファイル：</span><select id="fileFilter"></select></label>
     <label><span data-i="filterSheet">シート：</span><select id="sheetFilter"></select></label>
     <label><span data-i="filterType">種類：</span><select id="typeFilter"></select></label>
+    <label><span data-i="filterAuthor">投稿者：</span><select id="authorFilter"></select></label>
     <label><input type="text" id="searchBox" data-i-ph="searchPh"></label>
   </div>
 </section>
@@ -139,7 +140,7 @@ html[lang=en] .en-only{display:block}
     <ol>
       <li>上の枠にExcel（.xlsx/.xlsm）ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル・複数シートも自動でまとめて読み込みます）。</li>
       <li>集計欄で、コメント・メモの総数と内訳（メモ／コメント／返信／解決済み）を確認します。</li>
-      <li>絞り込みで、特定のファイル・シート・種類に絞って一覧を確認します。</li>
+      <li>絞り込みで、特定のファイル・シート・種類・投稿者に絞って一覧を確認します（投稿者は件数の多い順に並びます）。</li>
       <li>必要な一覧を「CSVでダウンロード」で保存するか、「この一覧を印刷」でそのまま印刷します（絞り込んだ内容がそのまま反映されます）。</li>
     </ol>
     <h3>Q. 「メモ」と「コメント」は何が違いますか？</h3>
@@ -151,7 +152,7 @@ html[lang=en] .en-only{display:block}
     <h3>Q. 投稿者名や日時が空欄になることがあります</h3>
     <p>A. 投稿者情報が本来あるはずの場所（スレッド形式コメントの場合は社内のユーザー情報）に見つからない場合や、ファイルの保存元のアプリによって日時が記録されていない場合に空欄になります。本文はそのまま表示されます。</p>
     <h3>Q. コメント・メモを削除したい場合は？</h3>
-    <p>A. このツールは一覧表示とCSV出力・印刷専用で、ファイルの書き換えは行いません。社外にファイルを渡す前に投稿者名だけを消したい場合は、<a href="../sakusha-kesu/">作成者・最終更新者・コメント投稿者名を消すツール</a>をお使いください（コメント本文自体は残ります）。</p>
+    <p>A. このツールは一覧表示とCSV出力・印刷専用で、ファイルの書き換えは行いません。投稿者の絞り込みで誰のコメント・メモが残っているか確認したうえで、社外にファイルを渡す前に投稿者名だけを消したい場合は、<a href="../sakusha-kesu/">作成者・最終更新者・コメント投稿者名を消すツール</a>をお使いください（コメント本文自体は残ります）。</p>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
     <h3>Q. 対応しているファイル形式は？</h3>
@@ -166,7 +167,7 @@ html[lang=en] .en-only{display:block}
     <ol>
       <li>Drag and drop Excel (.xlsx/.xlsm) files into the box above, or click it to choose one or more (every sheet in every file is scanned automatically).</li>
       <li>Check the summary panel for the total count and the breakdown (notes / comments / replies / resolved).</li>
-      <li>Use the filters to narrow the list down to one file, one sheet, or one type.</li>
+      <li>Use the filters to narrow the list down to one file, sheet, type, or author (authors are listed most-frequent first).</li>
       <li>Click "Download as CSV" to save the list, or "Print this list" to print it directly — both reflect the current filters.</li>
     </ol>
     <h3>Q. What's the difference between a "note" and a "comment"?</h3>
@@ -178,7 +179,7 @@ html[lang=en] .en-only{display:block}
     <h3>Q. Why are some author names or dates blank?</h3>
     <p>A. This happens when the author information that should be stored for a threaded comment isn't found, or when the application that saved the file didn't record a timestamp. The comment text itself is still shown.</p>
     <h3>Q. I want to delete comments or notes — can this tool do that?</h3>
-    <p>A. No — this tool only lists, exports and prints; it never rewrites your file. To strip just the author names before sending a file outside your company, see the <a href="../sakusha-kesu/">creator/author name remover</a> (the comment text itself stays).</p>
+    <p>A. No — this tool only lists, exports and prints; it never rewrites your file. Filter by author first to see who is still named in the file, then, to strip just the author names before sending a file outside your company, see the <a href="../sakusha-kesu/">creator/author name remover</a> (the comment text itself stays).</p>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read and analyzed inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
     <h3>Q. Which file formats are supported?</h3>
@@ -528,9 +529,9 @@ var T={
   statsHint:"「メモ」は昔からある形式のコメント、「コメント」は最近の「スレッド形式」です（返信・解決済みの状態を保持できます）。どちらも全シートから抜き出して合計しています。",
   statTotal:"合計",statMemo:"メモ（旧形式）",statThread:"コメント（返信を含む）",statResolved:"解決済みスレッド",
   filterHeading:"絞り込み",
-  filterFile:"ファイル：",filterSheet:"シート：",filterType:"種類：",
+  filterFile:"ファイル：",filterSheet:"シート：",filterType:"種類：",filterAuthor:"投稿者：",
   searchPh:"セル・投稿者・本文を検索",
-  allOption:"すべて",typeMemo:"メモ",typeThreadRoot:"コメント",typeReply:"返信",
+  allOption:"すべて",typeMemo:"メモ",typeThreadRoot:"コメント",typeReply:"返信",authorUnknown:"（投稿者不明）",
   resultHeading:"コメント・メモの一覧",
   downloadBtn:"この一覧をCSVでダウンロード",
   printBtn:"この一覧を印刷",
@@ -552,9 +553,9 @@ var T={
   statsHint:"\"Note\" is the classic comment format; \"comment\" is the newer threaded format (replies and a resolved state). Both are counted across every sheet.",
   statTotal:"Total",statMemo:"Notes (legacy)",statThread:"Comments (incl. replies)",statResolved:"Resolved threads",
   filterHeading:"Filters",
-  filterFile:"File:",filterSheet:"Sheet:",filterType:"Type:",
+  filterFile:"File:",filterSheet:"Sheet:",filterType:"Type:",filterAuthor:"Author:",
   searchPh:"Search cell / author / text",
-  allOption:"All",typeMemo:"Note",typeThreadRoot:"Comment",typeReply:"Reply",
+  allOption:"All",typeMemo:"Note",typeThreadRoot:"Comment",typeReply:"Reply",authorUnknown:"(unknown author)",
   resultHeading:"Comments / notes",
   downloadBtn:"Download this list as CSV",
   printBtn:"Print this list",
@@ -571,11 +572,13 @@ var T={
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={files:[], nextId:1, fileFilter:"", sheetFilter:"", typeFilter:"", search:""};
+var state={files:[], nextId:1, fileFilter:"", sheetFilter:"", typeFilter:"", authorFilter:"", search:""};
 var MAX_RENDER=1000;
 
 function escTrunc(s,max){ s=String(s); max=max||200; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
 
+var EMPTY_AUTHOR_KEY="empty-author";
+function authorKey(r){ return r.author?r.author:EMPTY_AUTHOR_KEY; }
 function rowTypeKey(r){ return r.isReply?"reply":(r.kind==="memo"?"memo":"thread"); }
 function rowTypeLabel(r){
   if(r.isReply) return T[lang].typeReply;
@@ -611,6 +614,7 @@ function filteredRows(){
     if(s.fileFilter && String(r.fileId)!==s.fileFilter) return false;
     if(s.sheetFilter && r.sheet!==s.sheetFilter) return false;
     if(s.typeFilter && rowTypeKey(r)!==s.typeFilter) return false;
+    if(s.authorFilter && authorKey(r)!==s.authorFilter) return false;
     if(needle){
       var hay=(r.ref+" "+(r.author||"")+" "+(r.text||"")).toLowerCase();
       if(hay.indexOf(needle)===-1) return false;
@@ -676,6 +680,26 @@ function renderFilterOptions(){
   $("typeFilter").innerHTML=th;
   $("typeFilter").value=["memo","thread","reply"].indexOf(curType)!==-1?curType:"";
   state.typeFilter=$("typeFilter").value;
+
+  var authorCount={}, authorOrder=[];
+  all.forEach(function(r){
+    if(state.fileFilter && String(r.fileId)!==state.fileFilter) return;
+    if(state.sheetFilter && r.sheet!==state.sheetFilter) return;
+    if(state.typeFilter && rowTypeKey(r)!==state.typeFilter) return;
+    var k=authorKey(r);
+    if(authorCount[k]===undefined){ authorCount[k]=0; authorOrder.push(k); }
+    authorCount[k]++;
+  });
+  authorOrder.sort(function(a,b){ return authorCount[b]-authorCount[a]; });
+  var curAuthor=$("authorFilter").value;
+  var ah="<option value=''>"+esc(T[lang].allOption)+"</option>";
+  authorOrder.forEach(function(k){
+    var label=(k===EMPTY_AUTHOR_KEY?T[lang].authorUnknown:k)+"（"+authorCount[k]+"）";
+    ah+="<option value='"+esc(k)+"'>"+esc(label)+"</option>";
+  });
+  $("authorFilter").innerHTML=ah;
+  $("authorFilter").value=authorOrder.indexOf(curAuthor)!==-1?curAuthor:"";
+  state.authorFilter=$("authorFilter").value;
 }
 
 function renderResult(rows){
@@ -740,8 +764,9 @@ dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.pr
 $("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
 
 $("fileFilter").addEventListener("change",function(){ state.fileFilter=this.value; renderFilterOptions(); renderResult(filteredRows()); });
-$("sheetFilter").addEventListener("change",function(){ state.sheetFilter=this.value; renderResult(filteredRows()); });
-$("typeFilter").addEventListener("change",function(){ state.typeFilter=this.value; renderResult(filteredRows()); });
+$("sheetFilter").addEventListener("change",function(){ state.sheetFilter=this.value; renderFilterOptions(); renderResult(filteredRows()); });
+$("typeFilter").addEventListener("change",function(){ state.typeFilter=this.value; renderFilterOptions(); renderResult(filteredRows()); });
+$("authorFilter").addEventListener("change",function(){ state.authorFilter=this.value; renderResult(filteredRows()); });
 $("searchBox").addEventListener("input",function(){ state.search=this.value; renderResult(filteredRows()); });
 
 $("downloadBtn").addEventListener("click",function(){
