@@ -1062,3 +1062,9 @@
 - 見送り：backlog6番pptx-commentは着手前調査で、現行PowerPointの既定形式「スレッド形式コメント」が旧形式と別スキーマで仕様公開が薄く安全に実装できないと判明したため見送り（詳細はbacklog.md）。
 - 検証：python-docx+zipfileで校閲者違いの挿入・削除・書式変更記録を注入したフィクスチャをPlaywrightで操作し、選んだ校閲者のみ反映され他は無変更であることをzipfile再読込・soffice変換で確認。校閲者名なし・0件ファイル・複数ファイル・削除もPlaywrightで確認、ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：docx-kouetsusha-shodakuの利用有無を確認。backlogは改善5件のみ（直近解禁日12-15）、12-15以降に上から順に確認する。
+
+## 2026-12-15（改善：csv-fixのtitle検索語寄せ）
+- 計測：累計32→33（+1）。docx-shodaku4→5（+1、継続）、他は変化なし。点検不備なし（83パス全て成功、health.md83ページ問題0、昨日のdocx-hikaku404は解消済み）。
+- やったこと：backlog4番（解禁日12-15）を実施。csv-fixのdescriptionは12-08時点でUTF-8→Shift_JIS変換・機種依存文字チェックに対応済みだったが、titleのみ未反映だったため追加。
+- 検証：HTMLParserで構文確認、grepでtitle文言が他ページ・docs/index.html・csv-troubleの説明文と重複・矛盾しないことを確認。匿名性grep・計測タグ確認済み。
+- 次回：csv-fixの検索語変化後の反応を確認。backlogは改善3件（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため飛ばして確認）。
