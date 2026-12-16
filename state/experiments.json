@@ -4883,6 +4883,35 @@
           "note": "30日判定まで継続。"
         }
       ]
+    },
+    {
+      "slug": "docx-kikan-shodaku",
+      "title": "Wordの変更履歴を日付（期間）で絞り込んで一括承諾・却下",
+      "url": "https://tenohira-tools.github.io/docx-kikan-shodaku/",
+      "published": "2026-12-16",
+      "status": "継続",
+      "lang": [
+        "ja",
+        "en"
+      ],
+      "source": "backlog外・確認検索2件で新規補充（backlog改善4件は全て解禁日前のため対象外）",
+      "why": "Word自体には変更履歴を日付の範囲で絞り込んで反映する機能が無く、確認検索2件でも日付・期間で絞り込んで一括承諾・却下できる無料ブラウザツールは見当たらないことを確認（校閲者での絞り込みはできても日付では1件ずつ、商用SDKのApryseは日付フィルタがあるが有料・要開発）。docx-kouetsusha-shodakuのXML木構造ウォーカー（w:authorでのフィルタ）をw:dateでのフィルタに置き換えるだけで、classifyNode以降のロジックはほぼそのまま再利用できた。",
+      "metrics": [
+        {
+          "date": "2026-12-16T20:30:00Z",
+          "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+        }
+      ],
+      "notes": "docx-kouetsusha-shodakuのauthor集計（scanAuthorsInXml）をdate集計（scanDatesInXml、w:dateの先頭10文字をYYYY-MM-DD形式でのみ日単位バケット化、不正形式・欠落は「日付なし」扱い）に置き換えて再利用。Node.js単体テスト（dayOfの境界値、classifyNodeのin-range/out-of-range/no-date/includeNoDateの各分岐）→Pythonのzipfileでw:ins/w:del/w:rPrChangeを3日分＋日付なし1件注入したフィクスチャをNode.jsで直接実行する統合テスト（期間内のみ確定・却下され期間外と日付なしはpassのまま残ることを確認、buildZip→unzipの往復でバイト一致も確認）→python-docxで再読込して文書が壊れていないことを確認→Playwright（ja/en・390/1280px）で日付一覧の表示・範囲を狭めた時のハイライト変化・対象件数表示・ダウンロード内容（python-docxで再読込・該当日のみ確定/他日は変更履歴のまま）・言語切替・横スクロール無しを確認。実装当初、開始日/終了日のinput要素を<label data-i=\"startLabel\">開始日<input...></label>のように子要素ごとdata-iの対象にしてしまい、render()のtextContent書き換えでinput要素が消える不具合をPlaywrightの初回実行（dateGridが埋まらずタイムアウト）で発見・修正（2026-11-15の気づきと同種）。docx-shodaku・docx-rireki・docx-kouetsusha・docx-hikaku・docx-kouetsusha-shodaku・office-troubleと双方向リンク（grepで確認）。",
+      "reviews": [
+        {
+          "date": "2026-12-16",
+          "views_this_week": 0,
+          "views_total": 0,
+          "class": "閲覧0（公開直後・判定前）",
+          "note": "30日判定まで継続。"
+        }
+      ]
     }
   ],
   "review_summary_2026-10-24": {

@@ -1080,3 +1080,9 @@
 - やったこと：backlog改善4件は全て解禁日前（12-17・12-18）のため対象外。閲覧あり・週1回ルール対象外のxlsx-ketsugoに、既存buildZip（xlsx内部再構築用）を外側ZIPにも流用し、2件以上のファイル追加時に「CSVをまとめてZIP」「xlsxをまとめてZIP」ボタンを追加。xlsx書き出しに失敗したファイルはスキップし件数を表示。docs/index.htmlの説明文にもZIP対応を追記。
 - 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認、node --checkでJS構文確認。openpyxlで結合セル入りxlsxを2件作成し、Playwright（ja/en・390/1280px）でアップロード→両ZIPボタンのダウンロードを取得、CSVの中身とxlsx再読込（openpyxl、結合解除・値充填を確認）、ファイルが1件に減るとボタンが隠れることを確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：xlsx-ketsugoのZIP機能の利用有無を確認。backlogは改善4件のまま（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして確認）。
+
+## 2026-12-16（新規・同日2回目：docx-kikan-shodaku）
+- 計測：累計33（変化なし、本日17:10Z取得から変化なし）。点検不備なし（85パス全て成功、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog改善4件は全て解禁日前のため対象外。確認検索2件で、Word自体には変更履歴を日付の範囲で絞り込む機能が無く、無料ブラウザツールも見当たらないことを確認し、日付（期間）を指定して一括承諾・却下するツール（docx-kikan-shodaku）を公開。docx-kouetsusha-shodakuのw:author絞り込みエンジンをw:date絞り込みに置き換えて流用。docx-shodaku・docx-rireki・docx-kouetsusha・docx-hikaku・docx-kouetsusha-shodaku・office-troubleと双方向リンク、docs/index.htmlにも追加。
+- 検証：Node.js単体テスト（dayOfの境界値、classifyNodeの範囲内外・日付なし分岐）、Pythonのzipfileで3日分＋日付なし1件を注入したフィクスチャで統合テスト（対象日のみ確定・却下、他は変更履歴のまま残ることを確認、buildZip往復でバイト一致、python-docxで再読込OK）、Playwright（ja/en・390/1280px）で日付一覧・範囲変更・ダウンロード内容・言語切替・横スクロール無しを確認。開始日/終了日inputを子要素ごとdata-i対象にしてrender()で消える不具合を初回実行で発見・修正。
+- 次回：docx-kikan-shodakuの閲覧有無を確認。backlogは改善4件のまま（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため飛ばして確認）。

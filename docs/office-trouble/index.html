@@ -68,6 +68,7 @@ html[lang=en] .en-only{display:block}
     <li><a href="#sakusha"><span class="ja-only">作成者・最終更新者・コメントの投稿者名を消したい</span><span class="en-only" style="display:none">Remove the author / last-modified-by / comment-author names</span></a></li>
     <li><a href="#shodaku"><span class="ja-only">複数のWordファイルの変更履歴（校閲）をまとめて確定したい</span><span class="en-only" style="display:none">Accept all tracked changes across several Word files at once</span></a></li>
     <li><a href="#rireki"><span class="ja-only">誰が・いつ、変更履歴で何を変更したか一覧で確認したい</span><span class="en-only" style="display:none">See who changed what and when across Word's tracked changes</span></a></li>
+    <li><a href="#kikan"><span class="ja-only">変更履歴を日付（期間）で絞り込んで一括承諾・却下したい</span><span class="en-only" style="display:none">Accept or reject tracked changes within a chosen date range</span></a></li>
     <li><a href="#kouetsusha"><span class="ja-only">変更履歴・コメントの校閲者名を、区別を残したまま置き換え・匿名化したい</span><span class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</span></a></li>
     <li><a href="#hikaku"><span class="ja-only">2つのWord文書を比較して、違いを変更履歴にしたい</span><span class="en-only" style="display:none">Compare two Word documents and turn the difference into tracked changes</span></a></li>
     <li><a href="#docx-omoi"><span class="ja-only">Wordファイルが重い・容量が大きい</span><span class="en-only" style="display:none">A Word file is too heavy / too large</span></a></li>
@@ -110,6 +111,14 @@ html[lang=en] .en-only{display:block}
   <h2 class="en-only" style="display:none">Accept or reject tracked changes, chosen by reviewer</h2>
   <ul class="tools">
     <li><a href="../docx-kouetsusha-shodaku/">Wordの変更履歴を校閲者ごとに選んで一括承諾・却下</a><p class="ja-only">校閲タブの「特定のユーザー」フィルターでも、反映は1件ずつ・1ファイルずつ。校閲者ごとの変更件数を一覧表示し、承諾・却下したい校閲者だけを選べば、選んだ人の変更だけをまとめて反映。選ばなかった人の変更履歴はそのまま残ります。</p><p class="en-only" style="display:none">Word's "Specific People" filter still only lets you accept visible changes one at a time, one file at a time. List how many changes each reviewer made, check just the ones to accept or reject, and leave everyone else's changes untouched.</p></li>
+  </ul>
+</section>
+
+<section class="card" id="kikan">
+  <h2 class="ja-only">変更履歴を日付（期間）で絞り込んで一括承諾・却下したい</h2>
+  <h2 class="en-only" style="display:none">Accept or reject tracked changes within a chosen date range</h2>
+  <ul class="tools">
+    <li><a href="../docx-kikan-shodaku/">Wordの変更履歴を日付（期間）で絞り込んで一括承諾・却下</a><p class="ja-only">Word自体には変更履歴を日付の範囲で絞り込む機能が無く、1件ずつ日付を確認するかVBAマクロが必要です。複数ファイルをまたいで日付ごとの件数を一覧表示し、開始日・終了日を指定するだけで、その期間の変更だけをまとめて承諾・却下できます。期間外や日付の記録がない変更はそのまま残ります。</p><p class="en-only" style="display:none">Word has no date-range filter for tracked changes at all. List how many changes fall on each date across multiple files, then accept or reject everything within a chosen range in one pass, leaving changes outside it (or with no recorded date) untouched.</p></li>
   </ul>
 </section>
 
