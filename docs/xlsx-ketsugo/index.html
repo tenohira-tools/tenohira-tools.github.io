@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>Excelの結合セルを解除して値を一括で埋める：CSV・xlsxで出力 | てのひらツール</title>
-<meta name="description" content="結合セルを解除すると空欄になるセルの値を一括で埋め、CSV、または結合解除済みの新しい.xlsxファイルとして書き出すツール。Excel(.xlsx)の結合セルをすべて検出し、左上の値で他のセルを自動的に埋めます。縦方向だけ埋める／横方向も埋める（表が2方向にまたがる結合向け）を選べます。並び替えやフィルター、ピボットができる表に整えたいときに。ファイルはブラウザの中だけで処理され、サーバーには送信されません。Unmerge Excel merged cells and fill in the blanks with the top-left value, then export as CSV or a new .xlsx file — entirely in your browser.">
+<meta name="description" content="結合セルを解除すると空欄になるセルの値を一括で埋め、CSV、または結合解除済みの新しい.xlsxファイルとして書き出すツール。Excel(.xlsx)の結合セルをすべて検出し、左上の値で他のセルを自動的に埋めます。縦方向だけ埋める／横方向も埋める（表が2方向にまたがる結合向け）を選べます。並び替えやフィルター、ピボットができる表に整えたいときに。複数ファイルを一度に追加して、CSV・xlsxともまとめてZIPでダウンロードできます。ファイルはブラウザの中だけで処理され、サーバーには送信されません。Unmerge Excel merged cells and fill in the blanks with the top-left value, then export as CSV or a new .xlsx file — entirely in your browser. Add several files at once and download them all together as one ZIP.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-ketsugo/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--fill:#fff4cf;--fill-dark:#5a4a12}
@@ -53,6 +53,11 @@ td.filled{background:var(--fill);color:var(--fill-dark);font-weight:600}
 .legend .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--fill)}
 button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
 button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:600;color:var(--accent);background:var(--accent-bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:36px}
+button.secondary:disabled{opacity:.45;cursor:not-allowed}
+.zipRow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 4px}
+.buildMsg{color:var(--accent);font-size:.88rem;margin:4px 0 10px}
+.buildMsg:empty{display:none}
 .about p,.about li{color:var(--fg);font-size:.95rem}
 .about ul{padding-left:1.2em}
 .about h3{font-size:1rem;margin:16px 0 6px}
@@ -96,6 +101,11 @@ html[lang=en] .en-only{display:block}
 
 <section class="card" id="fileListCard" style="display:none">
   <h2 data-i="fileListHeading">追加したファイル</h2>
+  <p class="zipRow" id="zipRow" style="display:none">
+    <button type="button" class="secondary" id="zipCsvBtn"></button>
+    <button type="button" class="secondary" id="zipXlsxBtn"></button>
+  </p>
+  <p class="buildMsg" id="zipMsg"></p>
   <div id="fileListBox"></div>
 </section>
 
@@ -107,6 +117,7 @@ html[lang=en] .en-only{display:block}
       <li>結合セルが見つかると「結合セルN個を検出」と表示され、左上の値で他のセルが自動的に埋まったプレビューが出ます（埋めたセルは色付きで表示）。</li>
       <li>結合が行と列の両方にまたがっている表なら「横方向も埋める」をオンにします（通常の「1列を複数行にまたがる結合」だけならオフのままで大丈夫です）。</li>
       <li>ファイルごとに「CSVダウンロード」ボタンを押すと、そのファイル（選んだシート）を埋めた結果がCSVとして保存されます。「xlsxダウンロード」ボタンを押すと、選んだシートだけ結合を解除・値を埋めた新しい.xlsxファイルとして保存されます（他のシート・書式はそのまま）。</li>
+      <li>2件以上のファイルを追加すると、ファイル一覧の上に「CSVをまとめてZIP」「xlsxをまとめてZIP」ボタンが出ます。1件ずつダウンロードする代わりに、全ファイル分をまとめて1つのZIPとして保存できます。</li>
     </ol>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・変換されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
@@ -122,6 +133,8 @@ html[lang=en] .en-only{display:block}
     <p>A. できます。「xlsxダウンロード」ボタンで、選んだシートだけ結合を解除して値を埋めた新しい.xlsxファイルを書き出せます。他のシート・列幅・条件付き書式などはそのまま保持されます。新しく埋められたセルは文字列として保存されるため、そのセルを数式で使う場合は数値に戻してください。ごく一部の壊れ方をしたファイルでは書き出せない場合があり、その場合はCSVをご利用ください。</p>
     <h3>Q. 日付や時刻、数式が入ったセルはどうなりますか？</h3>
     <p>A. セルの表示形式を見て、シリアル値ではなく「2026/04/01」のような見たままに近い文字列に変換します。数式セルは直近に保存されたときの計算結果をそのまま使い、再計算はしません。</p>
+    <h3>Q. 複数のファイルをまとめてダウンロードできますか？</h3>
+    <p>A. できます。2件以上のファイルを追加すると、ファイル一覧の上に「CSVをまとめてZIP」「xlsxをまとめてZIP」ボタンが表示され、ファイルを1件ずつダウンロードする代わりに、全ファイル分の結果を1つのZIPファイルとしてまとめて保存できます。xlsxの書き出しに失敗したファイルがあった場合は、その件数を除いた残りのファイルでZIPを作成します。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -130,6 +143,7 @@ html[lang=en] .en-only{display:block}
       <li>If merged cells are found, it shows "N merged cells detected" and a preview where the blanks have been filled with the top-left value (filled cells are highlighted).</li>
       <li>If a table's merges span both rows and columns, turn on "Also fill horizontally" (leave it off for the common case of one column merged down several rows).</li>
       <li>Click "Download CSV" on each file's card to save that file's (chosen sheet's) filled-in result as a CSV. Click "Download .xlsx" to save the chosen sheet — only that sheet — as a new .xlsx file with the merges removed and the blanks filled in (every other sheet and all formatting stay as they were).</li>
+      <li>Add two or more files and a "Download CSVs as ZIP" and a "Download .xlsx as ZIP" button appear above the file list, so you can get every file's result in one ZIP instead of downloading each one separately.</li>
     </ol>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read and converted inside your browser, on this device (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
@@ -145,6 +159,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes — "Download .xlsx" writes out the chosen sheet with its merges removed and blanks filled, while every other sheet, column width, conditional formatting etc. stays exactly as it was. The newly-filled cells are written as plain text, so convert them back to numbers if a formula needs to use them. On a small number of unusually-shaped files this isn't possible; CSV is always available as a fallback.</p>
     <h3>Q. What about date, time and formula cells?</h3>
     <p>A. Dates/times are converted from Excel's internal serial numbers to readable text like "2026/04/01" based on the cell's display format. Formula cells use the last calculated value saved in the file; nothing is recalculated.</p>
+    <h3>Q. Can I download several files at once?</h3>
+    <p>A. Yes. Add two or more files and "Download CSVs as ZIP" and "Download .xlsx as ZIP" buttons appear above the file list, bundling every file's result into one ZIP instead of downloading each one separately. If a file's .xlsx couldn't be rebuilt, it's skipped and the count of skipped files is noted, with the rest still included in the ZIP.</p>
   </div>
 </section>
 
@@ -231,7 +247,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"なぜ結合セルを解除すると困るのですか？","acceptedAnswer":{"@type":"Answer","text":"結合セルを解除すると、見た目では1つだった値が元のセル1か所にしか残らず、残りは空欄になります。並び替え・フィルター・ピボットテーブルでは各行に値が必要なため、空欄のままでは思った通りに動きません。"}},
     {"@type":"Question","name":"「縦方向だけ埋める」と「横方向も埋める」はどう違いますか？","acceptedAnswer":{"@type":"Answer","text":"1つの列が複数行にまたがって結合されている通常のケースは「縦方向だけ」で十分です。行・列の両方にまたがって結合された見出し（クロス集計など）では「横方向も埋める」をオンにします。"}},
     {"@type":"Question","name":"対応しているファイル形式は？","acceptedAnswer":{"@type":"Answer","text":"Excel 2007以降の.xlsx・.xlsm形式に対応しています。古い.xls形式やパスワード保護されたファイルは読み込めません。"}},
-    {"@type":"Question","name":"結合セルを解除した結果を、xlsxファイルとして保存し直すことはできますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「xlsxダウンロード」ボタンで、選んだシートだけ結合を解除して値を埋めた新しい.xlsxファイルを書き出せます。他のシート・書式はそのまま保持されます。"}}
+    {"@type":"Question","name":"結合セルを解除した結果を、xlsxファイルとして保存し直すことはできますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「xlsxダウンロード」ボタンで、選んだシートだけ結合を解除して値を埋めた新しい.xlsxファイルを書き出せます。他のシート・書式はそのまま保持されます。"}},
+    {"@type":"Question","name":"複数のファイルをまとめてダウンロードできますか？","acceptedAnswer":{"@type":"Answer","text":"できます。2件以上のファイルを追加すると「CSVをまとめてZIP」「xlsxをまとめてZIP」ボタンが表示され、全ファイル分の結果を1つのZIPファイルとしてまとめてダウンロードできます。"}}
   ]
 }
 </script>
@@ -745,6 +762,11 @@ var T={
   previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を変換します）。",
   errBad:"読み込めませんでした（.xlsx以外の形式か、パスワード保護の可能性があります）",
   errEmpty:"シートにデータがありません",
+  zipCsvBtnLabel:"CSVをまとめてZIP（{n}件）",
+  zipXlsxBtnLabel:"xlsxをまとめてZIP（{n}件）",
+  zipDone:"ZIPをダウンロードしました：",
+  zipSkipped:function(n){return "（xlsxに書き出せなかった"+n+"件を除く）"},
+  zipErr:"ZIPの作成に失敗しました。",
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
  en:{title:"Unmerge Excel cells and fill in the blanks",
   sub:"Fill in the blanks that unmerging creates with the top-left cell's value, then export as CSV or a new, unmerged .xlsx file — for tables you need to sort, filter or pivot. Nothing is uploaded.",
@@ -768,12 +790,17 @@ var T={
   previewNote:"Showing only the first part (the downloaded file will contain everything).",
   errBad:"Could not read this file (it may not be .xlsx, or it's password-protected)",
   errEmpty:"This sheet has no data",
+  zipCsvBtnLabel:"Download CSVs as ZIP ({n} files)",
+  zipXlsxBtnLabel:"Download .xlsx as ZIP ({n} files)",
+  zipDone:"Downloaded ZIP: ",
+  zipSkipped:function(n){return " (excluding "+n+" file(s) that couldn't be rebuilt as .xlsx)"},
+  zipErr:"Couldn't build the ZIP.",
   feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
 };
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={files:[], horizontal:false, nextId:1};
+var state={files:[], horizontal:false, nextId:1, zipCsvBuilding:false, zipXlsxBuilding:false};
 
 function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
 
@@ -926,11 +953,45 @@ function downloadXlsxFile(id){
   });
 }
 
+function validFiles(){
+  return state.files.filter(function(f){ return !f.loading && !f.error && f.rows.length; });
+}
+function dedupeNames(outFiles){
+  var used={};
+  outFiles.forEach(function(o){
+    var name=o.name, i=2;
+    while(used[name]){
+      var m=/^(.*)(\.[^.]+)$/.exec(o.name);
+      name=m?(m[1]+"("+i+")"+m[2]):(o.name+"("+i+")");
+      i++;
+    }
+    used[name]=true; o.name=name;
+  });
+}
+function downloadZip(bytes,name){
+  var blob=new Blob([bytes],{type:"application/zip"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+function renderZipRow(){
+  var row=$("zipRow"), csvBtn=$("zipCsvBtn"), xBtn=$("zipXlsxBtn");
+  var targets=validFiles();
+  if(targets.length<2){ row.style.display="none"; return; }
+  row.style.display="";
+  csvBtn.disabled=state.zipCsvBuilding;
+  csvBtn.textContent = state.zipCsvBuilding ? T[lang].xlsxBuildingLabel : T[lang].zipCsvBtnLabel.replace("{n}",targets.length);
+  xBtn.disabled=state.zipXlsxBuilding;
+  xBtn.textContent = state.zipXlsxBuilding ? T[lang].xlsxBuildingLabel : T[lang].zipXlsxBtnLabel.replace("{n}",targets.length);
+}
+
 function render(){
   var has=state.files.length>0;
   $("optionsCard").style.display=has?"":"none";
   $("fileListCard").style.display=has?"":"none";
   renderFileList();
+  renderZipRow();
 }
 
 var dz=$("dropzone");
@@ -941,6 +1002,54 @@ dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
 $("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
 $("horizCheck").addEventListener("change",function(){ state.horizontal=this.checked; state.files.forEach(function(f){f.xlsxError=""}); render(); });
+
+$("zipCsvBtn").addEventListener("click",function(){
+  if(state.zipCsvBuilding) return;
+  var targets=validFiles();
+  if(targets.length<2) return;
+  state.zipCsvBuilding=true; $("zipMsg").textContent=""; renderZipRow();
+  var outFiles=targets.map(function(f){
+    var result=computeFilled(f);
+    var csvText=serializeCSV(result.rows);
+    var encoded=new TextEncoder().encode(csvText);
+    var bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3);
+    return {name:f.name.replace(/\.[^.]+$/,"")+".csv", bytes:bytes};
+  });
+  dedupeNames(outFiles);
+  buildZip(outFiles).then(function(zipBytes){
+    downloadZip(zipBytes,"結合解除済みCSV一式.zip");
+    $("zipMsg").textContent=T[lang].zipDone+"結合解除済みCSV一式.zip";
+  }).catch(function(){
+    $("zipMsg").textContent=T[lang].zipErr;
+  }).then(function(){
+    state.zipCsvBuilding=false; renderZipRow();
+  });
+});
+
+$("zipXlsxBtn").addEventListener("click",function(){
+  if(state.zipXlsxBuilding) return;
+  var targets=validFiles();
+  if(targets.length<2) return;
+  state.zipXlsxBuilding=true; $("zipMsg").textContent=""; renderZipRow();
+  Promise.all(targets.map(function(f){
+    return buildXlsxForFile(f).then(function(res){
+      return (res && !res.error) ? {name:f.name.replace(/\.[^.]+$/,"")+T[lang].xlsxSuffix+".xlsx", bytes:res.bytes} : null;
+    }).catch(function(){ return null; });
+  })).then(function(results){
+    var outFiles=results.filter(function(r){return r;});
+    var skipped=results.length-outFiles.length;
+    if(!outFiles.length){ $("zipMsg").textContent=T[lang].zipErr; return; }
+    dedupeNames(outFiles);
+    return buildZip(outFiles).then(function(zipBytes){
+      downloadZip(zipBytes,"結合解除済みxlsx一式.zip");
+      $("zipMsg").textContent=T[lang].zipDone+"結合解除済みxlsx一式.zip"+(skipped>0?T[lang].zipSkipped(skipped):"");
+    });
+  }).catch(function(){
+    $("zipMsg").textContent=T[lang].zipErr;
+  }).then(function(){
+    state.zipXlsxBuilding=false; renderZipRow();
+  });
+});
 
 function applyLang(){
   document.documentElement.lang=lang;
