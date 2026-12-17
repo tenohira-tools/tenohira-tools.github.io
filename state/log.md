@@ -1,5 +1,11 @@
 # 実行ログ
 
+## 2026-12-17（改善：docx-shodakuの検索語寄せ）
+- 計測：GoatCounter取得成功（83パス＋TOTAL）。累計33→34（+1、receipt-sheet0→5が1増え累計5）。他は不変。
+- やったこと：backlog1番。docx-shodakuのtitle・h1を「Word 変更履歴を一括承諾／すべて反映：複数ファイルの校閲をまとめて確定・元に戻す」に変更（静的HTMLとJS辞書Tの両方、見落とすとh1だけ旧表記に戻る）。FAQ・JSON-LDに「複数ファイルを一度にまとめて処理できる」旨を追記（ja/en）。
+- 検証：json.loadでJSON-LD構文、node --checkでJS構文を確認後、Playwright（ja-JP・390/1280px）でtitle・h1の反映、横スクロール無し、JSエラー無し（GoatCounter遮断のみ既知）を確認。
+- 次回：backlog残り2件（office-trouble入口整理・docx-commentのtitle、いずれも解禁済み）の上から。
+
 ## 2026-11-21 週次レビュー
 - 計測：GoatCounter取得成功（70パス）。累計17→19（今週+2：csv-fix+1・wareki-toitsu+1）、先週は12→17（+5）。
 - 11-14の週次レビューは実行されていなかったため、8週目分も遡ってmetrics.jsonのweeklyに記録した。

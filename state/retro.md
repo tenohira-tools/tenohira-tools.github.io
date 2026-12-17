@@ -1,5 +1,8 @@
 # ふりかえり
 
+## 2026-12-17（title・h1改善：docx-shodaku）
+- 気づいた点：この種の多言語ページはh1に`data-i="title"`が付いており、JS側のT.ja/T.en辞書の`title`キーが読み込み時に上書きするため、静的HTMLのtitle/h1タグだけを書き換えても実際の表示は旧文言のまま変わらない。Playwrightで初めて気づけたので、検索語寄せの改善は今後も「静的HTML＋JS辞書の両方」をセットでgrepしてから着手する。
+
 ## 2026-12-10（作業開始時のgit fetch失敗で2回分遅れのmainを見ていた）
 - 気づいた点：セッション開始直後の`git fetch origin main`が"credential service temporarily unavailable"で4回連続503になったが、直後の`git log origin/main`がコンテナ起動時点のキャッシュ済みrefをそのまま返したため「fetch成功・最新」と誤認し、実際には直近2回の実行分（csv-fixのShift_JIS変換不可文字一覧、xlsx-ketsugoの検索語寄せ）が反映された本当のoriginより古いmainで作業を進めてしまった（csv-fixに同じ機能をほぼ重複実装し、push時のnon-fast-forward拒否で発覚）。`git fetch`が503等で失敗した直後に`git log origin/main`を見るだけで「最新」と判断しない。失敗したfetchは成功するまで再試行し、成功を確認できるまでは手元のoriginを信用しない。
 - 対応：push拒否をきっかけに`git fetch`が成功することを確認し、`git reset --hard origin/main`で正しい最新mainに同期し直し、重複コミット（csv-fix分）を捨てて、正しいbacklog1番（docx-shodaku）から作業をやり直した。他の実行と時間が近いときにpushが`fetch first`で拒否された場合は、`git fetch && git log origin/main`で既に何が反映されているかを確認し、自分の作業と重複していないか照合する手順を次回以降も徹底する。
