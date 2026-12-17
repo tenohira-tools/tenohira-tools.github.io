@@ -67,8 +67,10 @@ html[lang=en] .en-only{display:block}
     <li><a href="#docx-kakure"><span class="ja-only">Wordに変更履歴・コメント・隠し文字など「隠れた情報」が残っていないか確認したい</span><span class="en-only" style="display:none">Check Word for hidden tracked changes, comments, or hidden text</span></a></li>
     <li><a href="#sakusha"><span class="ja-only">作成者・最終更新者・コメントの投稿者名を消したい</span><span class="en-only" style="display:none">Remove the author / last-modified-by / comment-author names</span></a></li>
     <li><a href="#shodaku"><span class="ja-only">複数のWordファイルの変更履歴（校閲）をまとめて確定したい</span><span class="en-only" style="display:none">Accept all tracked changes across several Word files at once</span></a></li>
+    <li><a href="#kouetsusha-shodaku"><span class="ja-only">校閲者ごとに選んで、変更履歴を一括承諾・却下したい</span><span class="en-only" style="display:none">Accept or reject tracked changes, chosen by reviewer</span></a></li>
     <li><a href="#rireki"><span class="ja-only">誰が・いつ、変更履歴で何を変更したか一覧で確認したい</span><span class="en-only" style="display:none">See who changed what and when across Word's tracked changes</span></a></li>
     <li><a href="#kouetsusha"><span class="ja-only">変更履歴・コメントの校閲者名を、区別を残したまま置き換え・匿名化したい</span><span class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</span></a></li>
+    <li><a href="#comment"><span class="ja-only">本文のあちこちに散らばったコメントだけを一覧で確認したい</span><span class="en-only" style="display:none">List every comment scattered across the document in one place</span></a></li>
     <li><a href="#hikaku"><span class="ja-only">2つのWord文書を比較して、違いを変更履歴にしたい</span><span class="en-only" style="display:none">Compare two Word documents and turn the difference into tracked changes</span></a></li>
     <li><a href="#docx-omoi"><span class="ja-only">Wordファイルが重い・容量が大きい</span><span class="en-only" style="display:none">A Word file is too heavy / too large</span></a></li>
     <li><a href="#pptx-omoi"><span class="ja-only">パワーポイントが重い・容量が大きい</span><span class="en-only" style="display:none">A PowerPoint file is too heavy / too large</span></a></li>
@@ -126,6 +128,14 @@ html[lang=en] .en-only{display:block}
   <h2 class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</h2>
   <ul class="tools">
     <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a><p class="ja-only">Wordのユーザー名を変えても既存の名前は変わらず、ドキュメントの検査で消すと全員「作成者」に統一される問題に対応。名前ごとに置き換え先を指定でき、区別を保ったまま社外に渡せます。コメントのイニシャルも自動生成。</p><p class="en-only" style="display:none">Word won't let you rename reviewers already recorded in tracked changes/comments, and Document Inspector collapses them all to one "Author" label. Map each name to its own replacement, keeping distinct reviewers distinguishable. Comment initials are regenerated too.</p></li>
+  </ul>
+</section>
+
+<section class="card" id="comment">
+  <h2 class="ja-only">本文のあちこちに散らばったコメントだけを一覧で確認したい</h2>
+  <h2 class="en-only" style="display:none">List every comment scattered across the document in one place</h2>
+  <ul class="tools">
+    <li><a href="../docx-comment/">文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し</a><p class="ja-only">コメントが付いた箇所の文章・投稿者・日時・本文を一覧表示。返信（スレッド）と「解決済み」の状態も含めてCSVで書き出し・印刷できます。変更履歴（校閲）とは別の仕組みです。</p><p class="en-only" style="display:none">Lists every comment with its location, author, date and text — including thread replies and resolved status — exportable as CSV or print. Separate from tracked changes.</p></li>
   </ul>
 </section>
 
@@ -214,7 +224,7 @@ html[lang=en] .en-only{display:block}
   <div class="en-only">
     <h2>About this page</h2>
     <h3>Q. What does this page do?</h3>
-    <p>A. It's a directory that sorts common pre-share Word/PowerPoint problems by symptom and points you to the matching free tool among the 11 listed above. This page itself does not process files.</p>
+    <p>A. It's a directory that sorts common pre-share Word/PowerPoint problems by symptom and points you to the matching free tool listed above. This page itself does not process files.</p>
     <h3>Q. What about Excel (.xlsx) or CSV file problems?</h3>
     <p>A. Excel-specific issues are covered in the <a href="../excel-trouble/">Excel Troubleshooting Guide</a>, and CSV issues in the <a href="../csv-trouble/">CSV Troubleshooting Guide</a>.</p>
     <h3>Q. Is this free, and do I need to sign up?</h3>
