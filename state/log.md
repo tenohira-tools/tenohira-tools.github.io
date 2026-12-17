@@ -1,5 +1,11 @@
 # 実行ログ
 
+## 2026-12-17（改善・同日2回目：office-troubleの入口整理）
+- 計測：累計34（変化なし、本日17:10Z取得から変化なし）。点検不備なし（83パス全て成功、health.md83ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog旧2番。office-troubleの症状一覧(jump nav)にdocx-kouetsusha-shodakuのセクションへのリンクが無い不備（セクション自体はあるがnavから辿れず発見不能）を発見し修正。さらに公開以来office-troubleに一度も載っていなかったdocx-commentを新規セクション・navに追加し、docx-comment側のRELATEDにもoffice-troubleへのリンクを追加（相互リンク）。英語about文の古いツール数表記（「among the 11」）も削除。
+- 検証：html.parser・json.loadでHTML・JSON-LD構文確認。nav内の#アンカーとsectionのid属性をPythonで全件突き合わせ、欠落0件を確認。Playwright（ja/en・390/1280px）で両ページの表示・言語切替・横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）を確認。本番反映も確認済み。
+- 次回：backlog残り1件（docx-commentのtitle、解禁済み）。
+
 ## 2026-12-17（改善：docx-shodakuの検索語寄せ）
 - 計測：GoatCounter取得成功（83パス＋TOTAL）。累計33→34（+1、receipt-sheet0→5が1増え累計5）。他は不変。
 - やったこと：backlog1番。docx-shodakuのtitle・h1を「Word 変更履歴を一括承諾／すべて反映：複数ファイルの校閲をまとめて確定・元に戻す」に変更（静的HTMLとJS辞書Tの両方、見落とすとh1だけ旧表記に戻る）。FAQ・JSON-LDに「複数ファイルを一度にまとめて処理できる」旨を追記（ja/en）。

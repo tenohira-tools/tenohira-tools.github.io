@@ -8,8 +8,9 @@
 並べ方の根拠：12週目に伸びたのは docx-shodaku（+2）と receipt-sheet（+1、累計4）。今週の新規2本は0で、閲覧は改善を重ねた既存ページに集中。新規は反応3分野の「標準ソフトで出来ない操作」に限る。【解禁日】より前の改善項目は飛ばして次へ。
 
 1. 改善：wareki を「2027年（令和9年）」の年齢早見表として年末年始の検索に合わせる（title・h1・description に2027年版、基準年の既定が新年に自動で切り替わることを明記）【解禁日 12-18】
-2. 改善：office-trouble に「Word変更履歴・校閲」の入口セクションを整え、docx-shodaku・docx-rireki・docx-comment・docx-kouetsusha-shodakuを束ねる（新ページは作らない）【解禁日 12-17】
-3. 改善：docx-comment の title を「Word コメント 一覧 抜き出し Excel」寄せに（短く、検索語を先頭へ）【解禁日 12-17】
+2. 改善：docx-comment の title を「Word コメント 一覧 抜き出し Excel」寄せに（短く、検索語を先頭へ）【解禁日 12-17】
+
+（2026-12-17実施（同日2回目）：旧2番office-troubleの症状一覧(jump nav)にdocx-kouetsusha-shodakuのリンクが抜けていた不備（セクションはあるがnavに無く発見不能）を修正し、未掲載だったdocx-commentを新規セクションとして追加・相互リンクも追加。英語aboutの古いツール数表記も削除。詳細はlog.md参照。）
 
 （2026-12-17実施：旧1番docx-shodakuのtitle・h1（静的HTML＋JS辞書Tの両方）を「Word 変更履歴を一括承諾／すべて反映：複数ファイルの校閲をまとめて確定・元に戻す」に変更、FAQ・JSON-LDに「複数ファイルを一度に」処理できる旨を追記。詳細はlog.md参照。）
 
