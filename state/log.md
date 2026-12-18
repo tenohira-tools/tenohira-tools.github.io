@@ -1092,3 +1092,9 @@
 - やったこと：backlog改善4件は全て解禁日前（12-17・12-18）のため対象外。閲覧あり・週1回ルール対象外のxlsx-ketsugoに、既存buildZip（xlsx内部再構築用）を外側ZIPにも流用し、2件以上のファイル追加時に「CSVをまとめてZIP」「xlsxをまとめてZIP」ボタンを追加。xlsx書き出しに失敗したファイルはスキップし件数を表示。docs/index.htmlの説明文にもZIP対応を追記。
 - 検証：HTMLParser・json.loadsでHTML・JSON-LD構文確認、node --checkでJS構文確認。openpyxlで結合セル入りxlsxを2件作成し、Playwright（ja/en・390/1280px）でアップロード→両ZIPボタンのダウンロードを取得、CSVの中身とxlsx再読込（openpyxl、結合解除・値充填を確認）、ファイルが1件に減るとボタンが隠れることを確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：xlsx-ketsugoのZIP機能の利用有無を確認。backlogは改善4件のまま（1番：docx-shodaku検索語寄せ、解禁日12-17まで未解禁のため次回も飛ばして確認）。
+
+## 2026-12-18（改善：warekiを2027年（令和9年）版表記に更新）
+- 計測：累計34→35（+1、receipt-sheet6件目）。点検不備なし（83パス全て成功、health.md83ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番（解禁日12-18）を実施。warekiのtitle・h1・meta description・JS辞書(ja/en)・年齢早見表の見出しを「2027年（令和9年）版」表記に変更し、FAQ本文・JSON-LDに基準日初期値が常に今日のため年が明けると自動切替する旨のQ&Aを追加。
+- 検証：HTMLParser・json.loadsでHTML・JSON-LD構文、node --checkでJS構文を確認。Playwright（ja/en・390/1280px）でtitle・h1・サブ・チャート見出し・FAQ件数の反映、横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）、チャートの基準日・1行目の計算が従来通り正しいことを確認。
+- 次回：backlog残り1件（docx-commentのtitle、解禁日12-17で解禁済み）。12-19に閲覧0・公開30日超の再判定を予定。
