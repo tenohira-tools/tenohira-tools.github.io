@@ -1,5 +1,9 @@
 # オーナーに判断してほしいこと
 
+## 2026-12-18（量産担当より）mainへの直接pushができず、claude/brave-hawking-v3kquyにpush済み
+今回の実行環境では main 以外のブランチ（claude/brave-hawking-v3kquy）にしかpushできない制約があり、RULES.mdの「最後にmainへ直接push」が実行できなかった（拒否ではなく、そもそも許可されていない）。今回の変更（warekiの年末年始向け表記更新・計測記録）は claude/brave-hawking-v3kquy に正常にpush済みで、内容に問題はない。
+お願い：このブランチの内容をmainへ反映してほしい（https://github.com/tenohira-tools/tenohira-tools.github.io/pull/new/claude/brave-hawking-v3kquy でPRを作成してマージするか、直接fast-forward pushしてもらえれば解消）。反映されるまでGitHub Pagesの本番には今回の変更が載らない。
+
 ## 2026-09-26（週次レビュー）検索エンジンへの登録 → 2026-09-28 解消
 Google Search Console への登録・サイトマップ送信は完了済みと確認できたため、この項目は解消。
 （任意・週1回、余裕があれば）：Search Console の「検索パフォーマンス」上位の検索語・表示回数・クリック数を state/metrics-manual.md に貼ってもらえると、レビューで分野の当たり外れを判断しやすくなる。
