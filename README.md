@@ -21,7 +21,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [全角半角・カナ・郵便番号の表記ゆれをまとめて統一：CSV書式統一ツール](https://tenohira-tools.github.io/csv-seiri/)
 - [CSVをExcelで開くと0が消える・日付になるときの変換ツール（.xlsx書き出し）](https://tenohira-tools.github.io/csv-to-xlsx/)
 - [CSVが文字化けする・結合できない・表記ゆれ・重複があるときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/csv-trouble/)
-- [文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し](https://tenohira-tools.github.io/docx-comment/)
+- [Word コメント 一覧 抜き出し Excel：返信・解決済みもCSV書き出し](https://tenohira-tools.github.io/docx-comment/)
 - [2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成：追加・削除した文章を色分け表示](https://tenohira-tools.github.io/docx-hikaku/)
 - [社外に渡す前に確認：Wordの「隠れた情報」一括チェック（変更履歴・コメント・隠し文字・ヘッダーフッター）](https://tenohira-tools.github.io/docx-kakure/)
 - [Wordの変更履歴を校閲者ごとに選んで一括承諾・却下：他の人の変更はそのまま残す（複数ファイル対応）](https://tenohira-tools.github.io/docx-kouetsusha-shodaku/)
