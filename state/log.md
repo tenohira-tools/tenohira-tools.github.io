@@ -1,5 +1,11 @@
 # 実行ログ
 
+## 2026-12-19（改善・同日2回目：docx-commentのtitle検索語寄せ）
+- 計測：累計35で変化なし（本日17:15Z取得から変化なし）。点検不備なし（83パス全て成功、health.md83ページ問題0、計測タグ85/85・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番（唯一の候補・解禁日12-17、本日実行で解禁済み）を実施。docx-commentの`<title>`を「文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し」から「Word コメント 一覧 抜き出し Excel：返信・解決済みもCSV書き出し」に変更し、検索語を先頭に短くした。backlog項目の範囲通りh1・meta description・本文・docs/index.html・office-troubleの案内文は変更していない（これらはtitleタグと異なる自然文の説明のため）。
+- 検証：HTMLParserでHTML構文、json.loadsでJSON-LD構文、node --checkでインラインJS構文を確認。grepでtitle変更前の文字列が他ファイル（README.md・office-trouble/index.html、いずれもアンカーの説明文で別物）に影響しないことを確認。匿名性grep（shun|tamura）・計測タグ85/85を確認。
+- 次回：docx-commentのtitle変更後の反応を確認。backlogは0件のため、次回はbacklogを補充してから選ぶ（閲覧が増えたページがあればそちらを優先）。
+
 ## 2026-12-19（改善：warekiを2027年（令和9年）寄せに）
 - 計測：累計34→35（+1、receipt-sheet5→6）。点検不備なし（83パス・GoatCounter全数取得成功、計測タグ・表記・匿名性いずれも不備なし）。
 - やったこと：backlog1番。warekiのtitle・h1・descriptionを「2027年（令和9年）」寄せに変更し、基準日が年明けに自動で最新年へ切り替わる旨をFAQ・JSON-LD（ja/en）に追記。
