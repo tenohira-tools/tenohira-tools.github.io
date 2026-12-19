@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>和暦・西暦・年齢 変換と早見表（令和・平成・昭和・大正・明治）｜入学・卒業年も | てのひらツール</title>
-<meta name="description" content="西暦と和暦（令和・平成・昭和・大正・明治）の相互変換、生年月日から満年齢・数え年・干支、履歴書用の入学・卒業年を計算。年齢早見表は基準日を指定でき、還暦・古希・喜寿などの節目年齢を赤字で表示、A4用紙1枚に収まる2列の印刷用レイアウトにも対応。登録不要・ブラウザ内で完結。Japanese era (wareki) ⇄ Western year converter and age chart with longevity milestones, printable on A4.">
+<title>2027年(令和9年)の年齢早見表・和暦西暦変換（令和/平成/昭和/大正/明治）入学卒業年 | てのひらツール</title>
+<meta name="description" content="2027年（令和9年）の年齢早見表に対応。西暦と和暦（令和・平成・昭和・大正・明治）の相互変換、生年月日から満年齢・数え年・干支、履歴書用の入学・卒業年を計算。年齢早見表は基準日が常に「今日」既定のため年が変わると自動的に最新年の表になり、還暦・古希・喜寿などの節目年齢を赤字で表示、A4用紙1枚に収まる2列の印刷用レイアウトにも対応。登録不要・ブラウザ内で完結。Japanese era (wareki) ⇄ Western year converter and age chart with longevity milestones, printable on A4.">
 <link rel="canonical" href="https://tenohira-tools.github.io/wareki/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--hl:#fff7d6;--diff:#c0392b}
@@ -70,8 +70,8 @@ button.btn:hover{border-color:var(--accent)}
 <p class="top"><a href="../">← てのひらツール</a></p>
 <header>
   <div>
-    <h1 data-i="title">和暦・西暦・年齢 変換と早見表</h1>
-    <p class="sub" data-i="sub">令和・平成・昭和・大正・明治と西暦の変換、満年齢・干支・入学卒業年の計算。入力内容はどこにも送信されません。</p>
+    <h1 data-i="title">2027年（令和9年）の和暦・西暦・年齢 変換と早見表</h1>
+    <p class="sub" data-i="sub">令和・平成・昭和・大正・明治と西暦の変換、満年齢・干支・入学卒業年の計算（早見表は基準日が常に今日既定のため、年が変わると自動で最新年に切り替わります）。入力内容はどこにも送信されません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -158,6 +158,8 @@ button.btn:hover{border-color:var(--accent)}
     <p>A. できます。表の下にある「A4で印刷する」ボタンを押すと、表を2列に分けてA4用紙1枚に収まるレイアウトでブラウザの印刷プレビューが開き、他の入力欄などは印刷されません。今日以外の日付を基準にしたい場合は、先に「基準日」を変更してください（施設や書類に添える早見表を特定の日付で作りたいときに使えます）。</p>
     <h3>Q. 「節目」の列は何を表示していますか？</h3>
     <p>A. 誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します（数え年ではなく満年齢での判定です。地域や家によって数え年で祝う場合もあるため、正式な祝い方は各家庭の慣習に従ってください）。それ以外の行は空欄です。</p>
+    <h3>Q. 年が明けたら2028年（令和10年）の早見表に自動で変わりますか？</h3>
+    <p>A. はい。年齢早見表の基準日は常にページを開いた日（今日）が初期値のため、年が変わると自動的にその年の早見表になります（2027年〈令和9年〉が終われば次は自動的に2028年〈令和10年〉基準に）。過去や未来の特定の年で見たい場合は、「基準日」を変更してください。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -180,6 +182,8 @@ button.btn:hover{border-color:var(--accent)}
     <p>A. Yes. "Print (A4)" below the chart opens your browser's print dialog with a layout built for this: the table is split into two columns side by side so the whole chart fits on a single A4 sheet, with everything else on the page hidden. Change "As of" first if you want a chart dated to a specific day rather than today — printed forms often need an effective date.</p>
     <h3>Q. What does the "Milestone" column show?</h3>
     <p>A. It names the traditional Japanese longevity milestone — kanreki (60), koki (70), kiju (77), sanju (80), beiju (88), sotsuju (90), hakuju (99) or hyakuju (100) — for any row where the age turned after that year's birthday matches. Based on the actual age (not the traditional kazoedoshi count); customs for celebrating these vary by family and region, so follow your own.</p>
+    <h3>Q. Does the chart switch to the new year automatically once it arrives?</h3>
+    <p>A. Yes. "As of" under the age chart defaults to today whenever you open the page, so the chart is always based on the current year once it changes (for example, Reiwa 9 / 2027 rolls over to Reiwa 10 / 2028). Change "As of" if you want the chart for a specific past or future date instead.</p>
   </div>
 </section>
 
@@ -224,7 +228,8 @@ button.btn:hover{border-color:var(--accent)}
     {"@type":"Question","name":"明治5年より前の日付も正確に変換できますか？","acceptedAnswer":{"@type":"Answer","text":"1872年（明治5年）以前は日本では旧暦が使われていたため、それ以前の月日の換算は目安としてご利用ください。"}},
     {"@type":"Question","name":"入力した内容はどこかに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"されません。入力内容はこの端末のブラウザの中だけで処理され、外部のサーバーに送信されることはありません（このページの閲覧数だけ、Cookieなし・個人を特定しない方法で計測しています）。"}},
     {"@type":"Question","name":"年齢早見表をA4用紙で印刷できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「A4で印刷する」ボタンで、表を2列に分けてA4用紙1枚に収まるレイアウトの印刷プレビューが開きます。基準日を変えれば、今日以外の日付時点の早見表も印刷できます。"}},
-    {"@type":"Question","name":"「節目」の列は何を表示していますか？","acceptedAnswer":{"@type":"Answer","text":"誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します。満年齢での判定のため、数え年で祝う慣習の場合は各家庭の慣習に従ってください。"}}
+    {"@type":"Question","name":"「節目」の列は何を表示していますか？","acceptedAnswer":{"@type":"Answer","text":"誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します。満年齢での判定のため、数え年で祝う慣習の場合は各家庭の慣習に従ってください。"}},
+    {"@type":"Question","name":"年が明けたら2028年（令和10年）の早見表に自動で変わりますか？","acceptedAnswer":{"@type":"Answer","text":"はい。年齢早見表の基準日は常にページを開いた日（今日）が初期値のため、年が変わると自動的にその年の早見表になります（2027年〈令和9年〉の次は2028年〈令和10年〉基準に自動で切り替わります）。過去や未来の特定の年で見たい場合は「基準日」を変更してください。"}}
   ]
 }
 </script>
@@ -243,7 +248,7 @@ var ANIMAL_JA=["ねずみ","うし","とら","うさぎ","たつ","へび","う�
 var ANIMAL_EN=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
 var MILESTONES={60:{ja:"還暦",en:"Kanreki (60th)"},70:{ja:"古希",en:"Koki (70th)"},77:{ja:"喜寿",en:"Kiju (77th)"},80:{ja:"傘寿",en:"Sanju (80th)"},88:{ja:"米寿",en:"Beiju (88th)"},90:{ja:"卒寿",en:"Sotsuju (90th)"},99:{ja:"白寿",en:"Hakuju (99th)"},100:{ja:"百寿",en:"Hyakuju (100th)"}};
 var T={
- ja:{title:"和暦・西暦・年齢 変換と早見表",sub:"令和・平成・昭和・大正・明治と西暦の変換、満年齢・干支・入学卒業年の計算。入力内容はどこにも送信されません。",
+ ja:{title:"2027年（令和9年）の和暦・西暦・年齢 変換と早見表",sub:"令和・平成・昭和・大正・明治と西暦の変換、満年齢・干支・入学卒業年の計算（早見表は基準日が常に今日既定のため、年が変わると自動で最新年に切り替わります）。入力内容はどこにも送信されません。",
   h_s2w:"西暦 → 和暦",h_w2s:"和暦 → 西暦",nen:"年",h_age:"生年月日から年齢・干支・入学卒業年",birth:"生年月日",base:"基準日",
   age_hint:"基準日は今日が初期値です。書類の「◯年◯月◯日現在」に合わせて変えられます。",
   h_school:"入学・卒業年（履歴書の学歴欄用・順調に進学した場合）",c_event:"項目",c_ad:"西暦",c_wareki:"和暦",

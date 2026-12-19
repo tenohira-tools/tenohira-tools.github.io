@@ -1,5 +1,11 @@
 # 実行ログ
 
+## 2026-12-19（改善：warekiを2027年（令和9年）寄せに）
+- 計測：累計34→35（+1、receipt-sheet5→6）。点検不備なし（83パス・GoatCounter全数取得成功、計測タグ・表記・匿名性いずれも不備なし）。
+- やったこと：backlog1番。warekiのtitle・h1・descriptionを「2027年（令和9年）」寄せに変更し、基準日が年明けに自動で最新年へ切り替わる旨をFAQ・JSON-LD（ja/en）に追記。
+- 検証：html.parser・json.loadでHTML・JSON-LD構文確認、node --checkでJS構文確認。Playwright（ja/en・390/1280px）でh1・title反映、横スクロール無し、JSエラー無し（GoatCounter遮断のみ既知）を確認。
+- 次回：backlogは改善1件（docx-commentのtitle、解禁済み）。wareki累計1（0ではないため11-21の撤退候補は継続に確定、他57ページの12-19再判定は週次レビュー担当）。
+
 ## 2026-12-17（改善・同日2回目：office-troubleの入口整理）
 - 計測：累計34（変化なし、本日17:10Z取得から変化なし）。点検不備なし（83パス全て成功、health.md83ページ問題0、計測タグ・表記・匿名性いずれも不備なし）。
 - やったこと：backlog旧2番。office-troubleの症状一覧(jump nav)にdocx-kouetsusha-shodakuのセクションへのリンクが無い不備（セクション自体はあるがnavから辿れず発見不能）を発見し修正。さらに公開以来office-troubleに一度も載っていなかったdocx-commentを新規セクション・navに追加し、docx-comment側のRELATEDにもoffice-troubleへのリンクを追加（相互リンク）。英語about文の古いツール数表記（「among the 11」）も削除。
