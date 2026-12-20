@@ -218,6 +218,8 @@ html[lang=en] .en-only{display:block}
     <p>A. いいえ。本ツールは写真の見た目を整える補助ツールであり、保存要件の充足を保証するものではありません。複数の書類を1つのPDFにまとめると取引ごとの検索性が下がる場合があるため、税務上の保存が目的の場合は、姉妹ツールの「<a href="../shohyo-rename/">証憑ファイル名整理ツール</a>」で取引ごとにファイルを分けて保存することをおすすめします。正式な保存要件は国税庁の資料や顧問税理士など専門家にご確認ください。本ツールは税務・法律上の助言を行うものではありません。</p>
     <h3>Q. PDFではなく画像のままダウンロードしたいです。</h3>
     <p>A. 「画像をまとめてZIPでダウンロード」を押すと、文書一覧にある各ページを、1枚ずつ補正済みのJPEGファイルとしてZIPにまとめてダウンロードできます。経費精算システムへ1枚ずつアップロードしたい場合や、PDFに結合せず画像のまま残したい場合にお使いください（PDFと同じ順番でファイル名に連番が付きます）。</p>
+    <h3>Q. 一覧に追加した後で、四隅の合わせ方や仕上がりを直したいです。</h3>
+    <p>A. 文書一覧の各行に「手直し」ボタンがあります。クリックすると、その写真・その四隅の状態のまま四隅合わせの画面が開くので、ドラッグで合わせ直したり「仕上がり」を変えたりしてから「文書一覧に追加」を押してください。削除してやり直す必要はなく、その行がそのまま上書きされ、ページの順番も変わりません。元の写真ファイルが手元に無くても直せます。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -257,6 +259,8 @@ html[lang=en] .en-only{display:block}
     <p>A. No. This tool only improves how a photo looks; it does not guarantee any legal record-keeping requirement. Bundling documents into one PDF can make individual transactions harder to search, so for tax records use the companion "<a href="../shohyo-rename/">receipt filename organizer</a>" to keep files separate instead. Check official guidance or a tax professional for actual requirements — this is not tax or legal advice.</p>
     <h3>Q. I'd rather keep the separate images instead of a combined PDF.</h3>
     <p>A. Click "Download images as ZIP" to get every page in the document list as its own corrected JPEG file, bundled into a ZIP (numbered in the same order as the PDF). Handy for uploading pages one at a time to an expense system, or when you don't want them merged into one PDF.</p>
+    <h3>Q. After adding a page to the list, I want to fix its corners or finish.</h3>
+    <p>A. Every row in the document list has a "Fix" button. Click it and the corner-alignment screen opens again with that exact photo and those exact corners, so you can drag them into place or change the finish, then click "Add to document list" to save — no need to delete and start over. That row is simply overwritten in place and its position in the page order doesn't change. This works even if you no longer have the original photo file on hand.</p>
   </div>
 </section>
 
@@ -316,7 +320,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"PDFのファイルサイズが大きすぎて送れません。","acceptedAnswer":{"@type":"Answer","text":"「文書一覧」の合計サイズを確認し、「画質を下げて軽くする」「もっと軽くする」を押すと、一覧の全ページをまとめて低い画質に再処理してファイルサイズを抑えられます。元に戻すには該当の写真を読み込み直してください。"}},
     {"@type":"Question","name":"応募サイトや役所の提出先に「○MB以下」という容量の決まりがあります。","acceptedAnswer":{"@type":"Answer","text":"「提出先の上限（例：2MB）に合わせる」に数値と単位を入力し「指定サイズ以下に下げる」を押すと、一覧の全ページを対象に画質を複数段階で試し、合計サイズが指定値以下になる組み合わせを自動で探して適用します。収まらない場合はその旨を表示します。"}},
     {"@type":"Question","name":"これは電子帳簿保存法などの要件を満たすことを保証しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。写真の見た目を整えるだけの補助ツールです。税務上の保存が目的の場合は、取引ごとにファイルを分ける姉妹ツール（証憑ファイル名整理ツール）の利用をおすすめします。税務・法律上の助言ではありません。"}},
-    {"@type":"Question","name":"PDFではなく画像のままダウンロードしたいです。","acceptedAnswer":{"@type":"Answer","text":"「画像をまとめてZIPでダウンロード」を押すと、文書一覧の各ページを1枚ずつ補正済みのJPEGファイルとしてZIPにまとめてダウンロードできます。PDFに結合せず画像のまま使いたい場合にお使いください。"}}
+    {"@type":"Question","name":"PDFではなく画像のままダウンロードしたいです。","acceptedAnswer":{"@type":"Answer","text":"「画像をまとめてZIPでダウンロード」を押すと、文書一覧の各ページを1枚ずつ補正済みのJPEGファイルとしてZIPにまとめてダウンロードできます。PDFに結合せず画像のまま使いたい場合にお使いください。"}},
+    {"@type":"Question","name":"一覧に追加した後で、四隅の合わせ方や仕上がりを直したいです。","acceptedAnswer":{"@type":"Answer","text":"文書一覧の各行に「手直し」ボタンがあります。クリックすると四隅合わせの画面がその写真・その四隅の状態で開き、直して「文書一覧に追加」を押すと、削除せずその行がそのまま上書きされます（ページの順番はそのままです）。以前は自動処理で「要確認」になった行しか直せませんでしたが、今はどの行でも使えます。"}}
   ]
 }
 </script>
@@ -1237,19 +1242,33 @@ function applyCorrection(){
 }
 
 /* ---------- 文書一覧への追加 ---------- */
+function cloneCanvas(src){
+  var c=document.createElement("canvas");
+  c.width=src.width; c.height=src.height;
+  c.getContext("2d").drawImage(src,0,0);
+  return c;
+}
 async function addResultToList(){
   var canvas=state.resultCanvas;
   if(!canvas) return;
   var blob=await canvasToBlob(canvas,"image/jpeg",0.9);
   var buf=await blob.arrayBuffer();
   var thumbUrl=canvas.toDataURL("image/jpeg",0.5);
+  /* 手直し用に、現在の元画像（回転反映後）と四隅をこのドキュメントへ
+     保存しておく。一括自動処理（processBatchAuto）が「要確認」行のために
+     既にこれを保存しているのと同じ仕組みを、1枚ずつ追加する通常の流れにも
+     適用し、一覧に追加した後のどの行でも「手直し」から四隅・仕上がりを
+     直せるようにする（以前は一覧に追加済みの行は編集手段が無く、直すには
+     削除してファイルから撮り直すしかなかった）。 */
+  var editSrc=cloneCanvas(state.srcCanvas);
+  var editCorners=state.corners.map(function(p){return {x:p.x,y:p.y};});
   if(state.editingDocId!=null){
     var idx=state.docs.findIndex(function(d){return d.id===state.editingDocId;});
     if(idx>=0){
       var d=state.docs[idx];
       d.jpegBytes=new Uint8Array(buf); d.w=canvas.width; d.h=canvas.height; d.thumbUrl=thumbUrl;
       d.needsReview=false;
-      d.editCorners=state.corners.map(function(p){return {x:p.x,y:p.y};});
+      d.editSrc=editSrc; d.editCorners=editCorners;
     }
     state.editingDocId=null;
     renderList();
@@ -1258,7 +1277,7 @@ async function addResultToList(){
     $("loadStatus").textContent=T[lang].editedDoc;
     return;
   }
-  state.docs.push({ id:uid++, name:"scan-"+state.docs.length+1+".jpg", jpegBytes:new Uint8Array(buf), w:canvas.width, h:canvas.height, thumbUrl:thumbUrl });
+  state.docs.push({ id:uid++, name:"scan-"+state.docs.length+1+".jpg", jpegBytes:new Uint8Array(buf), w:canvas.width, h:canvas.height, thumbUrl:thumbUrl, editSrc:editSrc, editCorners:editCorners });
   renderList();
   var addedMsg=T[lang].addedToList(state.docs.length);
   if(state.queue.length>0){
