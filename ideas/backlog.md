@@ -9,6 +9,8 @@
 
 （候補0件。次回はbacklogを補充してから選ぶ）
 
+（2026-12-20実施：backlog0件のため、7日ルールの解禁日に達したreceipt-sheetを改善（日付・支払先・費目・金額の入力をlocalStorageに自動保存し同じ写真再読込で復元）。詳細はlog.md参照。）
+
 （2026-12-19実施（同日2回目）：1番docx-comment。titleを「Word コメント 一覧 抜き出し Excel：返信・解決済みもCSV書き出し」に変更（検索語を先頭へ、短く）。h1・description・本文の言い回しは変更なし（backlog項目の範囲通り）。詳細はlog.md参照。）
 
 （2026-12-19実施：旧1番wareki。title・h1・descriptionを「2027年（令和9年）」寄せに変更し、基準日が常に今日既定で年が変わると自動で最新年に切り替わる旨をFAQ・JSON-LD（ja/en）に追記。詳細はlog.md参照。）

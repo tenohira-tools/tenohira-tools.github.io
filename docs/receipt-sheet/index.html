@@ -126,6 +126,10 @@ html[lang=en] .en-only{display:block}
 <section class="card" id="listCard" style="display:none">
   <h2 data-i="h_list">写真一覧（並び替え・回転）</h2>
   <label class="chk"><input type="checkbox" id="detailChk"><span data-i="detailChkLabel">各写真に日付・支払先・費目・金額を入力する（任意）</span></label>
+  <div class="row" id="detailStoreRow" style="display:none">
+    <button type="button" class="secondary" id="clearDetailStoreBtn" data-i="clearDetailStoreBtn">入力内容の保存を消去</button>
+    <span class="status" data-i="detailStoreNote">この端末のブラウザ内に自動保存され、同じ写真ファイルを後で読み込み直すと復元されます（外部には送信されません）。</span>
+  </div>
   <div class="thumbs" id="thumbList"></div>
   <datalist id="categoryList"></datalist>
   <p class="status" id="detailTotal"></p>
@@ -186,6 +190,8 @@ html[lang=en] .en-only{display:block}
     <p>A. 現在は通し番号（1, 2, 3…）のみに対応しています。PDF内の文字は日本語フォントを埋め込まずに生成しているため、自由記述の日本語キャプションは正しく表示できません。日付・支払先・費目・金額などのメモを残したい場合は、「写真一覧」の「各写真に日付・支払先・費目・金額を入力する」を有効にしたうえで、「明細一覧を印刷」ボタンからPDFと同じ番号付きの一覧表をブラウザの印刷機能でA4に印刷できます（ブラウザの印刷機能を使うため日本語もそのまま印刷されます）。入力内容はこの端末の中だけで扱われ、外部には送信されません。</p>
     <h3>Q. 金額を入力したら合計や費目別の集計を見られますか？</h3>
     <p>A. はい。「各写真に日付・支払先・費目・金額を入力する」を有効にすると、金額を入力した枚数と合計金額が一覧の下にその場で表示されます。費目は自由入力で、よく使う候補（交通費・会議費・消耗品費など）を入力中に選べます。「明細一覧を印刷」では、2種類以上の費目を入力している場合に費目別の小計表も一緒に印刷されます。「明細一覧をCSVでダウンロード」を使うと、No.・日付・支払先・費目・金額の列を持つCSVファイルとして保存でき、Excelやスプレッドシートに貼り付けてさらに集計できます（CSVの作成も含めてこの端末の中だけで行われ、外部には送信されません）。</p>
+    <h3>Q. 入力した日付・支払先・費目・金額は、画面を閉じると消えてしまいますか？</h3>
+    <p>A. 消えません。入力内容はこの端末のブラウザ内（localStorage）に自動保存され、ファイル名・サイズ・更新日時が同じ写真を後で選び直すと、その写真に対応する入力内容が自動的に復元されます。写真の画像データ自体は保存されません。ファイル名を変更したり、別の端末・ブラウザで開いたりした場合は復元されません。保存内容を消したい場合は「入力内容の保存を消去」ボタンを使ってください（写真そのものは消えません）。保存はこの端末の中だけで行われ、外部には一切送信されません。</p>
     <h3>Q. 何枚まで対応していますか？</h3>
     <p>A. 枚数に上限は設けていませんが、写真が多くなるほど処理に時間がかかり、生成されるPDFのファイルサイズも大きくなります。数十枚を超える場合は、複数回に分けて作成することをおすすめします。</p>
     <h3>Q. 日付の古い順に並べ替えたい（スマホで撮った順）。</h3>
@@ -217,6 +223,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Only auto-numbering (1, 2, 3…) is supported inside the PDF, since it's generated without embedding a Japanese font, so free-text Japanese captions can't be rendered there. If you want to record a date, payee, category, or amount, turn on "Enter date / payee / category / amount for each photo" in the photo list, then use the "Print itemized list" button to print an A4 sheet with the same numbers as the PDF using your browser's own print feature (which renders Japanese text natively). Everything stays on this device.</p>
     <h3>Q. Can I see a running total or a breakdown by category?</h3>
     <p>A. Yes. Turn on "Enter date / payee / category / amount for each photo" and, as you type amounts, the number of entries and their total appear live below the list. Category is a free-text field with common suggestions (travel, meeting, supplies, and so on) you can pick while typing. "Print itemized list" also prints a subtotal table by category whenever two or more categories are in use. "Download itemized list as CSV" saves a CSV file with No., date, payee, category and amount columns, so you can paste it into Excel or a spreadsheet for further totals (everything, including building the CSV, happens on this device only).</p>
+    <h3>Q. Will the date/payee/category/amount I typed be lost if I close the tab?</h3>
+    <p>A. No. Entries are saved automatically in this browser's local storage, and when you later pick the same photo files again (matched by file name, size and modified time), the saved entries for those photos are restored automatically. The photo image data itself is not saved. Renaming a file, or opening it on a different device or browser, breaks the match. Use "Clear saved entries" to erase the saved data (the photos themselves are not deleted). Nothing is ever sent anywhere; it all stays on this device.</p>
     <h3>Q. Is there a limit on how many photos?</h3>
     <p>A. No hard limit, but more photos means more processing time and a larger PDF file. For dozens of photos, consider splitting into a few runs.</p>
     <h3>Q. Can I sort photos into the order they were taken?</h3>
@@ -271,6 +279,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"iPhoneの写真（HEIC形式）が読み込めません。","acceptedAnswer":{"@type":"Answer","text":"HEIC形式の読み込みはブラウザに依存します。読み込めない場合は、写真の設定を「互換性優先（JPEG）」にするか、JPEGとして書き出してからお試しください。"}},
     {"@type":"Question","name":"キャプションに好きな文字を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"現在は通し番号（1, 2, 3…）のみに対応しています。PDF内の文字は日本語フォントを埋め込まずに生成しているため、自由記述の日本語キャプションは正しく表示できません。日付・支払先・費目・金額などのメモを残したい場合は、「写真一覧」の「各写真に日付・支払先・費目・金額を入力する」を有効にしたうえで、「明細一覧を印刷」ボタンからPDFと同じ番号付きの一覧表をブラウザの印刷機能でA4に印刷できます。入力内容はこの端末の中だけで扱われ、外部には送信されません。"}},
     {"@type":"Question","name":"金額を入力したら合計や費目別の集計を見られますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各写真に日付・支払先・費目・金額を入力する」を有効にすると、金額を入力した枚数と合計金額が一覧の下にその場で表示されます。「明細一覧を印刷」では2種類以上の費目がある場合に費目別の小計表も印刷され、「明細一覧をCSVでダウンロード」でNo.・日付・支払先・費目・金額の列を持つCSVファイルとして保存できます。処理はすべてこの端末の中だけで行われます。"}},
+    {"@type":"Question","name":"入力した日付・支払先・費目・金額は、画面を閉じると消えてしまいますか？","acceptedAnswer":{"@type":"Answer","text":"消えません。入力内容はこの端末のブラウザ内に自動保存され、ファイル名・サイズ・更新日時が同じ写真を後で選び直すと自動的に復元されます。写真の画像データ自体は保存されず、外部にも送信されません。"}},
     {"@type":"Question","name":"日付の古い順に並べ替えたい（スマホで撮った順）。","acceptedAnswer":{"@type":"Answer","text":"「撮影日時順に並べ替え」ボタンで、写真のEXIF撮影日時の古い順に自動で並べ替えます。EXIFが無い写真はファイルの更新日時を代わりに使い、必要なら↑↓ボタンで手動調整できます。"}},
     {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}},
     {"@type":"Question","name":"印刷してから手書きで日付・金額・用途を書き込みたい。","acceptedAnswer":{"@type":"Answer","text":"「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と日付・金額・用途を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告で、台紙に手書きで記入してから提出する様式に合わせられます。"}}
@@ -684,6 +693,37 @@ var lang="ja";
 var uid=1;
 var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, writeFieldOn:false, files:[] };
 
+/* ---------- 明細入力（日付・支払先・費目・金額）の自動保存：同じ写真ファイルを後で読み込み直すと復元される ---------- */
+var DETAIL_STORE_KEY="receiptSheetDetailV1";
+var DETAIL_STORE_MAX=300;
+function fileDetailKey(file){ return file.name+"|"+file.size+"|"+(file.lastModified||0); }
+function loadDetailStore(){
+  try{ var v=JSON.parse(localStorage.getItem(DETAIL_STORE_KEY)||"{}"); return (v&&typeof v==="object")?v:{}; }
+  catch(e){ return {}; }
+}
+function saveDetailStore(store){
+  try{ localStorage.setItem(DETAIL_STORE_KEY, JSON.stringify(store)); }
+  catch(e){ /* 容量超過・プライベートモード等は無視（保存できないだけで機能自体は動く） */ }
+}
+function pruneDetailStore(store){
+  var keys=Object.keys(store);
+  if(keys.length<=DETAIL_STORE_MAX) return;
+  keys.sort(function(a,b){ return (store[a].t||0)-(store[b].t||0); });
+  var removeN=keys.length-DETAIL_STORE_MAX;
+  for(var i=0;i<removeN;i++) delete store[keys[i]];
+}
+function persistEntryDetail(entry){
+  if(!entry.sKey) return;
+  var store=loadDetailStore();
+  store[entry.sKey]={ date:entry.date||"", payee:entry.payee||"", category:entry.category||"", amount:entry.amount||"", t:Date.now() };
+  pruneDetailStore(store);
+  saveDetailStore(store);
+}
+function clearDetailStore(){
+  try{ localStorage.removeItem(DETAIL_STORE_KEY); }catch(e){}
+  state.files.forEach(function(entry){ entry.date=""; entry.payee=""; entry.category=""; entry.amount=""; });
+}
+
 var T={
   ja:{
     title:"レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに｜領収書まとめ台紙メーカー",
@@ -699,6 +739,8 @@ var T={
     h_list:"写真一覧（並び替え・回転）", clearBtn:"すべてクリア",
     detailChkLabel:"各写真に日付・支払先・費目・金額を入力する（任意）",
     detailDateLabel:"日付", detailPayeePlaceholder:"支払先", detailCategoryPlaceholder:"費目", detailAmountPlaceholder:"金額",
+    clearDetailStoreBtn:"入力内容の保存を消去", detailStoreNote:"この端末のブラウザ内に自動保存され、同じ写真ファイルを後で読み込み直すと復元されます（外部には送信されません）。",
+    clearDetailStoreConfirm:"保存している日付・支払先・費目・金額の入力内容を消去します。よろしいですか？（写真そのものは消えません）",
     categoryPresets:["交通費","会議費","消耗品費","通信費","接待費","新聞図書費","雑費"],
     noCategoryLabel:"（未分類）",
     liveTotalText:function(n,total){ return n+"件・合計 "+formatAmount(total)+"円"; },
@@ -735,6 +777,8 @@ var T={
     h_list:"Photo list (reorder / rotate)", clearBtn:"Clear all",
     detailChkLabel:"Enter date / payee / category / amount for each photo (optional)",
     detailDateLabel:"Date", detailPayeePlaceholder:"Payee", detailCategoryPlaceholder:"Category", detailAmountPlaceholder:"Amount",
+    clearDetailStoreBtn:"Clear saved entries", detailStoreNote:"Saved automatically in this browser only, and restored when you reload the same photo files later (nothing is sent anywhere).",
+    clearDetailStoreConfirm:"This clears the saved date/payee/category/amount entries. Continue? (The photos themselves are not deleted.)",
     categoryPresets:["Travel","Meeting","Supplies","Communication","Entertainment","Books","Misc"],
     noCategoryLabel:"(Uncategorized)",
     liveTotalText:function(n,total){ return n+" item(s), total "+formatAmount(total); },
@@ -869,8 +913,13 @@ async function loadImageEntry(file){
   var sortTime = exifDate ? exifDate.getTime() : file.lastModified;
   var dateSource = exifDate ? "exif" : "file";
   var crop = (bmp && size.w>0) ? makeCroppedVariant(bmp, size.w, size.h) : null;
-  return { id:uid++, name:file.name, bitmap:bmp, w:size.w, h:size.h, rotate:0, error: err || (size.w===0?T[lang].loadError:null), date:"", payee:"", category:"", amount:"", sortTime:sortTime, dateSource:dateSource,
+  var sKey=fileDetailKey(file);
+  var saved=loadDetailStore()[sKey];
+  var entry={ id:uid++, name:file.name, bitmap:bmp, w:size.w, h:size.h, rotate:0, error: err || (size.w===0?T[lang].loadError:null),
+    date: saved?(saved.date||""):"", payee: saved?(saved.payee||""):"", category: saved?(saved.category||""):"", amount: saved?(saved.amount||""):"",
+    sortTime:sortTime, dateSource:dateSource, sKey:sKey,
     cropCanvas: crop?crop.canvas:null, cropW: crop?crop.w:0, cropH: crop?crop.h:0, useCrop: !!crop };
+  return entry;
 }
 
 /* ---------- 現在表示に使う画像（自動切り抜きON時はcropCanvas、OFF時は元画像） ---------- */
@@ -1012,6 +1061,7 @@ function renderThumbs(){
   var listCard=$("listCard");
   if(state.files.length===0){ listCard.style.display="none"; return; }
   listCard.style.display="";
+  $("detailStoreRow").style.display = state.detailOn ? "" : "none";
   var wrap=$("thumbList");
   wrap.innerHTML="";
   var validCounter=0;
@@ -1103,25 +1153,25 @@ function renderThumbs(){
       var dDate=document.createElement("input");
       dDate.type="date"; dDate.className="dDate"; dDate.value=entry.date||"";
       dDate.setAttribute("aria-label",T[lang].detailDateLabel);
-      dDate.addEventListener("input",function(){ entry.date=dDate.value; });
+      dDate.addEventListener("input",function(){ entry.date=dDate.value; persistEntryDetail(entry); });
       det.appendChild(dDate);
 
       var dPayee=document.createElement("input");
       dPayee.type="text"; dPayee.className="dPayee"; dPayee.value=entry.payee||"";
       dPayee.placeholder=T[lang].detailPayeePlaceholder;
-      dPayee.addEventListener("input",function(){ entry.payee=dPayee.value; });
+      dPayee.addEventListener("input",function(){ entry.payee=dPayee.value; persistEntryDetail(entry); });
       det.appendChild(dPayee);
 
       var dCategory=document.createElement("input");
       dCategory.type="text"; dCategory.className="dCategory"; dCategory.value=entry.category||"";
       dCategory.placeholder=T[lang].detailCategoryPlaceholder; dCategory.setAttribute("list","categoryList");
-      dCategory.addEventListener("input",function(){ entry.category=dCategory.value; updateDetailTotal(); });
+      dCategory.addEventListener("input",function(){ entry.category=dCategory.value; updateDetailTotal(); persistEntryDetail(entry); });
       det.appendChild(dCategory);
 
       var dAmount=document.createElement("input");
       dAmount.type="number"; dAmount.className="dAmount"; dAmount.value=entry.amount||"";
       dAmount.placeholder=T[lang].detailAmountPlaceholder; dAmount.min="0"; dAmount.step="1"; dAmount.inputMode="numeric";
-      dAmount.addEventListener("input",function(){ entry.amount=dAmount.value; updateDetailTotal(); });
+      dAmount.addEventListener("input",function(){ entry.amount=dAmount.value; updateDetailTotal(); persistEntryDetail(entry); });
       det.appendChild(dAmount);
 
       row.appendChild(det);
@@ -1446,6 +1496,11 @@ $("captionChk").addEventListener("change",function(){
 });
 $("detailChk").addEventListener("change",function(){
   state.detailOn=$("detailChk").checked;
+  renderAll();
+});
+$("clearDetailStoreBtn").addEventListener("click",function(){
+  if(!confirm(T[lang].clearDetailStoreConfirm)) return;
+  clearDetailStore();
   renderAll();
 });
 $("writeFieldChk").addEventListener("change",function(){
