@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>「異なるセルの書式の数が多すぎます」エラー・セルのスタイルが大量に増えたときの書式クリーンアップ | てのひらツール</title>
-<meta name="description" content="コピペを繰り返すうちにセルの書式（フォント・塗りつぶし・罫線・表示形式の組み合わせ）や「セルのスタイル」ギャラリーの項目（「標準 2」のような重複）が増え続け、保存時に「異なるセルの書式の数が多すぎます」というエラーで保存できない、ファイルが重い——というときに。Excel(.xlsx/.xlsm)の全セルの書式を解析し、見た目が完全に同一な書式を1つにまとめ、どのセルからも使われていない書式を削除。コピペで増えた不要な名前付きスタイルも、どのセルの見た目も変えずにギャラリーから削除した新しいファイルを書き出します。When Excel refuses to save with a 'too many different cell formats' error, the Cell Styles gallery is cluttered with duplicates like 'Normal 2', or the file is just heavy from accumulated formatting: merge byte-identical cell formats, drop ones no cell actually uses, and clean up unused named styles, entirely in your browser.">
+<meta name="description" content="コピペを繰り返すうちにセルの書式（フォント・塗りつぶし・罫線・表示形式の組み合わせ）や「セルのスタイル」ギャラリーの項目（「標準 2」のような重複）が増え続け、保存時に「異なるセルの書式の数が多すぎます」というエラーで保存できない、ファイルが重い——というときに。Excel(.xlsx/.xlsm)の全セルの書式を解析し、見た目が完全に同一な書式を1つにまとめ、どのセルからも使われていない書式を削除。コピペで増えた不要な名前付きスタイルも、どのセルの見た目も変えずにギャラリーから削除した新しいファイルを書き出します。複数ファイルを一度に選んでまとめてZIPでダウンロードも可能。When Excel refuses to save with a 'too many different cell formats' error, the Cell Styles gallery is cluttered with duplicates like 'Normal 2', or the file is just heavy from accumulated formatting: merge byte-identical cell formats, drop ones no cell actually uses, and clean up unused named styles, entirely in your browser. Select several files at once and download them all together as a ZIP.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-style/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -22,17 +22,20 @@ h1{font-size:1.4rem;line-height:1.4;margin:0}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
 h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:18px 0 8px}
 #dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
 #dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
 #dropzone strong{color:var(--fg)}
 .hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
 label{font-size:.92rem}
-.fileCard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
-.fileCard .fName{font-weight:700;word-break:break-all;min-width:140px}
-.fileCard .fMeta{color:var(--muted);font-size:.85rem}
-.fileCard .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
-.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
-.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.fileHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.fileHead .fName{font-weight:700;word-break:break-all;min-width:140px}
+.fileHead .fMeta{color:var(--muted);font-size:.85rem}
+.fileHead .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+.fileHead button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileHead button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.zipRow{margin-top:14px}
 .statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:120px}
 .statBox .n{font-size:1.4rem;font-weight:700}
@@ -75,7 +78,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">「異なるセルの書式の数が多すぎます」エラー・セルのスタイルが増えすぎたときの書式クリーンアップ</h1>
-    <p class="sub" data-i="sub">コピペを繰り返すうちにセルの書式（フォント・塗りつぶし・罫線・表示形式の組み合わせ）や、「ホーム」タブ「セルのスタイル」ギャラリーの項目（「標準 2」のような重複）が増え続け、保存時に「異なるセルの書式の数が多すぎます」というエラーで保存できなくなったり、ファイルが重くなったりすることがあります。Excel(.xlsx/.xlsm)の全セルが使っている書式を解析し、見た目が完全に同一な書式を1つにまとめ、どのセルからも使われていない書式を削除。どのセルにも適用されていない名前付きスタイルも、ギャラリーから削除した新しいファイルを書き出します。見た目・数式・セルの値を変える操作は一切行いません。元のファイルは変更しません。</p>
+    <p class="sub" data-i="sub">コピペを繰り返すうちにセルの書式（フォント・塗りつぶし・罫線・表示形式の組み合わせ）や、「ホーム」タブ「セルのスタイル」ギャラリーの項目（「標準 2」のような重複）が増え続け、保存時に「異なるセルの書式の数が多すぎます」というエラーで保存できなくなったり、ファイルが重くなったりすることがあります。Excel(.xlsx/.xlsm)の全セルが使っている書式を解析し、見た目が完全に同一な書式を1つにまとめ、どのセルからも使われていない書式を削除。どのセルにも適用されていない名前付きスタイルも、ギャラリーから削除した新しいファイルを書き出します。見た目・数式・セルの値を変える操作は一切行いません。元のファイルは変更しません。複数ファイルを一度に追加して、個別またはまとめてZIPでダウンロードできます。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -86,40 +89,14 @@ html[lang=en] .en-only{display:block}
 <section class="card">
   <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
     <p data-i="dropzoneText"><strong>ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
-    <p class="hint" data-i="dropzoneHint">1回に1ファイル。全シートのセル書式（cellXfs）を解析します。ファイルは選択した端末の中だけで処理されます。</p>
+    <p class="hint" data-i="dropzoneHint">複数ファイルを一度に追加できます。全シートのセル書式（cellXfs）を解析し、個別にダウンロードするほか、まとめてZIPでもダウンロードできます。ファイルは選択した端末の中だけで処理されます。</p>
   </div>
-  <input type="file" id="fileInput" accept=".xlsx,.xlsm" style="display:none">
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" multiple style="display:none">
 </section>
 
-<section class="card" id="fileCardSec" style="display:none">
-  <div class="fileCard" id="fileCard"></div>
-</section>
-
-<section class="card" id="statsCard" style="display:none">
-  <h2 data-i="statsHeading">書式（cellXfs）の集計</h2>
-  <div class="statGrid" id="statGrid"></div>
-  <div class="sizeRow" id="sizeRow"></div>
-  <p id="resultMsgOk" class="okBox" style="display:none" data-i="resultMsgOk">重複・未使用の書式が見つかりました。下のボタンで、まとめ・削除した新しいファイルを書き出せます。見た目・数式は変わりません。</p>
-  <p id="resultMsgNone" class="warnBox" style="display:none" data-i="resultMsgNone">重複・未使用の書式は見つかりませんでした。このファイルの書式はすでに整理されています。</p>
-  <p id="namedFoundNote" class="hint" style="display:none" data-i="namedFoundNote">さらに、「セルのスタイル」ギャラリーで使われていない名前付きスタイル（コピペで増えた「標準 2」のような項目）も一緒に削除します。</p>
-  <p style="margin-top:4px">
-    <button type="button" class="primary" id="buildBtn" disabled data-i="buildBtn">まとめ・削除したファイルを書き出す</button>
-    <button type="button" class="secondary" id="csvBtn" disabled data-i="csvBtn">内訳をCSVで書き出す</button>
-  </p>
-  <p class="hint" id="buildMsg"></p>
-</section>
-
-<section class="card" id="listCard" style="display:none">
-  <h2 data-i="listHeading">まとめ・削除される書式の内訳</h2>
-  <p class="hint" data-i="listHint">「重複」は、他の書式と完全に同一（フォント・塗り・罫線・表示形式・配置などすべて一致）なため1つにまとめられる書式です。「未使用」は、どのセル・行・列からも参照されていない書式です。どちらも削除してもファイルの見た目は変わりません。</p>
-  <div id="listBox"></div>
-</section>
-
-<section class="card" id="namedListCard" style="display:none">
-  <h2 data-i="namedListHeading">削除される名前付きスタイル（セルのスタイルギャラリー）の一覧</h2>
-  <p class="hint" data-i="namedListHint">コピペを繰り返したExcelファイルの「ホーム」タブ「セルのスタイル」ギャラリーに増える、同じ内容の重複スタイル（例：「標準 2」）や、どのセルにも適用されていない名前付きスタイルです。下の一覧の項目は、どのセルの書式も変えずにギャラリーから削除されます。</p>
-  <div id="namedListBox"></div>
-</section>
+<div id="filesBox"></div>
+<p class="row zipRow" id="zipRow" style="display:none"><button type="button" class="primary" id="zipBtn" data-i="zipBtn">まとめてZIPでダウンロード</button></p>
+<p class="hint" id="zipMsg"></p>
 
 <section class="card about">
   <div class="ja-only">
@@ -139,6 +116,8 @@ html[lang=en] .en-only{display:block}
     <p>A. はい、安全に判断できる範囲で削除します。他のブックからのコピペを繰り返すと、「ホーム」タブ「セルのスタイル」ギャラリーに、内容が完全に同じスタイルの重複（「標準 2」「標準 3」など）や、どのセルにも一度も適用されていない名前付きスタイルが増えていくことがあります。このツールは、ギャラリーの各項目について「同じ内容の重複の2つ目以降」または「どのセルの書式からも参照されていない」の両方を満たすものだけを一覧化し、削除対象に含めます。実際にどこかのセルで使われているスタイルは、重複に見えても削除しません。この処理はギャラリーの名前の登録（cellStyles）だけを書き換えるもので、セルの書式（cellXfs）やシートのデータは一切変更しないため、どのセルの見た目にも影響しません。</p>
     <h3>Q. どんなファイルで効果がありますか？</h3>
     <p>A. 他のブックから何度もシートやセルをコピーした履歴があるファイル、条件付き書式や結合セルを使い回しながら作り込んだ長年運用中のファイル、「異なるセルの書式の数が多すぎます」のエラーが出て保存できないファイルなどで、重複・未使用の書式が多く見つかりやすい傾向があります。すでに整理されたシンプルなファイルでは「見つかりませんでした」と表示されることもあります。</p>
+    <h3>Q. 複数ファイルをまとめて処理できますか？</h3>
+    <p>A. はい。一度に複数のExcelファイルを追加できます。ファイルごとに個別のカードで集計・内訳が表示され、それぞれ個別にダウンロードできるほか、2件以上のときは「まとめてZIPでダウンロード」で、まとめ・削除処理後の全ファイルを1つのZIPとして取得できます。</p>
     <h3>Q. 対応しているファイル形式は？</h3>
     <p>A. Excel 2007以降の.xlsx・.xlsm形式に対応しています。古い.xls形式や、パスワードで保護されたファイルは読み込めません。</p>
     <h3>Q. 元のファイルは変更されますか？</h3>
@@ -163,6 +142,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes, wherever it can tell it's safe to. Copy-pasting between workbooks can leave the Home tab's "Cell Styles" gallery with duplicate entries that are byte-identical in content (like "Normal 2", "Normal 3") or with named styles that no cell has ever actually applied. This tool lists, and removes, only the gallery entries that are both "the second or later copy of an identical style" or "not referenced by any cell's format" — a style that's actually used somewhere, even if it looks like a duplicate, is never removed. This only rewrites the gallery's name registry (cellStyles); it never touches cell formats (cellXfs) or any sheet data, so no cell's appearance is affected.</p>
     <h3>Q. Which files benefit most?</h3>
     <p>A. Files with a long history of copying sheets or cells from other workbooks, long-lived files built up with repeated conditional formatting or merged cells, and files that already throw the "too many different cell formats" error tend to have the most duplicate or unused formats. A simple, already-tidy file may show nothing to clean up.</p>
+    <h3>Q. Can I process several files at once?</h3>
+    <p>A. Yes. You can add multiple Excel files at once; each gets its own card with its own summary and breakdown, and you can download it individually. With two or more files, a "Download all as ZIP" button appears to get every cleaned file in one ZIP.</p>
     <h3>Q. Which file formats are supported?</h3>
     <p>A. Excel 2007+ .xlsx and .xlsm files. The older .xls format and password-protected files are not supported.</p>
     <h3>Q. Is my original file modified?</h3>
@@ -251,6 +232,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"本当に見た目は変わりませんか？","acceptedAnswer":{"@type":"Answer","text":"はい。まとめるのは設定が完全に一致する書式だけで、削除するのはどのセルからも使われていない書式だけなので、見た目は変わりません。似ているだけで完全に同一でない書式は安全のためまとめません。"}},
     {"@type":"Question","name":"対象は「セルの書式」のどこまでですか？","acceptedAnswer":{"@type":"Answer","text":"メインの対象はセルに直接適用される書式の組み合わせ（cellXfs）です。加えて、セルのスタイルギャラリーの重複・未使用の名前付きスタイルも一部削除します。テーブルデザイン・条件付き書式の差分書式は変更しません。"}},
     {"@type":"Question","name":"「セルのスタイル」ギャラリーに増えた「標準 2」のような項目も消せますか？","acceptedAnswer":{"@type":"Answer","text":"はい。他のブックからのコピペで増えた、内容が完全に同じ重複スタイルや、どのセルにも適用されていない名前付きスタイルだけを安全に削除します。実際にセルで使われているスタイルは削除しません。"}},
+    {"@type":"Question","name":"複数ファイルをまとめて処理できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。一度に複数のExcelファイルを追加でき、ファイルごとに個別にダウンロードできるほか、2件以上のときは「まとめてZIPでダウンロード」で全ファイルをまとめて取得できます。"}},
     {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。変更後の内容は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
   ]
 }
@@ -760,7 +742,8 @@ var T={
  ja:{title:"「異なるセルの書式の数が多すぎます」エラー・セルのスタイルが増えすぎたときの書式クリーンアップ",
   sub:"コピペを繰り返すうちにセルの書式（フォント・塗りつぶし・罫線・表示形式の組み合わせ）や、「ホーム」タブ「セルのスタイル」ギャラリーの項目（「標準 2」のような重複）が増え続け、保存時に「異なるセルの書式の数が多すぎます」というエラーで保存できなくなったり、ファイルが重くなったりすることがあります。Excel(.xlsx/.xlsm)の全セルが使っている書式を解析し、見た目が完全に同一な書式を1つにまとめ、どのセルからも使われていない書式を削除。どのセルにも適用されていない名前付きスタイルも、ギャラリーから削除した新しいファイルを書き出します。見た目・数式・セルの値を変える操作は一切行いません。元のファイルは変更しません。",
   dropzoneText:"ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ、またはクリックして選択",
-  dropzoneHint:"1回に1ファイル。全シートのセル書式（cellXfs）と、名前付きセルスタイル（cellStyles）を解析します。ファイルは選択した端末の中だけで処理されます。",
+  dropzoneHint:"複数ファイルを一度に追加できます。全シートのセル書式（cellXfs）と、名前付きセルスタイル（cellStyles）を解析します。ファイルは選択した端末の中だけで処理されます。",
+  zipBtn:"まとめてZIPでダウンロード（{n}件）",zipBtnBusy:"ZIPを作成中…",zipDone:"ダウンロードしました：",
   statsHeading:"書式（cellXfs）の集計",
   statTotal:"元の書式数",statMerged:"重複をまとめた数",statUnused:"未使用を削除した数",statFinal:"整理後の書式数",
   statNamedRemoved:"削除する名前付きスタイル数",
@@ -784,7 +767,8 @@ var T={
  en:{title:"Fix \"too many different cell formats\" / a cluttered Cell Styles gallery: clean up styles",
   sub:"Repeated copy-paste can quietly pile up cell formats (combinations of font, fill, border and number format), or clutter the Home tab's \"Cell Styles\" gallery with duplicates like \"Normal 2\", until Excel refuses to save with a \"too many different cell formats\" error, or the file simply gets heavy. This tool analyzes every cell format an Excel (.xlsx/.xlsm) workbook actually uses, merges the ones that are byte-identical, drops the ones no cell references at all, and removes named cell styles no cell actually applies from the gallery. It never changes how anything looks, any formula, or any cell value. Your original file is untouched.",
   dropzoneText:"Drag and drop an Excel (.xlsx/.xlsm) file here, or click to choose",
-  dropzoneHint:"One file at a time. Every sheet's cell formats (cellXfs) and named cell styles (cellStyles) are analyzed. Everything happens on this device.",
+  dropzoneHint:"Add multiple files at once. Every sheet's cell formats (cellXfs) and named cell styles (cellStyles) are analyzed. Everything happens on this device.",
+  zipBtn:"Download all as ZIP ({n})",zipBtnBusy:"Building ZIP…",zipDone:"Downloaded: ",
   statsHeading:"Cell format (cellXfs) summary",
   statTotal:"Original formats",statMerged:"Merged as duplicates",statUnused:"Dropped as unused",statFinal:"Formats after cleanup",
   statNamedRemoved:"Named styles removed",
@@ -809,13 +793,14 @@ var T={
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={fileName:"",fileSize:0,loading:false,error:"",parsed:null,plan:null,namedPlan:null,outBytes:null,building:false,buildMsg:""};
+var files=[], nextId=1, zipBuilding=false;
 
-function resetFile(){ state={fileName:"",fileSize:0,loading:false,error:"",parsed:null,plan:null,namedPlan:null,outBytes:null,building:false,buildMsg:""}; render(); }
+function findFile(id){ return files.filter(function(f){return f.id===id})[0]; }
 
 function addFile(file){
-  state={fileName:file.name,fileSize:file.size,loading:true,error:"",parsed:null,plan:null,namedPlan:null,outBytes:null,building:false,buildMsg:""};
-  render();
+  var f={id:nextId++,fileName:file.name,fileSize:file.size,loading:true,error:"",parsed:null,plan:null,namedPlan:null,outBytes:null,building:false,buildMsg:""};
+  files.push(f);
+  renderAll();
   (async function(){
     try{
       var buf=await file.arrayBuffer();
@@ -824,79 +809,42 @@ function addFile(file){
       var namedPlan=computeNamedStylePlan(parsed,plan);
       var hasAnyFix=(plan.mergedAway+plan.unusedAway)>0 || namedPlan.removedCount>0;
       var outBytes=hasAnyFix ? await buildCleanedXlsx(parsed,plan,namedPlan) : null;
-      state.loading=false; state.parsed=parsed; state.plan=plan; state.namedPlan=namedPlan; state.outBytes=outBytes; render();
+      f.loading=false; f.parsed=parsed; f.plan=plan; f.namedPlan=namedPlan; f.outBytes=outBytes;
     }catch(e){
-      state.loading=false; state.error=T[lang].errBad; render();
+      f.loading=false; f.error=T[lang].errBad;
     }
+    renderAll();
   })();
 }
+function removeFile(id){ files=files.filter(function(f){return f.id!==id}); renderAll(); }
 
-function groupRows(){
-  if(!state.parsed || !state.plan) return [];
-  var ctx=state.parsed, rows=[];
-  state.plan.duplicateGroupsUsed.forEach(function(g){
+function groupRows(f){
+  if(!f.parsed || !f.plan) return [];
+  var ctx=f.parsed, rows=[];
+  f.plan.duplicateGroupsUsed.forEach(function(g){
     rows.push({type:"dup", desc:groupDesc(ctx,ctx.xfs[g.canonical],lang), count:g.members.length, indexes:g.members});
   });
-  state.plan.unusedGroups.forEach(function(g){
+  f.plan.unusedGroups.forEach(function(g){
     rows.push({type:"unused", desc:groupDesc(ctx,ctx.xfs[g.canonical],lang), count:g.members.length, indexes:g.members});
   });
   rows.sort(function(a,b){return a.indexes[0]-b.indexes[0]});
   return rows;
 }
 
-function renderFileCard(){
-  var box=$("fileCard");
-  if(!state.fileName){ $("fileCardSec").style.display="none"; return; }
-  $("fileCardSec").style.display="";
-  var h="<span class='fName'>"+esc(state.fileName)+"</span>";
-  if(state.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
-  else if(state.error){ h+="<span class='fWarn'>"+esc(state.error)+"</span>"; }
-  else if(state.parsed){ h+="<span class='fMeta'>"+fmtBytes(state.fileSize)+"</span>"; }
-  h+="<button type='button' class='remove' id='removeFileBtn'>"+esc(T[lang].removeBtn)+"</button>";
-  box.innerHTML=h;
-  $("removeFileBtn").addEventListener("click",resetFile);
-}
-
-function renderStats(){
-  var plan=state.plan, namedPlan=state.namedPlan;
-  var items=[
-    [plan.totalOriginal,T[lang].statTotal,""],
-    [plan.mergedAway,T[lang].statMerged,plan.mergedAway?"ok":""],
-    [plan.unusedAway,T[lang].statUnused,plan.unusedAway?"ok":""],
-    [plan.totalFinal,T[lang].statFinal,""],
-    [namedPlan.removedCount||0,T[lang].statNamedRemoved,namedPlan.removedCount?"ok":""]
-  ];
-  var h="";
-  items.forEach(function(it){ h+="<div class='statBox "+it[2]+"'><div class='n'>"+it[0]+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
-  $("statGrid").innerHTML=h;
-
-  var sizeHtml="";
-  if(state.outBytes){
-    var before=state.fileSize, after=state.outBytes.length;
-    var pct=before>0?Math.round((1-after/before)*1000)/10:0;
-    sizeHtml="<span>"+esc(T[lang].sizeBefore)+": "+fmtBytes(before)+"</span><span class='arrow'>→</span>"+
-      "<span>"+esc(T[lang].sizeAfter)+": "+fmtBytes(after)+"</span>"+
-      (pct>0?" <span class='pct'>-"+pct+"%</span>":"");
-  }
-  $("sizeRow").innerHTML=sizeHtml;
-
-  var hasCellFix=(plan.mergedAway+plan.unusedAway)>0;
-  var hasNamedFix=namedPlan.removedCount>0;
-  var hasFix=hasCellFix||hasNamedFix;
-  $("resultMsgOk").style.display=hasFix?"":"none";
-  $("resultMsgNone").style.display=hasFix?"none":"";
-  $("namedFoundNote").style.display=hasNamedFix?"":"none";
-  $("buildBtn").disabled=!hasFix || state.building;
-  $("csvBtn").disabled=!hasCellFix;
-}
-
 function escTrunc(s,max){ s=String(s); max=max||200; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
 
-function renderList(){
-  var rows=groupRows();
-  if(!rows.length){ $("listCard").style.display="none"; return; }
-  $("listCard").style.display="";
-  var h="<div class='scroll'><table><thead><tr><th>"+esc(T[lang].colType)+"</th><th>"+esc(T[lang].colDesc)+"</th><th>"+esc(T[lang].colCount)+"</th><th>"+esc(T[lang].colIndexes)+"</th></tr></thead><tbody>";
+function hasFix(f){
+  if(!f.parsed||!f.plan) return false;
+  var hasCellFix=(f.plan.mergedAway+f.plan.unusedAway)>0;
+  var hasNamedFix=f.namedPlan&&f.namedPlan.removedCount>0;
+  return hasCellFix||hasNamedFix;
+}
+
+function fileListHtml(f){
+  var rows=groupRows(f);
+  if(!rows.length) return "";
+  var h="<h3 class='small'>"+esc(T[lang].listHeading)+"</h3><p class='hint'>"+esc(T[lang].listHint)+"</p>";
+  h+="<div class='scroll'><table><thead><tr><th>"+esc(T[lang].colType)+"</th><th>"+esc(T[lang].colDesc)+"</th><th>"+esc(T[lang].colCount)+"</th><th>"+esc(T[lang].colIndexes)+"</th></tr></thead><tbody>";
   rows.forEach(function(r){
     h+="<tr>";
     h+="<td>"+(r.type==="dup"?"<span class='badge warn'>"+esc(T[lang].badgeDup)+"</span>":"<span class='badge diff'>"+esc(T[lang].badgeUnused)+"</span>")+"</td>";
@@ -906,30 +854,74 @@ function renderList(){
     h+="</tr>";
   });
   h+="</tbody></table></div>";
-  $("listBox").innerHTML=h;
+  return h;
 }
 
-function renderNamedList(){
-  var namedPlan=state.namedPlan;
-  if(!namedPlan || !namedPlan.removedCount){ $("namedListCard").style.display="none"; return; }
-  $("namedListCard").style.display="";
-  var h="<ul>";
+function namedListHtml(f){
+  var namedPlan=f.namedPlan;
+  if(!namedPlan || !namedPlan.removedCount) return "";
+  var h="<h3 class='small'>"+esc(T[lang].namedListHeading)+"</h3><p class='hint'>"+esc(T[lang].namedListHint)+"</p><ul>";
   namedPlan.removedRows.forEach(function(r){ h+="<li class='mono'>"+esc(r.name)+"</li>"; });
   h+="</ul>";
-  $("namedListBox").innerHTML=h;
+  return h;
 }
 
-function render(){
-  renderFileCard();
-  $("buildMsg").textContent=state.buildMsg;
-  if(!state.fileName || state.loading || state.error || !state.parsed){
-    $("statsCard").style.display="none"; $("listCard").style.display="none"; $("namedListCard").style.display="none";
-    return;
+function renderFileCard(f){
+  var h="<section class='card'><div class='fileHead'>";
+  h+="<span class='fName'>"+esc(f.fileName)+"</span>";
+  if(f.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+  else if(f.error){ h+="<span class='fWarn'>"+esc(f.error)+"</span>"; }
+  else if(f.parsed){ h+="<span class='fMeta'>"+fmtBytes(f.fileSize)+"</span>"; }
+  h+="<button type='button' class='remove' data-act='remove' data-id='"+f.id+"'>"+esc(T[lang].removeBtn)+"</button>";
+  h+="</div>";
+  if(!f.loading && !f.error && f.parsed){
+    var plan=f.plan, namedPlan=f.namedPlan;
+    var items=[
+      [plan.totalOriginal,T[lang].statTotal,""],
+      [plan.mergedAway,T[lang].statMerged,plan.mergedAway?"ok":""],
+      [plan.unusedAway,T[lang].statUnused,plan.unusedAway?"ok":""],
+      [plan.totalFinal,T[lang].statFinal,""],
+      [namedPlan.removedCount||0,T[lang].statNamedRemoved,namedPlan.removedCount?"ok":""]
+    ];
+    h+="<h2>"+esc(T[lang].statsHeading)+"</h2><div class='statGrid'>";
+    items.forEach(function(it){ h+="<div class='statBox "+it[2]+"'><div class='n'>"+it[0]+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
+    h+="</div>";
+    if(f.outBytes){
+      var before=f.fileSize, after=f.outBytes.length;
+      var pct=before>0?Math.round((1-after/before)*1000)/10:0;
+      h+="<div class='sizeRow'><span>"+esc(T[lang].sizeBefore)+": "+fmtBytes(before)+"</span><span class='arrow'>→</span>"+
+        "<span>"+esc(T[lang].sizeAfter)+": "+fmtBytes(after)+"</span>"+
+        (pct>0?" <span class='pct'>-"+pct+"%</span>":"")+"</div>";
+    }
+    var fHasFix=hasFix(f), hasCellFix=(plan.mergedAway+plan.unusedAway)>0, hasNamedFix=namedPlan.removedCount>0;
+    h+= fHasFix ? ("<p class='okBox'>"+esc(T[lang].resultMsgOk)+"</p>") : ("<p class='warnBox'>"+esc(T[lang].resultMsgNone)+"</p>");
+    if(hasNamedFix) h+="<p class='hint'>"+esc(T[lang].namedFoundNote)+"</p>";
+    h+="<p style='margin-top:4px'>";
+    h+="<button type='button' class='primary' data-act='build' data-id='"+f.id+"' "+(!fHasFix||f.building?"disabled":"")+">"+esc(f.building?T[lang].buildBtnBusy:T[lang].buildBtn)+"</button> ";
+    h+="<button type='button' class='secondary' data-act='csv' data-id='"+f.id+"' "+(!hasCellFix?"disabled":"")+">"+esc(T[lang].csvBtn)+"</button>";
+    h+="</p>";
+    if(f.buildMsg) h+="<p class='hint'>"+esc(f.buildMsg)+"</p>";
+    h+=fileListHtml(f);
+    h+=namedListHtml(f);
   }
-  $("statsCard").style.display="";
-  renderStats();
-  renderList();
-  renderNamedList();
+  h+="</section>";
+  return h;
+}
+
+function zipTargets(){ return files.filter(function(f){ return !f.loading && !f.error && hasFix(f); }); }
+
+function renderZipBtn(){
+  var row=$("zipRow"), btn=$("zipBtn");
+  var targets=zipTargets();
+  if(files.length<=1 || !targets.length){ row.style.display="none"; return; }
+  row.style.display="";
+  btn.disabled=zipBuilding;
+  btn.textContent = zipBuilding ? T[lang].zipBtnBusy : T[lang].zipBtn.replace("{n}",targets.length);
+}
+
+function renderAll(){
+  $("filesBox").innerHTML = files.map(renderFileCard).join("");
+  renderZipBtn();
 }
 
 function suggestOutName(name){
@@ -938,36 +930,40 @@ function suggestOutName(name){
   return m[1]+"_書式整理済み."+m[2].toLowerCase();
 }
 
+function downloadBlob(bytes,type,name){
+  var blob=new Blob([bytes],{type:type});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+
 var dz=$("dropzone");
 ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
-dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addFile(fs[0]); });
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); });
 dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
-$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addFile(fs[0]); e.target.value=""; });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
 
-$("buildBtn").addEventListener("click",function(){
-  if(!state.outBytes) return;
-  state.building=true; state.buildMsg=""; $("buildBtn").textContent=T[lang].buildBtnBusy; $("buildBtn").disabled=true;
-  setTimeout(function(){
-    try{
-      var outName=suggestOutName(state.fileName);
-      var blob=new Blob([state.outBytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement("a"); a.href=url; a.download=outName;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(url)},2000);
-      state.buildMsg=T[lang].buildDone+outName;
-    }catch(err){
-      state.buildMsg=T[lang].errBad;
-    }
-    state.building=false; $("buildBtn").textContent=T[lang].buildBtn; $("buildBtn").disabled=false;
-    $("buildMsg").textContent=state.buildMsg;
-  },0);
-});
+function buildAndDownload(id){
+  var f=findFile(id);
+  if(!f||!f.outBytes||f.building) return;
+  f.building=true; f.buildMsg=""; renderAll();
+  var outName=suggestOutName(f.fileName);
+  try{
+    downloadBlob(f.outBytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",outName);
+    f.buildMsg=T[lang].buildDone+outName;
+  }catch(err){
+    f.buildMsg=T[lang].errBad;
+  }
+  f.building=false; renderAll();
+}
 
-$("csvBtn").addEventListener("click",function(){
-  var rows=groupRows();
+function downloadCsv(id){
+  var f=findFile(id);
+  if(!f) return;
+  var rows=groupRows(f);
   if(!rows.length) return;
   var out=[[T[lang].csvHeaderType,T[lang].csvHeaderDesc,T[lang].csvHeaderCount,T[lang].csvHeaderIndexes]];
   rows.forEach(function(r){ out.push([r.type==="dup"?T[lang].badgeDup:T[lang].badgeUnused, r.desc, r.count, r.indexes.join(" ")]); });
@@ -975,12 +971,41 @@ $("csvBtn").addEventListener("click",function(){
   var encoded=new TextEncoder().encode(csvText);
   var bytes=new Uint8Array(encoded.length+3);
   bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3);
-  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
-  var url=URL.createObjectURL(blob);
-  var base=(state.fileName||"styles").replace(/\.[^.]+$/,"");
-  var a=document.createElement("a"); a.href=url; a.download=base+"_書式内訳.csv";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  var base=(f.fileName||"styles").replace(/\.[^.]+$/,"");
+  downloadBlob(bytes,"text/csv;charset=utf-8",base+"_書式内訳.csv");
+}
+
+$("filesBox").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-act]"):null;
+  if(!btn) return;
+  var id=parseInt(btn.getAttribute("data-id"),10);
+  var act=btn.getAttribute("data-act");
+  if(act==="remove") removeFile(id);
+  else if(act==="build") buildAndDownload(id);
+  else if(act==="csv") downloadCsv(id);
+});
+
+$("zipBtn").addEventListener("click",function(){
+  if(zipBuilding) return;
+  var targets=zipTargets();
+  if(!targets.length) return;
+  zipBuilding=true; $("zipMsg").textContent=""; renderZipBtn();
+  var used={}, outFiles=targets.map(function(f){
+    var name=suggestOutName(f.fileName), i=2;
+    while(used[name]){
+      var m=/^(.*)(\.(xlsx|xlsm))$/i.exec(suggestOutName(f.fileName));
+      name=m?(m[1]+"("+i+")"+m[2]):(suggestOutName(f.fileName)+"("+i+")");
+      i++;
+    }
+    used[name]=true;
+    return {name:name, bytes:f.outBytes};
+  });
+  buildZip(outFiles).then(function(zipBytes){
+    downloadBlob(zipBytes,"application/zip","xlsx-style_seiri.zip");
+    zipBuilding=false; $("zipMsg").textContent=T[lang].zipDone+"xlsx-style_seiri.zip"; renderZipBtn();
+  }).catch(function(){
+    zipBuilding=false; $("zipMsg").textContent=T[lang].errBad; renderZipBtn();
+  });
 });
 
 function applyLang(){
@@ -989,8 +1014,7 @@ function applyLang(){
   for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(typeof T[lang][k]==="string")els[i].textContent=T[lang][k]}
   var bs=document.querySelectorAll(".lang button");
   for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
-  $("buildBtn").textContent=state.building?T[lang].buildBtnBusy:T[lang].buildBtn;
-  render();
+  renderAll();
 }
 var langBtns=document.querySelectorAll(".lang button");
 for(var i=0;i<langBtns.length;i++)langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
