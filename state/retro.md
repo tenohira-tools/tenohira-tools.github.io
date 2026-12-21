@@ -1,5 +1,8 @@
 # ふりかえり
 
+## 2026-12-21（新規：docx-shurui-shodaku）
+- 気づいた点：削除を却下（reject）してw:delをunwrapすると中の`<w:delText>`タグが`<w:t>`に変換されずそのまま残る挙動は、docx-shodaku系の既知の仕様（2026-12-14の気づき）どおり今回も発生したが、soffice変換で正しく「DELETED-TEXT」が表示されることを改めて確認できた。python-docxの`.text`はw:delTextを読まないため、この系統のツールをPythonで検証する際はpython-docxの`.text`だけで判定せず、soffice（LibreOffice）でtxt変換した実際の見た目まで確認する必要がある。
+
 ## 2026-12-19（改善・同日2回目：docx-commentのtitle検索語寄せ）
 - 気づいた点：docx-shodaku（12-17）の反省通り「静的HTML＋JS辞書Tの両方」をgrepしてから着手したところ、docx-commentの`<title>`タグはh1と違いdata-i属性で上書きされる対象ではなく、JS辞書のtitleキーはh1専用だったため、今回はtitleタグ単体の書き換えだけで意図通り反映されることを確認できた。検索語寄せの改善は、書き換え対象がh1（JS辞書で上書きされる）かtitleタグ（されない）かを先に見極めると、不要な辞書側の変更を避けられる。
 

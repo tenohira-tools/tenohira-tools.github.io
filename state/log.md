@@ -1,5 +1,11 @@
 # 実行ログ
 
+## 2026-12-21（新規：docx-shurui-shodaku）
+- 計測：累計35→36（+1、xlsx-style0→1が公開74日で初閲覧）。点検不備なし（83パス・計測タグ85/85・表記・匿名性いずれも不備なし）。health.md83ページ問題0。
+- やったこと：backlog0件のため、集中分野「Word変更履歴・校閲」で確認検索2件（Word/英語）を実施。Wordは種類別の表示絞り込みはできても反映は1操作・1ファイルずつで、挿入・削除を別操作で複数ファイル横断処理する無料ツールは無いと確認し、docx-shurui-shodaku（挿入・削除・移動・書式変更の種類ごとに承諾・却下・そのまま残すを選べるツール）を公開。docx-kouetsusha-shodakuの校閲者フィルタを種類フィルタに置き換えた設計。
+- 検証：Node.js単体テスト11件、python-docx+zipfileで挿入・削除・moveFrom/moveTo・rPrChangeを注入した実ファイルを実処理パイプラインに通しsofficeでテキスト変換して4パターンの見た目を確認。Playwright（ja/en・390/1280px）でアップロード→種類ごとの操作選択→書き出し→ダウンロードとJSエラー無し・横スクロール無しを確認。office-troubleはnavとsection idをPythonで突き合わせ欠落0件。7ページと相互リンク・docs/index.html・sitemap.xmlにも追加。
+- 次回：docx-shurui-shodakuの利用有無を確認。xlsx-style初閲覧は分野外のため新規追加はしないが継続。backlogは0件、次回も集中分野（Word校閲／書類・レシート写真／日付・和暦）で補充。
+
 ## 2026-12-19（改善・同日2回目：docx-commentのtitle検索語寄せ）
 - 計測：累計35で変化なし（本日17:15Z取得から変化なし）。点検不備なし（83パス全て成功、health.md83ページ問題0、計測タグ85/85・表記・匿名性いずれも不備なし）。
 - やったこと：backlog1番（唯一の候補・解禁日12-17、本日実行で解禁済み）を実施。docx-commentの`<title>`を「文書のあちこちに散らばったWordのコメントを全部一覧に（返信・解決済みも）CSV書き出し」から「Word コメント 一覧 抜き出し Excel：返信・解決済みもCSV書き出し」に変更し、検索語を先頭に短くした。backlog項目の範囲通りh1・meta description・本文・docs/index.html・office-troubleの案内文は変更していない（これらはtitleタグと異なる自然文の説明のため）。
