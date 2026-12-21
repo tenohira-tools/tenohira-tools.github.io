@@ -30,6 +30,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [「Wordファイルが重い」原因を診断：ファイル内訳チェッカー（画像・フォント埋め込み・トリミング残存データ）](https://tenohira-tools.github.io/docx-omoi/)
 - [Wordの変更履歴を一覧抽出してExcelで確認：作成者別・日付別に集計](https://tenohira-tools.github.io/docx-rireki/)
 - [Word 変更履歴を一括承諾／すべて反映：複数ファイルの校閲をまとめて確定・元に戻す](https://tenohira-tools.github.io/docx-shodaku/)
+- [Wordの変更履歴を「挿入は承諾・削除は却下」など種類ごとに選んで一括処理（複数ファイル対応）](https://tenohira-tools.github.io/docx-shurui-shodaku/)
 - [エクセルが重い・保存できない・エラーが出るときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/excel-trouble/)
 - [CSV・Excelの日付が45123や20240102になった時の一括修正ツール](https://tenohira-tools.github.io/hizuke-modosu/)
 - [保証書・契約の期限一覧｜写真つきでブラウザに保存](https://tenohira-tools.github.io/hoshou-kigen/)
