@@ -41,6 +41,10 @@ select:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-offs
 .statBox .n{font-size:1.4rem;font-weight:700}
 .statBox .l{color:var(--muted);font-size:.82rem}
 .statBox.total .n{color:var(--accent)}
+.breakdownGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.breakdownGrid h3{font-size:.95rem;margin:0 0 6px}
+.scrollSmall{max-height:220px}
+@media (max-width:560px){.breakdownGrid{grid-template-columns:1fr}}
 .filterRow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:10px}
 .filterRow label{display:flex;align-items:center;gap:6px}
 .filterRow input[type=text]{min-width:200px}
@@ -111,6 +115,17 @@ html[lang=en] .en-only{display:block}
   <h2 data-i="statsHeading">コメント・メモの集計</h2>
   <div class="statGrid" id="statGrid"></div>
   <p class="hint" data-i="statsHint">「メモ」は昔からある形式のコメント、「コメント」は最近の「スレッド形式」です（返信・解決済みの状態を保持できます）。どちらも全シートから抜き出して合計しています。</p>
+  <div class="breakdownGrid">
+    <div>
+      <h3 data-i="byAuthorHeading">投稿者別の件数（多い順）</h3>
+      <div class="scroll scrollSmall"><table><thead><tr><th data-i="colAuthor">投稿者</th><th data-i="colCount">件数</th></tr></thead><tbody id="byAuthorBody"></tbody></table></div>
+    </div>
+    <div>
+      <h3 data-i="byDateHeading">日付別の件数（古い順）</h3>
+      <div class="scroll scrollSmall"><table><thead><tr><th data-i="colDateOnly">日付</th><th data-i="colCount">件数</th></tr></thead><tbody id="byDateBody"></tbody></table></div>
+    </div>
+  </div>
+  <p class="hint" data-i="byDateHint">日付別は時刻を除いた日付（スレッド形式コメントに記録された値。多くは協定世界時＝UTC）ごとの件数です。昔からある形式の「メモ」は日時が記録されないため「日付不明」にまとめて数えます。どちらの集計も、下の絞り込みとは関係なく常に全件を対象にします。</p>
 </section>
 
 <section class="card" id="filterCard" style="display:none">
@@ -143,6 +158,8 @@ html[lang=en] .en-only{display:block}
       <li>絞り込みで、特定のファイル・シート・種類・投稿者に絞って一覧を確認します（投稿者は件数の多い順に並びます）。</li>
       <li>必要な一覧を「CSVでダウンロード」で保存するか、「この一覧を印刷」でそのまま印刷します（絞り込んだ内容がそのまま反映されます）。</li>
     </ol>
+    <h3>Q. 投稿者別・日付別の集計は何ができますか？</h3>
+    <p>A. 集計欄の下に、投稿者ごとの件数（多い順）と日付ごとの件数（時刻を除いた日付の古い順）を自動で一覧表示します。誰が多く書き込んだか、どの時期に集中しているかをひと目で確認できます。昔からある形式の「メモ」は日時が記録されないため、日付別の集計では「日付不明」にまとめて数えます。どちらの集計も、絞り込みの設定に関わらず常に全ファイルの全件を対象にします。</p>
     <h3>Q. 「メモ」と「コメント」は何が違いますか？</h3>
     <p>A. どちらもセルに付けられる注記ですが、仕組みが異なります。「メモ」は昔からあるコメント機能（Excelの新しいバージョンではこの名前に変わりました）で、1件の注記を1人の投稿者名とともに保存します。「コメント」は比較的新しい「スレッド形式」の機能で、同じセルに複数人がやり取りを重ねられ、返信や「解決済み」の状態も保存できます。このツールはどちらも区別して一覧化します。</p>
     <h3>Q. 返信（スレッドのやり取り）はどう表示されますか？</h3>
@@ -170,6 +187,8 @@ html[lang=en] .en-only{display:block}
       <li>Use the filters to narrow the list down to one file, sheet, type, or author (authors are listed most-frequent first).</li>
       <li>Click "Download as CSV" to save the list, or "Print this list" to print it directly — both reflect the current filters.</li>
     </ol>
+    <h3>Q. What do the per-author and per-date breakdowns show?</h3>
+    <p>A. Below the summary panel, two small tables list a count per author (busiest first) and a count per calendar date (oldest first, time of day excluded), so you can see at a glance who wrote the most and when activity was concentrated. Classic "notes" don't store a timestamp, so they're all grouped under "unknown date" in the date breakdown. Both tables always cover every row in every added file, regardless of the filters below.</p>
     <h3>Q. What's the difference between a "note" and a "comment"?</h3>
     <p>A. Both are annotations on a cell, but the underlying mechanism differs. A "note" is the older comment feature (renamed "Note" in newer Excel versions) — a single piece of text with one author. A "comment" is the newer threaded-comment feature, which lets multiple people reply to each other on the same cell and tracks a "resolved" state. This tool lists both, clearly labeled.</p>
     <h3>Q. How are thread replies shown?</h3>
@@ -212,6 +231,7 @@ html[lang=en] .en-only{display:block}
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+    {"@type":"Question","name":"投稿者別・日付別の集計は何ができますか？","acceptedAnswer":{"@type":"Answer","text":"投稿者ごとの件数（多い順）と日付ごとの件数（時刻を除いた日付の古い順）を自動で一覧表示します。誰が多く書き込んだか、どの時期に集中しているかをひと目で確認できます。絞り込みの設定に関わらず常に全ファイルの全件を対象に集計します。"}},
     {"@type":"Question","name":"「メモ」と「コメント」は何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"「メモ」は昔からあるコメント機能（新しいExcelではこの名前）で1人の投稿者の注記、「コメント」はスレッド形式で複数人のやり取り・返信・解決済み状態を保存できます。"}},
     {"@type":"Question","name":"返信（スレッドのやり取り）はどう表示されますか？","acceptedAnswer":{"@type":"Answer","text":"元のコメントの直後にインデントして表示し、返信のバッジを付けます。"}},
     {"@type":"Question","name":"コメント・メモを削除したい場合は？","acceptedAnswer":{"@type":"Answer","text":"このツールは一覧表示・CSV出力・印刷専用でファイルは書き換えません。投稿者名だけを消したい場合は別の「作成者・最終更新者・コメント投稿者名を消すツール」をお使いください。"}},
@@ -528,6 +548,10 @@ var T={
   statsHeading:"コメント・メモの集計",
   statsHint:"「メモ」は昔からある形式のコメント、「コメント」は最近の「スレッド形式」です（返信・解決済みの状態を保持できます）。どちらも全シートから抜き出して合計しています。",
   statTotal:"合計",statMemo:"メモ（旧形式）",statThread:"コメント（返信を含む）",statResolved:"解決済みスレッド",
+  byAuthorHeading:"投稿者別の件数（多い順）",byDateHeading:"日付別の件数（古い順）",
+  byDateHint:"日付別は時刻を除いた日付（スレッド形式コメントに記録された値。多くは協定世界時＝UTC）ごとの件数です。昔からある形式の「メモ」は日時が記録されないため「日付不明」にまとめて数えます。どちらの集計も、下の絞り込みとは関係なく常に全件を対象にします。",
+  colCount:"件数",colDateOnly:"日付",noDate:"（日付不明）",
+  byMoreNote:"件数の多い上位{n}件のみ表示（全{total}件中）。",
   filterHeading:"絞り込み",
   filterFile:"ファイル：",filterSheet:"シート：",filterType:"種類：",filterAuthor:"投稿者：",
   searchPh:"セル・投稿者・本文を検索",
@@ -552,6 +576,10 @@ var T={
   statsHeading:"Comment / note summary",
   statsHint:"\"Note\" is the classic comment format; \"comment\" is the newer threaded format (replies and a resolved state). Both are counted across every sheet.",
   statTotal:"Total",statMemo:"Notes (legacy)",statThread:"Comments (incl. replies)",statResolved:"Resolved threads",
+  byAuthorHeading:"By author (busiest first)",byDateHeading:"By date (oldest first)",
+  byDateHint:"The date breakdown counts by calendar date (time of day excluded), taken from threaded comments' recorded timestamp (usually UTC). Classic \"notes\" don't store a timestamp, so they're all grouped under \"unknown date\". Both breakdowns always cover every row, regardless of the filters below.",
+  colCount:"Count",colDateOnly:"Date",noDate:"(unknown date)",
+  byMoreNote:"Showing the top {n} only (out of {total}).",
   filterHeading:"Filters",
   filterFile:"File:",filterSheet:"Sheet:",filterType:"Type:",filterAuthor:"Author:",
   searchPh:"Search cell / author / text",
@@ -649,6 +677,46 @@ function renderStats(rows){
   var h="";
   items.forEach(function(it){ h+="<div class='statBox "+it[2]+"'><div class='n'>"+it[0]+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
   $("statGrid").innerHTML=h;
+}
+
+var BREAKDOWN_MAX=60;
+function renderBreakdown(rows){
+  var byAuthor={}, byDate={};
+  rows.forEach(function(r){
+    var ak=authorKey(r)===EMPTY_AUTHOR_KEY?"\u0000noauthor":("a:"+r.author);
+    byAuthor[ak]=(byAuthor[ak]||0)+1;
+    var m=r.date&&/^(\d{4}-\d{2}-\d{2})/.exec(r.date);
+    var dk=m?("d:"+m[1]):"\u0000nodate";
+    byDate[dk]=(byDate[dk]||0)+1;
+  });
+  function labelOf(k){
+    if(k==="\u0000noauthor") return T[lang].authorUnknown;
+    if(k==="\u0000nodate") return T[lang].noDate;
+    return k.slice(2);
+  }
+  function renderTable(obj, tbodyId, sortMode){
+    var keys=Object.keys(obj);
+    var arr=keys.map(function(k){return [k, obj[k]];});
+    if(sortMode==="count"){
+      arr.sort(function(x,y){ if(y[1]!==x[1]) return y[1]-x[1]; return labelOf(x[0]).localeCompare(labelOf(y[0])); });
+    } else {
+      arr.sort(function(x,y){
+        if(x[0]==="\u0000nodate") return 1; if(y[0]==="\u0000nodate") return -1;
+        return x[0]<y[0]?-1:(x[0]>y[0]?1:0);
+      });
+    }
+    var total=arr.length, shown=arr.slice(0, BREAKDOWN_MAX);
+    var h="";
+    shown.forEach(function(it){ h+="<tr><td>"+esc(labelOf(it[0]))+"</td><td>"+it[1]+"</td></tr>"; });
+    if(!h) h="<tr><td colspan='2' class='empty'>－</td></tr>";
+    if(total>BREAKDOWN_MAX){
+      var msg=T[lang].byMoreNote.replace("{n}",BREAKDOWN_MAX).replace("{total}",total);
+      h+="<tr><td colspan='2' class='hint'>"+esc(msg)+"</td></tr>";
+    }
+    $(tbodyId).innerHTML=h;
+  }
+  renderTable(byAuthor,"byAuthorBody","count");
+  renderTable(byDate,"byDateBody","date");
 }
 
 function renderFilterOptions(){
@@ -752,6 +820,7 @@ function render(){
   $("statsCard").style.display=""; $("filterCard").style.display=""; $("resultCard").style.display="";
   var all=allRows();
   renderStats(all);
+  renderBreakdown(all);
   renderResult(filteredRows());
 }
 
