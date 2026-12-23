@@ -69,6 +69,7 @@ html[lang=en] .en-only{display:block}
     <li><a href="#shodaku"><span class="ja-only">複数のWordファイルの変更履歴（校閲）をまとめて確定したい</span><span class="en-only" style="display:none">Accept all tracked changes across several Word files at once</span></a></li>
     <li><a href="#kouetsusha-shodaku"><span class="ja-only">校閲者ごとに選んで、変更履歴を一括承諾・却下したい</span><span class="en-only" style="display:none">Accept or reject tracked changes, chosen by reviewer</span></a></li>
     <li><a href="#shurui-shodaku"><span class="ja-only">種類（挿入・削除・書式変更）ごとに選んで、変更履歴を一括処理したい</span><span class="en-only" style="display:none">Choose a different action per change type — insertions, deletions, formatting</span></a></li>
+    <li><a href="#hizuke-shodaku"><span class="ja-only">ある日付を境に、それより前とそれ以降で変更履歴の扱いを分けたい</span><span class="en-only" style="display:none">Split tracked changes by date and treat each side differently</span></a></li>
     <li><a href="#rireki"><span class="ja-only">誰が・いつ、変更履歴で何を変更したか一覧で確認したい</span><span class="en-only" style="display:none">See who changed what and when across Word's tracked changes</span></a></li>
     <li><a href="#kouetsusha"><span class="ja-only">変更履歴・コメントの校閲者名を、区別を残したまま置き換え・匿名化したい</span><span class="en-only" style="display:none">Rename or anonymize reviewer names in tracked changes/comments, keeping them distinguishable</span></a></li>
     <li><a href="#comment"><span class="ja-only">本文のあちこちに散らばったコメントだけを一覧で確認したい</span><span class="en-only" style="display:none">List every comment scattered across the document in one place</span></a></li>
@@ -121,6 +122,14 @@ html[lang=en] .en-only{display:block}
   <h2 class="en-only" style="display:none">Choose a different action per change type — insertions, deletions, formatting</h2>
   <ul class="tools">
     <li><a href="../docx-shurui-shodaku/">Wordの変更履歴を種類ごとに選んで一括処理</a><p class="ja-only">校閲タブの変更の種類の絞り込みでも、反映は表示されている種類全部に1つの操作だけ、1ファイルずつ。挿入・削除・移動・書式変更それぞれの件数を一覧表示し、種類ごとに「承諾」「却下」「そのまま残す」を個別に選んで複数ファイルへ一括適用。</p><p class="en-only" style="display:none">Word's markup-type filter still only lets you apply one action to the currently-shown types, one file at a time. List how many insertions, deletions, moves and formatting-change records were found, and pick Accept, Reject, or Keep as-is for each type independently, applied to multiple files at once.</p></li>
+  </ul>
+</section>
+
+<section class="card" id="hizuke-shodaku">
+  <h2 class="ja-only">ある日付を境に、それより前とそれ以降で変更履歴の扱いを分けたい</h2>
+  <h2 class="en-only" style="display:none">Split tracked changes by date and treat each side differently</h2>
+  <ul class="tools">
+    <li><a href="../docx-hizuke-shodaku/">Wordの変更履歴を日付で区切って一括承諾・却下</a><p class="ja-only">Wordには変更履歴を日付（期間）で絞り込んで処理する機能はありません。境界日を1つ指定すると、その日より前・以降・日付の記録なしの3グループに分かれ、グループごとに「承諾」「却下」「そのまま残す」を選べます。</p><p class="en-only" style="display:none">Word has no built-in way to filter or bulk-process tracked changes by date. Pick one boundary date and the tool splits changes into before/on-or-after that date (plus undated ones), with a separate action for each group.</p></li>
   </ul>
 </section>
 

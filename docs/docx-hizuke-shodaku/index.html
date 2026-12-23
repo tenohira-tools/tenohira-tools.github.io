@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordの変更履歴を日付で区切って一括承諾・却下：この日より前は確定、それ以降は保留（複数ファイル対応）| てのひらツール</title>
+<meta name="description" content="Wordの変更履歴には変更日時が記録されていますが、Word単体にはその日付で絞り込んで承諾・却下する機能はありません。複数のWord(.docx)ファイルを読み込み、指定した1つの日付を境に「その日より前」「その日以降」「日付の記録なし」の3グループに分け、グループごとに「承諾」「却下」「そのまま残す」を選べます。例：最終レビュー日より前の変更はまとめて確定し、それ以降に加わった変更はまだ保留にしておく。表の行・列やセル結合の履歴は対象外。ファイルはサーバーに送らずブラウザの中だけで処理します。Word records when each tracked change was made, but has no built-in way to accept or reject changes by date. This tool splits changes into before/on-or-after a date you pick (plus undated ones) and lets you choose a different action for each group, across multiple Word files at once. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-hizuke-shodaku/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+.fileCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.fileCard .fTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.fileCard .fName{font-weight:700;word-break:break-all}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.fmt{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.detectBox{font-size:.9rem;margin:6px 0 10px}
+.detectBox .row{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0}
+.detectBox .k{color:var(--muted);min-width:9em}
+.detectBox .v{word-break:break-all}
+.detectBox .v.empty{color:var(--muted)}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--diff);background:var(--diff-bg);color:var(--diff);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.boundaryRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px}
+.boundaryRow input[type=date]{font:inherit;font-size:.95rem;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.catGrid{display:grid;gap:8px;margin-top:10px}
+.catRow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.catRow .cName{font-weight:600}
+.catRow .cCount{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.catRow select{font:inherit;font-size:.9rem;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.catNote{color:var(--muted);font-size:.84rem;margin:2px 0 0;grid-column:1/-1}
+.emptyNote{color:var(--muted);font-size:.9rem}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">変更履歴を日付で区切って一括承諾・却下</h1>
+    <p class="sub" data-i="sub">Wordの変更履歴には変更日時が記録されていますが、Word単体にはその日付で絞り込んで承諾・却下する機能はありません。複数のWord(.docx)ファイルを読み込み、指定した1つの日付を境に「その日より前」「その日以降」「日付の記録なし」の3グループに分け、グループごとに「承諾」「却下」「そのまま残す」を別々に選べます（例：最終レビュー日より前の変更はまとめて確定し、それ以降に加わった変更はまだ保留にしておく）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p><strong data-i="dropzoneStrong">ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong><span data-i="dropzoneRest">、またはクリックして選択</span></p>
+    <p class="hint" data-i="dropzoneHint">.docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="catSec" style="display:none">
+  <h2 data-i="catHeading">境界日を決めて、グループごとに操作を選ぶ</h2>
+  <div class="boundaryRow">
+    <label for="boundaryDate" data-i="boundaryLabel">境界日：</label>
+    <input type="date" id="boundaryDate">
+  </div>
+  <p class="hint" data-i="catHint">「そのまま残す」を選んだグループは、変更履歴として手を付けずに残ります。承諾・却下は、読み込んだすべてのファイルに共通で適用されます。</p>
+  <div class="catGrid" id="catGrid"></div>
+</section>
+
+<section class="card" id="listSec" style="display:none">
+  <h2 data-i="listHeading">読み込んだファイル</h2>
+  <div id="fileList"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord(.docx)ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル可）。</li>
+      <li>「境界日」に日付を1つ選びます。読み込んだファイル全体で、その日より前・その日以降・日付の記録なしの3グループそれぞれの変更件数が表示されます。</li>
+      <li>グループごとに「承諾」「却下」「そのまま残す」から選び、各ファイルの「書き出す」ボタンを押すとダウンロードされます。元のファイルはそのまま残ります。</li>
+    </ol>
+    <h3>Q. Wordに日付（期間）で変更履歴を絞り込む機能はありますか？</h3>
+    <p>A. いいえ。Wordの校閲タブには校閲者や変更の種類で絞り込む機能はありますが、日付・期間を指定して絞り込む機能は無く、マクロ（VBA）を書かない限り日付による一括処理はできません。このツールはその部分を補います。</p>
+    <h3>Q. 境界日はどう扱われますか？</h3>
+    <p>A. 境界日の0:00を境に区切ります。境界日より前の日に記録された変更は「その日より前」、境界日当日およびそれ以降に記録された変更は「その日以降」に入ります（境界日当日は「以降」側に含まれます）。</p>
+    <h3>Q. 「日付の記録なし」はどんなときに出ますか？</h3>
+    <p>A. 一部のアプリや特殊な保存方法では、変更履歴に変更日時が記録されないことがあります。その場合はこのグループにまとめて表示され、他のグループと同じようにチェックで操作を選べます。</p>
+    <h3>Q. 承諾・却下は具体的に何をしますか？</h3>
+    <p>A. 挿入を承諾すると本文として確定（却下すると取り除く）、削除を承諾すると実際に取り除く（却下すると復元する）、移動を承諾すると移動後の位置で確定（却下すると元の位置に戻す）という扱いです。移動の前半・後半（元の位置と新しい位置）は通常同じ日時で記録されるため同じグループに入ります。書式変更の記録は、承諾・却下のどちらを選んでも記録だけを消します（現在の書式そのものは変更しません）。対象は本文・ヘッダー・フッター・脚注・文末脚注です。</p>
+    <h3>Q. 表の行・列の挿入・削除や、セルの結合の履歴はどうなりますか？</h3>
+    <p>A. 対象外です。安全のため、行・列ごと削除するような構造的な書き換えはおこないません（該当する表がある場合は、Word上で確認するか、<a href="../docx-shodaku/">変更履歴を一括確定するツール</a>を使ってください）。移動の開始・終了位置を示す目印（ブックマーク）も、選んだ操作に関わらず常にそのまま残します。</p>
+    <h3>Q. 校閲者（誰の変更か）や種類（挿入・削除）で絞り込みたいのですが？</h3>
+    <p>A. <a href="../docx-kouetsusha-shodaku/">校閲者ごとに選んで一括承諾・却下するツール</a>、または<a href="../docx-shurui-shodaku/">種類ごとに選んで一括処理するツール</a>をお使いください。このツールは「いつの変更か」で絞り込みます。組み合わせて使う場合は、まずこのツールで日付の古い変更だけを確定し、新しい書き出しファイルを他のツールに読み込ませてください。</p>
+    <h3>Q. 元のファイルは変更されますか？</h3>
+    <p>A. いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は別の新しいファイルとしてダウンロードされます（ファイル名の末尾に「_日付別処理済み」を付けます）。元のファイルを直接上書きすることはありません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) files into the box above, or click it to choose (multiple files are fine).</li>
+      <li>Pick one boundary date. The panel shows how many tracked changes across all loaded files fall before that date, on/after that date, and have no recorded date at all.</li>
+      <li>Pick Accept, Reject, or Keep as-is for each of the three groups, then click "Build" on each file to download the result. Your original file is untouched.</li>
+    </ol>
+    <h3>Q. Does Word have a way to filter tracked changes by date?</h3>
+    <p>A. No. Word's Review tab lets you filter by reviewer or by change type, but there is no date-range filter, and bulk-processing by date requires writing a VBA macro. This tool fills that gap.</p>
+    <h3>Q. How is the boundary date handled?</h3>
+    <p>A. It splits at midnight of the boundary date. Changes recorded on an earlier calendar day fall into "before"; changes recorded on the boundary day itself or later fall into "on/after" (the boundary day itself counts as "on/after").</p>
+    <h3>Q. When does "no recorded date" happen?</h3>
+    <p>A. Some applications or unusual save paths don't record a timestamp on a tracked change. Those are grouped separately, and you can set an action for that group just like the others.</p>
+    <h3>Q. What exactly do Accept and Reject do?</h3>
+    <p>A. Accepting an insertion makes it permanent body text (Reject: removed). Accepting a deletion actually removes the deleted text (Reject: restored). Accepting a move finalizes the text at its new location (Reject: moved back). The two halves of a move (old and new location) are normally timestamped identically, so they land in the same group. Formatting-change records are cleared either way (the current formatting itself is never changed back). This covers the document body, headers, footers, footnotes and endnotes.</p>
+    <h3>Q. What about tracked row/column insertions or cell merges in a table?</h3>
+    <p>A. Out of scope — no structural row/column rewriting is performed, for safety. Check such tables in Word directly, or use <a href="../docx-shodaku/">the tool that accepts all tracked changes at once</a>. Move-range bookmarks are always left in place regardless of your choices.</p>
+    <h3>Q. I want to filter by reviewer or by change type instead?</h3>
+    <p>A. Use <a href="../docx-kouetsusha-shodaku/">the tool that accepts/rejects by reviewer</a> or <a href="../docx-shurui-shodaku/">the tool that assigns an action per change type</a>. This tool filters by "when," not "who" or "what kind." To combine filters, process the oldest changes here first and feed the resulting file into one of the other tools.</p>
+    <h3>Q. Is my original file modified?</h3>
+    <p>A. No. The file you load is only ever held in your browser's memory; the result is downloaded as a new file ("_by_date" appended to the name). Your original file is never overwritten.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, analyzed and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻す</a> — 日付を区別せず、全部の変更をまとめて確定・元に戻したいときはこちら。</li>
+      <li><a href="../docx-kouetsusha-shodaku/">Wordの変更履歴を校閲者ごとに選んで一括承諾・却下</a> — 「いつの変更か」ではなく「誰の変更か」で絞り込みたいときに。</li>
+      <li><a href="../docx-shurui-shodaku/">Wordの変更履歴を種類ごとに選んで一括処理</a> — 「いつの変更か」ではなく「どんな種類の変更か」で絞り込みたいときに。</li>
+      <li><a href="../docx-rireki/">Wordの変更履歴を一覧抽出してExcelで確認</a> — 境界日を決める前に、作成者別・日付別の件数と内容をCSVで確認したいときに。</li>
+      <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a> — 承諾する前に、記録された校閲者名を区別を残したまま置き換えたいときに。</li>
+      <li><a href="../docx-hikaku/">2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成</a> — 比較結果を変更履歴として新しく作ってから、このツールで日付を区切って承諾したいときに。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。この他のツールへのリンクも。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files at once</a> — When you don't need to split by date and just want everything accepted or reverted together.</li>
+      <li><a href="../docx-kouetsusha-shodaku/">Accept or reject tracked changes, chosen by reviewer</a> — Filter by "whose change" instead of "when."</li>
+      <li><a href="../docx-shurui-shodaku/">Choose a different action per change type</a> — Filter by "what kind of change" instead of "when."</li>
+      <li><a href="../docx-rireki/">List Word tracked changes in date order, export as CSV</a> — Check per-author and per-date counts and content before picking a boundary date here.</li>
+      <li><a href="../docx-kouetsusha/">Rename or anonymize reviewer names in Word's tracked changes &amp; comments</a> — Before accepting, rename the recorded reviewers while keeping them distinguishable.</li>
+      <li><a href="../docx-hikaku/">Compare two Word files and get the diff back as tracked changes</a> — Build the tracked changes themselves first, then come back here to split by date.</li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to this and other tools.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Wordに日付（期間）で変更履歴を絞り込む機能はありますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。校閲者・種類での絞り込みはありますが、日付による絞り込みや一括処理の機能は無く、マクロが必要です。"}},
+    {"@type":"Question","name":"境界日はどう扱われますか？","acceptedAnswer":{"@type":"Answer","text":"境界日の0:00を境に区切ります。境界日当日およびそれ以降に記録された変更は「以降」グループに入ります。"}},
+    {"@type":"Question","name":"「日付の記録なし」はどんなときに出ますか？","acceptedAnswer":{"@type":"Answer","text":"一部のアプリで保存されたファイルでは変更日時が記録されないことがあり、その場合は別グループにまとめられます。"}},
+    {"@type":"Question","name":"承諾・却下は具体的に何をしますか？","acceptedAnswer":{"@type":"Answer","text":"挿入・削除・移動はそれぞれ承諾で確定、却下で取り消しになります。書式変更はどちらを選んでも記録だけを消します。"}},
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。結果は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-suushiki/.../docx-shodaku/docx-kouetsusha-shodaku/
+   docx-shurui-shodaku (no external libraries; only standard browser
+   APIs: DecompressionStream/CompressionStream/TextDecoder/TextEncoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   XML entity decode (attribute values only — simple, no tag nesting).
+   ===================================================================== */
+function decodeXmlEntitiesSimple(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function getAttrLocal(openText, attrLocal){
+  var re=new RegExp("(?:^|\\s)(?:[A-Za-z0-9_]+:)?"+attrLocal+"\\s*=\\s*\"([^\"]*)\"");
+  var m=re.exec(openText);
+  return m? decodeXmlEntitiesSimple(m[1]) : null;
+}
+
+/* =====================================================================
+   Generic XML -> node tree -> string (same approach as docx-shodaku /
+   docx-kouetsusha-shodaku / docx-shurui-shodaku). Needed because applying
+   a different action to each DATE bucket means dropping an element's
+   tags but keeping its children ("unwrap"), dropping the element and
+   everything inside ("delete"), or leaving it completely untouched
+   ("pass" — used for a bucket set to "keep", and for anything this tool
+   doesn't specifically target), arbitrarily nested.
+   ===================================================================== */
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=xml.slice(vs,i);
+    i++;
+  }
+}
+function parseXmlNodes(xml){
+  var i=0, n=xml.length;
+  function parseList(){
+    var nodes=[];
+    while(i<n){
+      if(xml[i]==="<"){
+        if(xml.slice(i,i+4)==="<!--"){
+          var end=xml.indexOf("-->",i+4); end = end===-1? n : end+3;
+          nodes.push({t:"raw",s:xml.slice(i,end)}); i=end; continue;
+        }
+        if(xml.slice(i,i+9)==="<![CDATA["){
+          var end2=xml.indexOf("]]>",i+9); end2 = end2===-1? n : end2+3;
+          nodes.push({t:"raw",s:xml.slice(i,end2)}); i=end2; continue;
+        }
+        if(xml.slice(i,i+2)==="<?"){
+          var end3=xml.indexOf("?>",i+2); end3 = end3===-1? n : end3+2;
+          nodes.push({t:"raw",s:xml.slice(i,end3)}); i=end3; continue;
+        }
+        if(xml.slice(i,i+2)==="</"){
+          return nodes; /* caller consumes the matching close tag */
+        }
+        var tagStart=i, j=i+1;
+        while(j<n && !/[\s/>]/.test(xml[j])) j++;
+        var tagName=xml.slice(i+1,j);
+        var open=parseOpenTag(xml, i+1+tagName.length);
+        var openText=xml.slice(tagStart, open.end);
+        i=open.end;
+        if(open.selfClose){
+          nodes.push({t:"el",name:tagName,openText:openText,selfClose:true,children:[]});
+        } else {
+          var children=parseList();
+          var closeTag="</"+tagName+">";
+          if(xml.slice(i,i+closeTag.length)===closeTag){ i+=closeTag.length; }
+          else { var gt=xml.indexOf(">",i); i = gt===-1? n : gt+1; }
+          nodes.push({t:"el",name:tagName,openText:openText,selfClose:false,children:children});
+        }
+        continue;
+      } else {
+        var ts=i;
+        while(i<n && xml[i]!=="<") i++;
+        nodes.push({t:"text",s:xml.slice(ts,i)});
+      }
+    }
+    return nodes;
+  }
+  return parseList();
+}
+function localName(name){ var p=name.indexOf(":"); return p===-1?name:name.slice(p+1); }
+
+/* Which tracked-change elements this tool targets, and which "side" of
+   a change (new text vs. old text) each one represents — same set as
+   docx-shodaku/docx-kouetsusha-shodaku/docx-shurui-shodaku. "move" is
+   split into moveFrom/moveTo here too, but since this tool buckets by
+   DATE (not type), the two halves land in the same bucket as long as
+   they share a w:date, which Word always writes identically for a
+   single move operation. */
+function isFmtType(local){ return /PrChange$/.test(local) || local==="tblGridChange"; }
+function isRevisionType(local){ return local==="ins"||local==="del"||local==="moveFrom"||local==="moveTo"||isFmtType(local); }
+function isNewSideType(local){ return local==="ins"||local==="moveTo"; }
+
+/* Parse a w:date value into epoch ms, or null if missing/unparseable. */
+function parseDateMs(dateStr){
+  if(dateStr===null || dateStr==="") return null;
+  var t=Date.parse(dateStr);
+  return isNaN(t)? null : t;
+}
+/* Which of the 3 buckets a given w:date falls into, given the boundary
+   (epoch ms of local midnight on the chosen boundary date). The
+   boundary day itself counts as "after" (>= boundary). */
+function dateBucket(dateMs, boundaryMs){
+  if(dateMs===null) return "nodate";
+  return dateMs < boundaryMs ? "before" : "after";
+}
+
+/* opts.actions: {before:"accept"|"reject"|"keep", after:..., nodate:...}
+   opts.boundaryMs: epoch ms of local midnight on the chosen date. */
+function classifyNode(name, openText, opts){
+  var local=localName(name);
+  if(!isRevisionType(local)) return "pass";
+  var dateMs=parseDateMs(getAttrLocal(openText,"date"));
+  var bucket=dateBucket(dateMs, opts.boundaryMs);
+  var action=opts.actions[bucket];
+  if(!action || action==="keep") return "pass";
+  if(isFmtType(local)) return "delete"; /* history-only record: dropped either way once an action is chosen */
+  var isNewSide=isNewSideType(local);
+  if(action==="accept") return isNewSide? "unwrap" : "delete";
+  return isNewSide? "delete" : "unwrap"; /* reject */
+}
+function serializeNodes(nodes, opts){
+  var out=[];
+  for(var k=0;k<nodes.length;k++){
+    var nd=nodes[k];
+    if(nd.t==="text" || nd.t==="raw"){ out.push(nd.s); continue; }
+    var action=classifyNode(nd.name, nd.openText, opts);
+    if(action==="delete"){ continue; }
+    var childStr=serializeNodes(nd.children, opts);
+    if(action==="unwrap"){ out.push(childStr); continue; }
+    out.push(nd.openText, childStr);
+    if(!nd.selfClose) out.push("</"+nd.name+">");
+  }
+  return out.join("");
+}
+
+/* =====================================================================
+   Per-file scan (cheap regex scan for the file list / bucket panel —
+   just collects each revision's raw w:date string; the actual bucket
+   counts are recomputed whenever the boundary date changes, and the
+   real accept/reject pass above does a full tree walk per build).
+   ===================================================================== */
+var DOCX_REVISION_FILE_RE=/^word\/(document|header\d+|footer\d+|footnotes|endnotes)\.xml$/i;
+var REV_TAG_RE=/<(?:[A-Za-z0-9_]+:)?(ins|del|moveFrom|moveTo|pPrChange|rPrChange|tblPrChange|tblCellPrChange|sectPrChange|tblGridChange)\b([^>]*)>/g;
+function scanRevisionsInXml(xml, list){
+  var m;
+  REV_TAG_RE.lastIndex=0;
+  while((m=REV_TAG_RE.exec(xml))){
+    var dm=/(?:^|\s)(?:[A-Za-z0-9_]+:)?date\s*=\s*"([^"]*)"/.exec(m[2]);
+    list.push(parseDateMs(dm? decodeXmlEntitiesSimple(dm[1]) : null));
+  }
+}
+function inspectDocx(entries){
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var names=entries.map(function(e){return e.name});
+  if(names.indexOf("word/document.xml")===-1) return null;
+  var dec=new TextDecoder("utf-8");
+  var targetFiles=names.filter(function(n){return DOCX_REVISION_FILE_RE.test(n)});
+  var dates=[]; /* array of (ms|null), one per revision element found */
+  targetFiles.forEach(function(n){ scanRevisionsInXml(dec.decode(byName[n].bytes), dates); });
+  return {targetFiles:targetFiles, dates:dates, hasRevisions:dates.length>0};
+}
+function bucketCounts(dates, boundaryMs){
+  var c={before:0,after:0,nodate:0};
+  dates.forEach(function(dm){ c[dateBucket(dm,boundaryMs)]++; });
+  return c;
+}
+
+function applyActions(entries, actions, boundaryMs){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  return entries.map(function(e){
+    if(!DOCX_REVISION_FILE_RE.test(e.name)) return e;
+    var xml=dec.decode(e.bytes);
+    var nodes=parseXmlNodes(xml);
+    var newXml=serializeNodes(nodes,{actions:actions,boundaryMs:boundaryMs});
+    return {name:e.name, bytes:enc.encode(newXml)};
+  });
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+function pad2(n){ return n<10?"0"+n:""+n }
+function todayLocalIso(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function boundaryMsFromInputValue(v){
+  if(!v) return null;
+  var parts=v.split("-");
+  if(parts.length!==3) return null;
+  var d=new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10), 0,0,0,0);
+  var t=d.getTime();
+  return isNaN(t)? null : t;
+}
+var BUCKETS=["before","after","nodate"];
+var T={
+ ja:{
+  title:"変更履歴を日付で区切って一括承諾・却下",
+  sub:"Wordの変更履歴には変更日時が記録されていますが、Word単体にはその日付で絞り込んで承諾・却下する機能はありません。複数のWord(.docx)ファイルを読み込み、指定した1つの日付を境に「その日より前」「その日以降」「日付の記録なし」の3グループに分け、グループごとに「承諾」「却下」「そのまま残す」を別々に選べます（例：最終レビュー日より前の変更はまとめて確定し、それ以降に加わった変更はまだ保留にしておく）。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
+  dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
+  catHeading:"境界日を決めて、グループごとに操作を選ぶ",
+  boundaryLabel:"境界日：",
+  catHint:"「そのまま残す」を選んだグループは、変更履歴として手を付けずに残ります。承諾・却下は、読み込んだすべてのファイルに共通で適用されます。",
+  catNames:{before:"境界日より前",after:"境界日以降（当日を含む）",nodate:"日付の記録なし"},
+  catCountFmt:function(n){return n+"件"},
+  actAccept:"承諾",actReject:"却下",actKeep:"そのまま残す",
+  nodateNote:"一部のアプリで保存されたファイルでは、変更日時が記録されないことがあります",
+  noneYet:"ファイルを読み込むと、ここに件数が表示されます。",
+  listHeading:"読み込んだファイル",
+  kChanges:"変更履歴",
+  changesDetail:function(c){return "境界日より前"+c.before+"件／境界日以降"+c.after+"件／日付の記録なし"+c.nodate+"件"},
+  noneChanges:"（変更履歴なし）",
+  needSelect:"いずれかのグループで「承諾」か「却下」を選んでください",
+  buildBtn:"書き出す",buildBtnBusy:"書き出し中…",
+  doneMsg:"ダウンロードしました：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  loadingLabel:"読み込み中…",removeLabel:"削除",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"Split tracked changes by date and accept/reject each side",
+  sub:"Word records when each tracked change was made, but has no built-in way to filter or bulk-process tracked changes by date. Load multiple Word (.docx) files, pick one boundary date, and the page splits changes into three groups — before that date, on/after that date, and undated — so you can choose Accept, Reject, or Keep as-is for each group independently (for example: finalize everything before your last review date, and leave anything added since then pending). Process multiple files at once; files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
+  dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
+  catHeading:"Pick a boundary date, then an action per group",
+  boundaryLabel:"Boundary date:",
+  catHint:"A group set to \"Keep as-is\" is left untouched as an active tracked change. Accept/Reject apply to every file you load here.",
+  catNames:{before:"Before the boundary date",after:"On/after the boundary date",nodate:"No recorded date"},
+  catCountFmt:function(n){return n+(n===1?" change":" changes")},
+  actAccept:"Accept",actReject:"Reject",actKeep:"Keep as-is",
+  nodateNote:"Some applications don't record a timestamp on every tracked change",
+  noneYet:"Counts will appear here once you load a file.",
+  listHeading:"Loaded files",
+  kChanges:"Tracked changes",
+  changesDetail:function(c){return "Before: "+c.before+" / On or after: "+c.after+" / No date: "+c.nodate},
+  noneChanges:"(no tracked changes)",
+  needSelect:"Set at least one group to Accept or Reject",
+  buildBtn:"Build",buildBtnBusy:"Building…",
+  doneMsg:"Downloaded: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  loadingLabel:"Loading…",removeLabel:"Remove",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[]; // {id,name,size,loading,error,info,entries}
+var seq=0;
+var actions={before:"keep",after:"keep",nodate:"keep"};
+var boundaryMs=boundaryMsFromInputValue(todayLocalIso());
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function mergedCounts(){
+  var totals={before:0,after:0,nodate:0};
+  files.forEach(function(f){
+    if(f.loading||f.error||!f.info) return;
+    var c=bucketCounts(f.info.dates, boundaryMs);
+    BUCKETS.forEach(function(b){ totals[b]+=c[b]; });
+  });
+  return totals;
+}
+function anyActionSet(){ return BUCKETS.some(function(b){ return actions[b]==="accept"||actions[b]==="reject"; }); }
+
+function addFiles(fileList){
+  Array.prototype.slice.call(fileList).forEach(function(file){
+    var id=++seq;
+    var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,outBytes:null,outName:"",building:false};
+    files.push(rec);
+    render();
+    (async function(){
+      try{
+        var buf=await file.arrayBuffer();
+        var entries=await unzipAllEntries(new Uint8Array(buf));
+        var info=inspectDocx(entries);
+        if(!info) throw new Error("NOT_DOCX");
+        rec.loading=false; rec.entries=entries; rec.info=info;
+      }catch(e){
+        rec.loading=false; rec.error=T[lang].errBad;
+      }
+      render();
+    })();
+  });
+}
+function removeFile(id){ files=files.filter(function(r){return r.id!==id}); render(); }
+
+async function buildOne(rec){
+  rec.building=true; render();
+  try{
+    var outEntries=applyActions(rec.entries,actions,boundaryMs);
+    var outBytes=await buildZip(outEntries);
+    var dot=rec.name.lastIndexOf(".");
+    var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
+    var suffix=lang==="ja"?"_日付別処理済み":"_by_date";
+    var outName=base+suffix+ext;
+    var blob=new Blob([outBytes],{type:"application/octet-stream"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    rec.outName=outName;
+  }catch(e){
+    rec.error=T[lang].errBad;
+  }
+  rec.building=false; render();
+}
+
+function renderCatPanel(){
+  var totals=mergedCounts();
+  var total=totals.before+totals.after+totals.nodate;
+  $("catSec").style.display = files.length? "block" : "none";
+  var t=T[lang];
+  var h="";
+  BUCKETS.forEach(function(b){
+    h+='<div class="catRow">'
+      +'<span class="cName">'+esc(t.catNames[b])+'</span>'
+      +'<span class="cCount">'+esc(t.catCountFmt(totals[b]))+'</span>'
+      +'<select data-cat="'+b+'">'
+        +'<option value="keep"'+(actions[b]==="keep"?" selected":"")+'>'+esc(t.actKeep)+'</option>'
+        +'<option value="accept"'+(actions[b]==="accept"?" selected":"")+'>'+esc(t.actAccept)+'</option>'
+        +'<option value="reject"'+(actions[b]==="reject"?" selected":"")+'>'+esc(t.actReject)+'</option>'
+      +'</select>'
+      +(b==="nodate"?'<p class="catNote">'+esc(t.nodateNote)+'</p>':'')
+      +'</div>';
+  });
+  $("catGrid").innerHTML = total||files.length ? h : '<p class="emptyNote">'+esc(t.noneYet)+'</p>';
+}
+
+function fileCardHtml(rec){
+  var t=T[lang];
+  if(rec.loading) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+t.loadingLabel+'</span></div></div>';
+  if(rec.error) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div><p class="errBox">'+t.errBad+'</p></div>';
+  var info=rec.info;
+  var c=bucketCounts(info.dates, boundaryMs);
+  var changesLabel=info.hasRevisions? t.changesDetail(c) : "";
+  var ready=anyActionSet();
+  var html='<div class="fileCard">'
+    +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
+    +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div>'
+    +'<div class="detectBox">'
+    +'<div class="row"><span class="k">'+t.kChanges+'：</span><span class="'+(changesLabel?'v':'v empty')+'">'+(changesLabel?esc(changesLabel):t.noneChanges)+'</span></div>'
+    +'</div>'
+    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+((rec.building||!info.hasRevisions||!ready)?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:t.buildBtn)+'</button>'
+    +(info.hasRevisions&&!ready?' <span class="hint">'+esc(t.needSelect)+'</span>':'')
+    +'</p>'
+    +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
+    +'</div>';
+  return html;
+}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  renderCatPanel();
+  $("listSec").style.display=files.length?"block":"none";
+  $("fileList").innerHTML=files.map(fileCardHtml).join("");
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined && typeof t[k]==="string") el.textContent=t[k];
+  });
+}
+
+document.addEventListener("click",function(e){
+  var rm=e.target.getAttribute && e.target.getAttribute("data-remove");
+  if(rm){ removeFile(parseInt(rm,10)); return; }
+  var bd=e.target.getAttribute && e.target.getAttribute("data-build");
+  if(bd){ var rec=files.filter(function(r){return r.id===parseInt(bd,10)})[0]; if(rec) buildOne(rec); return; }
+});
+document.addEventListener("change",function(e){
+  var cat=e.target.getAttribute && e.target.getAttribute("data-cat");
+  if(cat){ actions[cat]=e.target.value; render(); return; }
+  if(e.target.id==="boundaryDate"){
+    var v=boundaryMsFromInputValue(e.target.value);
+    if(v!==null){ boundaryMs=v; render(); }
+  }
+});
+
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){ fi.click(); });
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+fi.addEventListener("change",function(){ if(fi.files.length) addFiles(fi.files); fi.value=""; });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+$("boundaryDate").value=todayLocalIso();
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
