@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordのコメントを投稿者ごとに選んで一括「解決済み」・「未解決」に切り替え（複数ファイル対応）| てのひらツール</title>
+<meta name="description" content="Wordのコメント（スレッド形式）を解決済みにする操作は1件ずつクリックするしかなく、VBAマクロを書かない限り一括処理はできません。複数のWord(.docx)ファイルを読み込み、コメントを立てた投稿者ごとのスレッド件数を一覧表示して、解決済み・未解決に切り替えたい投稿者だけをチェックで選べば、選んだ人のコメントスレッドだけをまとめて切り替えられます。例：対応済みの指摘をまとめて解決済みにし、外部レビュアーの指摘はまだ未解決のまま残す。コメント本文・返信・位置は変更しません。ファイルはサーバーに送らずブラウザの中だけで処理します。Resolving a Word comment thread is a one-click-at-a-time action with no bulk option short of a VBA macro. This tool lists how many comment threads each commenter started across multiple Word files, lets you pick just the commenters whose threads to mark resolved or reopened, and leaves everyone else's threads untouched. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-comment-kaiketsu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+.fileCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.fileCard .fTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.fileCard .fName{font-weight:700;word-break:break-all}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.fmt{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.detectBox{font-size:.9rem;margin:6px 0 10px}
+.detectBox .row{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0}
+.detectBox .k{color:var(--muted);min-width:9em}
+.detectBox .v{word-break:break-all}
+.detectBox .v.empty{color:var(--muted)}
+.modeRow{display:flex;flex-wrap:wrap;gap:6px 20px;margin:4px 0 2px}
+.modeRow label{display:flex;align-items:center;gap:6px;cursor:pointer}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.85rem}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--diff);background:var(--diff-bg);color:var(--diff);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.authorToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.authorGrid{display:grid;gap:6px}
+.authorRow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.authorRow label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.authorRow .aName{font-weight:600;word-break:break-all}
+.authorRow .aCount{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.emptyNote{color:var(--muted);font-size:.9rem}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">コメントを投稿者ごとに選んで一括「解決済み」・「未解決」に切り替え</h1>
+    <p class="sub" data-i="sub">Wordのスレッド形式コメントを「解決済み」にする操作はコメント1件ずつクリックするしかなく、VBAマクロを書かない限り一括処理はできません。複数のWord(.docx)ファイルを読み込み、コメントを立てた投稿者ごとのスレッド件数（解決済み／未解決）を一覧表示して、切り替えたい投稿者だけをチェックで選べば、選んだ人のスレッドだけをまとめて「解決済み」または「未解決」にできます（例：対応済みの指摘はまとめて解決済みにし、外部レビュアーの指摘はまだ未解決のまま残す）。コメントの本文・返信・付いている位置は一切変更しません。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p><strong data-i="dropzoneStrong">ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong><span data-i="dropzoneRest">、またはクリックして選択</span></p>
+    <p class="hint" data-i="dropzoneHint">.docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="authorSec" style="display:none">
+  <h2 data-i="authorHeading">コメントを立てた人を選ぶ</h2>
+  <p class="hint" data-i="authorHint">チェックした投稿者が立てたコメントスレッドだけが、下の「処理方法」に従って切り替わります。チェックしなかった投稿者のスレッドは、解決済み・未解決の状態のままです（返信の投稿者ではなく、スレッド最初のコメントの投稿者で分類します）。</p>
+  <div class="authorToolbar">
+    <button type="button" class="secondary" id="selAllBtn" data-i="selAllBtn">すべて選択</button>
+    <button type="button" class="secondary" id="selNoneBtn" data-i="selNoneBtn">選択解除</button>
+  </div>
+  <div class="authorGrid" id="authorGrid"></div>
+</section>
+
+<section class="card">
+  <h2 data-i="modeSectionTitle">処理方法（選んだ投稿者のスレッドのみに適用）</h2>
+  <div class="modeRow" role="radiogroup" aria-label="処理方法">
+    <label><input type="radio" name="mode" value="resolve" checked> <span data-i="modeResolveLabel">解決済みにする</span></label>
+    <label><input type="radio" name="mode" value="reopen"> <span data-i="modeReopenLabel">未解決に戻す</span></label>
+  </div>
+  <p class="hint" data-i="modeHint">これから書き出すすべてのファイルに同じ設定が使われます。あとから投稿者・処理方法を切り替えても構いません。</p>
+</section>
+
+<section class="card" id="listSec" style="display:none">
+  <h2 data-i="listHeading">読み込んだファイル</h2>
+  <div id="fileList"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord(.docx)ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル可）。</li>
+      <li>「コメントを立てた人を選ぶ」欄に、読み込んだファイル全体での投稿者一覧とスレッド件数（解決済み／未解決）が表示されます。切り替えたい投稿者だけにチェックを入れます。</li>
+      <li>「処理方法」で解決済み・未解決を選び、各ファイルの「書き出す」ボタンを押すとダウンロードされます。元のファイルはそのまま残ります。</li>
+    </ol>
+    <h3>Q. Word自体にコメントを一括で解決済みにする機能はありますか？</h3>
+    <p>A. いいえ。Word for the webやデスクトップ版のWordには、コメント1件（1スレッド）ずつチェックマークを押して解決済みにする機能しかなく、複数のスレッドや複数ファイルをまとめて切り替える機能は標準にはありません。VBAマクロを書けば1ファイル内では一括処理できますが、マクロを使わない方法はこのツールが補います。</p>
+    <h3>Q. 投稿者ごとに選ぶとはどういうことですか？</h3>
+    <p>A. コメントスレッドの最初のコメント（返信ではない、スレッドを立てた人）の投稿者名で分類します。例えば「社内レビュアーA」が立てた指摘は全部解決済みにし、「外部レビュアーB」が立てた指摘はまだ未解決のまま残す、といった使い方ができます。返信だけを別の投稿者が書いていても、スレッド全体の解決状態は最初のコメントの投稿者で判断されます（Word自体の「解決済み」表示もスレッド単位です）。</p>
+    <h3>Q. 対象外になるファイルがあるのはなぜですか？</h3>
+    <p>A. コメントの「解決済み」状態は、Word 2013以降の既定形式（スレッド形式コメント）が内部で持つ commentsExtended.xml という部品に記録されています。この部品がそもそも無いファイル（コメントが無い、または非常に古い形式のみで保存されたファイル）には解決状態という概念自体が無いため、対象外として表示し、書き出しボタンを無効にします。</p>
+    <h3>Q. コメントの本文や返信、位置は変更されますか？</h3>
+    <p>A. いいえ。変更するのは「解決済み」のフラグだけです。コメントの文章・返信・付いている文章中の位置・投稿者名・日時は一切書き換えません。</p>
+    <h3>Q. 投稿者名が空欄（不明）で表示されるのはなぜですか？</h3>
+    <p>A. ファイルによっては、コメントに投稿者名が記録されていない場合があります。その場合は「（投稿者名なし）」としてまとめて表示し、他の投稿者と同じようにチェックで選べます。</p>
+    <h3>Q. コメントの一覧やCSV書き出しはできますか？</h3>
+    <p>A. このツールは解決状態の一括切り替えに特化しています。本文・投稿者・日時・返信・解決状態の一覧やCSV書き出しは<a href="../docx-comment/">散らばったWordのコメントを全部一覧にするツール</a>をお使いください。まずそちらで内容を確認してから、このツールで解決済み・未解決を切り替える使い方がおすすめです。</p>
+    <h3>Q. 元のファイルは変更されますか？</h3>
+    <p>A. いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は別の新しいファイルとしてダウンロードされます（ファイル名の末尾に「_解決済み」または「_未解決」を付けます）。元のファイルを直接上書きすることはありません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) files into the box above, or click it to choose (multiple files are fine).</li>
+      <li>The "Choose commenters" panel lists every commenter found across all loaded files, with how many threads each started (resolved / unresolved). Check only the commenters whose threads you want to switch.</li>
+      <li>Pick Resolve or Reopen, then click "Build" on each file to download the result. Your original file is untouched.</li>
+    </ol>
+    <h3>Q. Does Word have a built-in way to bulk-resolve comments?</h3>
+    <p>A. No. Both Word for the web and the desktop app only let you click a checkmark to resolve one comment thread at a time, with no built-in way to resolve multiple threads — let alone multiple files — at once. A VBA macro can do it within one file, but this tool covers the case where you don't want to write one.</p>
+    <h3>Q. What does "by commenter" mean here?</h3>
+    <p>A. Threads are grouped by whoever started the thread (the first comment, not a reply). For example, mark every thread started by "In-house reviewer A" resolved while leaving every thread started by "External reviewer B" open. Even if someone else replied inside a thread, the resolved state is still a property of the whole thread, keyed to its first comment's author (this matches how Word itself displays "Resolved").</p>
+    <h3>Q. Why are some files shown as out of scope?</h3>
+    <p>A. A comment's "resolved" flag is stored in a part called commentsExtended.xml, used by Word's modern (2013+) threaded comments. A file with no comments at all, or one saved only in the older legacy comment format, simply doesn't have this part — there's no resolved concept to toggle — so it's flagged as out of scope and its Build button is disabled.</p>
+    <h3>Q. Does this change the comment text, replies, or where they're attached?</h3>
+    <p>A. No. Only the resolved flag is changed. Comment text, replies, anchor position, author names and timestamps are left exactly as they are.</p>
+    <h3>Q. Why does a commenter show up with a blank name?</h3>
+    <p>A. Some files don't record an author name on certain comments. Those are grouped and shown as "(no commenter name)," selectable just like any other commenter.</p>
+    <h3>Q. Can I list comments or export them as CSV?</h3>
+    <p>A. This tool is only for bulk-toggling the resolved state. For listing text, author, date, replies and resolved status (and CSV export), use <a href="../docx-comment/">the tool that lists every scattered Word comment</a> first, then come back here to resolve or reopen them in bulk.</p>
+    <h3>Q. Is my original file modified?</h3>
+    <p>A. No. The file you load is only ever held in your browser's memory; the result is downloaded as a new file ("_resolved" or "_reopened" appended to the name). Your original file is never overwritten.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, analyzed and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../docx-comment/">散らばったWordのコメントを全部一覧に（返信・解決済みも）</a> — まず本文・投稿者・日時・返信・解決状態をCSVで確認したいときに。</li>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻す</a> — コメントではなく変更履歴（校閲）をまとめて処理したいときに。</li>
+      <li><a href="../docx-kouetsusha-shodaku/">Wordの変更履歴を校閲者ごとに選んで一括承諾・却下</a> — 変更履歴を投稿者（校閲者）で絞り込んで処理したいときに。</li>
+      <li><a href="../docx-shurui-shodaku/">Wordの変更履歴を種類ごとに選んで一括処理</a> — 変更履歴を種類（挿入・削除・書式変更）で絞り込んで処理したいときに。</li>
+      <li><a href="../docx-hizuke-shodaku/">Wordの変更履歴を日付で区切って一括承諾・却下</a> — 変更履歴を日付で絞り込んで処理したいときに。</li>
+      <li><a href="../docx-kouetsusha/">Wordの変更履歴・コメントの「校閲者名」を一括で置き換え・匿名化</a> — 社外に渡す前に、記録された投稿者名を区別を残したまま置き換えたいときに。</li>
+      <li><a href="../docx-hikaku/">2つのWordファイルを比較して変更履歴（校閲）付きのdocxを作成</a> — 比較結果を変更履歴として新しく作りたいときに。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。この他のツールへのリンクも。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../docx-comment/">List every comment scattered across a Word document (incl. replies/resolved)</a> — Check text, author, date, replies and resolved status (and export CSV) first.</li>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files at once</a> — For tracked changes (revisions) rather than comments.</li>
+      <li><a href="../docx-kouetsusha-shodaku/">Accept or reject tracked changes, chosen by reviewer</a> — Filter tracked changes by who made them.</li>
+      <li><a href="../docx-shurui-shodaku/">Choose a different action per change type</a> — Filter tracked changes by insertion/deletion/formatting type.</li>
+      <li><a href="../docx-hizuke-shodaku/">Split tracked changes by date and accept/reject each side</a> — Filter tracked changes by date.</li>
+      <li><a href="../docx-kouetsusha/">Rename or anonymize reviewer names in Word's tracked changes &amp; comments</a> — Before sharing outside your company, rename the recorded names while keeping them distinguishable.</li>
+      <li><a href="../docx-hikaku/">Compare two Word files and get the diff back as tracked changes</a> — Build tracked changes from a comparison first.</li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to this and other tools.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Word自体にコメントを一括で解決済みにする機能はありますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。Wordはコメント1件（1スレッド）ずつチェックマークを押して解決済みにする機能しかなく、複数のスレッドや複数ファイルをまとめて切り替える機能は標準にはありません。"}},
+    {"@type":"Question","name":"投稿者ごとに選ぶとはどういうことですか？","acceptedAnswer":{"@type":"Answer","text":"コメントスレッドの最初のコメント（返信ではない）の投稿者名で分類します。返信だけ別の人が書いていても、解決状態はスレッド単位で最初のコメントの投稿者に紐づきます。"}},
+    {"@type":"Question","name":"対象外になるファイルがあるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"解決済みの状態はcommentsExtended.xmlという部品に記録されますが、この部品が無いファイル（コメントが無い、または古い形式のみ）には解決状態の概念自体が無いため対象外です。"}},
+    {"@type":"Question","name":"コメントの本文や返信、位置は変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。解決済みのフラグだけを変更します。本文・返信・位置・投稿者名・日時は変更しません。"}},
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。結果は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-suushiki/.../docx-shodaku/docx-kouetsusha-shodaku/
+   docx-shurui-shodaku/docx-hizuke-shodaku (no external libraries; only
+   standard browser APIs: DecompressionStream/CompressionStream/
+   TextDecoder/TextEncoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   XML attribute parsing — same approach as docx-comment. findTags walks
+   balanced depth for a given tag name (handles nesting), parseOpenTag
+   reads its attributes.
+   ===================================================================== */
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=decodeXmlEntities(xml.slice(vs,i));
+    i++;
+  }
+}
+function findTags(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var innerEnd=-1, closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){innerEnd=sm.index;closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(innerEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd)});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+
+/* =====================================================================
+   Comment extraction — same structures as docx-comment.
+   - word/comments.xml: one <w:comment> per comment (id/author/date +
+     its own paragraph(s), whose first w14:paraId identifies it).
+   - word/commentsExtended.xml (w15, Word 2013+ "modern comments"): maps
+     a comment's own paraId to {paraIdParent, done}. Only root comments
+     (no paraIdParent) carry a meaningful "resolved" state in Word's UI;
+     replies inherit the thread's display but have no state of their own.
+   ===================================================================== */
+function parseComments(xml){
+  if(!xml) return [];
+  return findTags(xml,"w:comment").map(function(c){
+    var paras=findTags(c.inner||"","w:p");
+    var paraId=paras.length?(paras[0].attrs["w14:paraId"]||null):null;
+    return {id:c.attrs["w:id"], author:c.attrs["w:author"]||"", paraId:paraId};
+  });
+}
+function parseCommentsExtended(xml){
+  var out={};
+  if(!xml) return out;
+  var re=/<w15:commentEx\b([^>]*?)\/?>/g, m;
+  while((m=re.exec(xml))){
+    var attrs=m[1];
+    var pid=/w15:paraId="([0-9A-Za-z]+)"/.exec(attrs);
+    if(!pid) continue;
+    var parent=/w15:paraIdParent="([0-9A-Za-z]+)"/.exec(attrs);
+    var done=/w15:done="([01])"/.exec(attrs);
+    out[pid[1]]={paraIdParent:parent?parent[1]:null, done: done? done[1]==="1":false};
+  }
+  return out;
+}
+/* Rewrite the w15:done attribute of each <w15:commentEx> whose paraId is
+   a key of desiredMap (true=resolved/done="1", false=reopen/done="0").
+   Entries not mentioned are left byte-for-byte untouched. If a target
+   paraId has no existing entry at all (rare — every comment created by
+   Word normally gets one once commentsExtended.xml exists), a new
+   self-closing root-level entry is appended just before the closing
+   </w15:commentsEx> tag; if that closing tag can't be found, such
+   paraIds are silently left unapplied rather than risk corrupting the
+   part (safe no-op, never a crash or data loss elsewhere). */
+function updateCommentsExtended(xml, desiredMap){
+  var foundIds={};
+  var newXml=xml.replace(/<w15:commentEx\b[^>]*?\/>/g,function(tag){
+    var pidm=/w15:paraId="([0-9A-Za-z]+)"/.exec(tag);
+    if(!pidm) return tag;
+    var pid=pidm[1];
+    if(!Object.prototype.hasOwnProperty.call(desiredMap,pid)) return tag;
+    foundIds[pid]=true;
+    var want=desiredMap[pid]?"1":"0";
+    if(/w15:done="[01]"/.test(tag)) return tag.replace(/w15:done="[01]"/,'w15:done="'+want+'"');
+    return tag.replace(/\/>\s*$/,' w15:done="'+want+'"/>');
+  });
+  var missing=Object.keys(desiredMap).filter(function(pid){return !foundIds[pid]});
+  if(missing.length && /<\/w15:commentsEx>/.test(newXml)){
+    var add=missing.map(function(pid){return '<w15:commentEx w15:paraId="'+pid+'" w15:done="'+(desiredMap[pid]?"1":"0")+'"/>';}).join("");
+    newXml=newXml.replace(/<\/w15:commentsEx>/, add+"</w15:commentsEx>");
+  }
+  return newXml;
+}
+
+/* Build the list of threads (root comment + its replies) for one file. */
+function buildThreads(comments, extended){
+  var byParaId={}; comments.forEach(function(c){ if(c.paraId) byParaId[c.paraId]=c; });
+  var byId={}; comments.forEach(function(c){ byId[c.id]=c; });
+  comments.forEach(function(c){
+    var ext=c.paraId?extended[c.paraId]:undefined;
+    c.doneSelf=ext?ext.done:false;
+    var parentComment=(ext&&ext.paraIdParent)?byParaId[ext.paraIdParent]:null;
+    c.replyToId=parentComment?parentComment.id:null;
+  });
+  comments.forEach(function(c){
+    var cur=c, guard=0;
+    while(cur.replyToId && byId[cur.replyToId] && guard<50){ cur=byId[cur.replyToId]; guard++; }
+    c.rootId=cur.id;
+  });
+  var groups={}, order=[];
+  comments.forEach(function(c){ if(!groups[c.rootId]){groups[c.rootId]=[];order.push(c.rootId);} groups[c.rootId].push(c); });
+  return order.map(function(rootId){
+    var items=groups[rootId];
+    var root=items.filter(function(c){return c.id===rootId})[0];
+    return {
+      rootId:rootId,
+      author: root?(root.author||""):"",
+      paraId: root?root.paraId:null,
+      resolved: (root&&root.paraId)?root.doneSelf:false,
+      replyCount: items.length-1
+    };
+  });
+}
+
+var DOCX_COMMENTS_RE=/^word\/comments\.xml$/i;
+var DOCX_COMMENTS_EXT_RE=/^word\/commentsExtended\.xml$/i;
+function inspectDocx(entries){
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var names=entries.map(function(e){return e.name});
+  if(names.indexOf("word/document.xml")===-1) return null;
+  var dec=new TextDecoder("utf-8");
+  var hasExtended=names.some(function(n){return DOCX_COMMENTS_EXT_RE.test(n)});
+  var commentsFile=names.filter(function(n){return DOCX_COMMENTS_RE.test(n)})[0];
+  var comments=commentsFile?parseComments(dec.decode(byName[commentsFile].bytes)):[];
+  var extFile=names.filter(function(n){return DOCX_COMMENTS_EXT_RE.test(n)})[0];
+  var extended=extFile?parseCommentsExtended(dec.decode(byName[extFile].bytes)):{};
+  var threads=buildThreads(comments, extended);
+  return {hasComments:comments.length>0, hasExtended:hasExtended, threads:threads};
+}
+function fileAuthorAgg(info){
+  var agg={};
+  if(!info.hasExtended) return agg;
+  info.threads.forEach(function(th){
+    if(!th.paraId) return; /* can't be targeted without a paraId to match */
+    var a=th.author||"";
+    if(!agg[a]) agg[a]={total:0,resolved:0};
+    agg[a].total++;
+    if(th.resolved) agg[a].resolved++;
+  });
+  return agg;
+}
+function desiredMapForFile(info, selectedAuthors, toResolved){
+  var map={};
+  if(!info.hasExtended) return map;
+  info.threads.forEach(function(th){
+    if(!th.paraId) return;
+    var a=th.author||"";
+    if(!selectedAuthors[a]) return;
+    map[th.paraId]=toResolved;
+  });
+  return map;
+}
+async function applyMode(entries, info, selectedAuthors, mode){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  var desired=desiredMapForFile(info, selectedAuthors, mode==="resolve");
+  return entries.map(function(e){
+    if(!DOCX_COMMENTS_EXT_RE.test(e.name) || !Object.keys(desired).length) return e;
+    var xml=dec.decode(e.bytes);
+    var newXml=updateCommentsExtended(xml, desired);
+    return {name:e.name, bytes:enc.encode(newXml)};
+  });
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+var T={
+ ja:{
+  title:"コメントを投稿者ごとに選んで一括「解決済み」・「未解決」に切り替え",
+  sub:"Wordのスレッド形式コメントを「解決済み」にする操作はコメント1件ずつクリックするしかなく、VBAマクロを書かない限り一括処理はできません。複数のWord(.docx)ファイルを読み込み、コメントを立てた投稿者ごとのスレッド件数（解決済み／未解決）を一覧表示して、切り替えたい投稿者だけをチェックで選べば、選んだ人のスレッドだけをまとめて「解決済み」または「未解決」にできます（例：対応済みの指摘はまとめて解決済みにし、外部レビュアーの指摘はまだ未解決のまま残す）。コメントの本文・返信・付いている位置は一切変更しません。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
+  dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
+  authorHeading:"コメントを立てた人を選ぶ",
+  authorHint:"チェックした投稿者が立てたコメントスレッドだけが、下の「処理方法」に従って切り替わります。チェックしなかった投稿者のスレッドは、解決済み・未解決の状態のままです（返信の投稿者ではなく、スレッド最初のコメントの投稿者で分類します）。",
+  selAllBtn:"すべて選択",selNoneBtn:"選択解除",
+  unknownAuthor:"（投稿者名なし）",
+  authorCountFmt:function(total,resolved){return total+"件（解決済み"+resolved+"・未解決"+(total-resolved)+"）"},
+  noAuthorsYet:"ファイルを読み込むと、ここに投稿者の一覧が表示されます。",
+  modeSectionTitle:"処理方法（選んだ投稿者のスレッドのみに適用）",
+  modeResolveLabel:"解決済みにする",
+  modeReopenLabel:"未解決に戻す",
+  modeHint:"これから書き出すすべてのファイルに同じ設定が使われます。あとから投稿者・処理方法を切り替えても構いません。",
+  listHeading:"読み込んだファイル",
+  kThreads:"コメントスレッド",
+  threadsDetail:function(sel,total){return "全"+total+"件のうち、操作対象（選んだ投稿者）"+sel+"件"},
+  noneThreads:"（コメントなし）",
+  noExtended:"このファイルにはスレッド形式コメントの解決状態の情報（commentsExtended.xml）がありません。対象外です。",
+  needSelect:"投稿者を1人以上選んでください",
+  buildBtnResolve:"解決済みにして書き出す",buildBtnReopen:"未解決に戻して書き出す",buildBtnBusy:"書き出し中…",
+  doneMsg:"ダウンロードしました：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  loadingLabel:"読み込み中…",removeLabel:"削除",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"Bulk-resolve or reopen Word comment threads, chosen by commenter",
+  sub:"Resolving a Word threaded comment is a one-click-at-a-time action, with no built-in bulk option short of a VBA macro. Load multiple Word (.docx) files, see how many threads each commenter started (resolved / unresolved), and check just the commenters whose threads you want to switch. Everyone else's threads keep their current resolved state (for example: resolve every thread you've already addressed while leaving an outside reviewer's threads open). Comment text, replies and anchor positions are never changed. Process multiple files at once; files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
+  dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
+  authorHeading:"Choose commenters",
+  authorHint:"Only threads started by the checked commenters are switched, per the mode below. Unchecked commenters' threads keep their current resolved state (grouped by whoever started the thread, not by reply authors).",
+  selAllBtn:"Select all",selNoneBtn:"Clear selection",
+  unknownAuthor:"(no commenter name)",
+  authorCountFmt:function(total,resolved){return total+" thread"+(total===1?"":"s")+" (resolved "+resolved+", open "+(total-resolved)+")"},
+  noAuthorsYet:"The commenter list will appear here once you load a file.",
+  modeSectionTitle:"What to do (applies only to checked commenters' threads)",
+  modeResolveLabel:"Mark resolved",
+  modeReopenLabel:"Reopen (unresolve)",
+  modeHint:"The same setting is used for every file you build from here on. You can change the commenters or mode at any time.",
+  listHeading:"Loaded files",
+  kThreads:"Comment threads",
+  threadsDetail:function(sel,total){return "targeted (checked commenters): "+sel+" of "+total+" total"},
+  noneThreads:"(no comments)",
+  noExtended:"This file has no threaded-comment resolved-state data (commentsExtended.xml). Out of scope.",
+  needSelect:"Check at least one commenter first",
+  buildBtnResolve:"Resolve & build",buildBtnReopen:"Reopen & build",buildBtnBusy:"Building…",
+  doneMsg:"Downloaded: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  loadingLabel:"Loading…",removeLabel:"Remove",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[]; // {id,name,size,loading,error,info,entries}
+var seq=0;
+var mode="resolve"; // applies to checked commenters only
+var authorSelected={}; // authorName (""=unknown) -> true if checked
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function mergedAuthorTotals(){
+  var totals={};
+  files.forEach(function(f){
+    if(f.loading||f.error||!f.info) return;
+    var agg=fileAuthorAgg(f.info);
+    for(var a in agg){
+      if(!totals[a]) totals[a]={total:0,resolved:0};
+      totals[a].total+=agg[a].total; totals[a].resolved+=agg[a].resolved;
+    }
+  });
+  return totals;
+}
+
+function addFiles(fileList){
+  Array.prototype.slice.call(fileList).forEach(function(file){
+    var id=++seq;
+    var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,outName:"",building:false};
+    files.push(rec);
+    render();
+    (async function(){
+      try{
+        var buf=await file.arrayBuffer();
+        var entries=await unzipAllEntries(new Uint8Array(buf));
+        var info=inspectDocx(entries);
+        if(!info) throw new Error("NOT_DOCX");
+        rec.loading=false; rec.entries=entries; rec.info=info;
+      }catch(e){
+        rec.loading=false; rec.error=T[lang].errBad;
+      }
+      render();
+    })();
+  });
+}
+function removeFile(id){ files=files.filter(function(r){return r.id!==id}); render(); }
+
+async function buildOne(rec){
+  rec.building=true; render();
+  try{
+    var outEntries=await applyMode(rec.entries, rec.info, authorSelected, mode);
+    var outBytes=await buildZip(outEntries);
+    var dot=rec.name.lastIndexOf(".");
+    var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
+    var suffix=mode==="reopen"?(lang==="ja"?"_未解決":"_reopened"):(lang==="ja"?"_解決済み":"_resolved");
+    var outName=base+suffix+ext;
+    var blob=new Blob([outBytes],{type:"application/octet-stream"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    rec.outName=outName;
+  }catch(e){
+    rec.error=T[lang].errBad;
+  }
+  rec.building=false; render();
+}
+
+function anySelected(){ for(var a in authorSelected) if(authorSelected[a]) return true; return false; }
+
+function renderAuthorPanel(){
+  var totals=mergedAuthorTotals();
+  var names=Object.keys(totals);
+  $("authorSec").style.display = names.length? "block" : "none";
+  if(!names.length) return;
+  names.sort(function(a,b){ return totals[b].total-totals[a].total; });
+  var t=T[lang];
+  var h="";
+  names.forEach(function(a){
+    var label=a===""? t.unknownAuthor : a;
+    var checked=!!authorSelected[a];
+    h+='<div class="authorRow"><label>'
+      +'<input type="checkbox" data-author="'+esc(a)+'" '+(checked?"checked":"")+'>'
+      +'<span class="aName">'+esc(label)+'</span></label>'
+      +'<span class="aCount">'+esc(t.authorCountFmt(totals[a].total,totals[a].resolved))+'</span></div>';
+  });
+  $("authorGrid").innerHTML=h;
+}
+
+function fileCardHtml(rec){
+  var t=T[lang];
+  if(rec.loading) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+t.loadingLabel+'</span></div></div>';
+  if(rec.error) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div><p class="errBox">'+t.errBad+'</p></div>';
+  var info=rec.info;
+  var agg=fileAuthorAgg(info), total=0, sel=0;
+  for(var a in agg){ total+=agg[a].total; if(authorSelected[a]) sel+=agg[a].total; }
+  var hasAny=info.hasComments;
+  var changesLabel=(info.hasExtended&&hasAny)? t.threadsDetail(sel,total) : "";
+  var selectedNow=anySelected();
+  var canBuild=info.hasExtended && hasAny;
+  var html='<div class="fileCard">'
+    +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
+    +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div>'
+    +'<div class="detectBox">'
+    +'<div class="row"><span class="k">'+t.kThreads+'：</span><span class="'+(changesLabel?'v':'v empty')+'">'+(changesLabel?esc(changesLabel):(hasAny?t.noneThreads:t.noneThreads))+'</span></div>'
+    +'</div>'
+    +(!canBuild?'<p class="warnBox">'+esc(t.noExtended)+'</p>':'')
+    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+((rec.building||!canBuild||!selectedNow)?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:(mode==="reopen"?t.buildBtnReopen:t.buildBtnResolve))+'</button>'
+    +(canBuild&&!selectedNow?' <span class="hint">'+esc(t.needSelect)+'</span>':'')
+    +'</p>'
+    +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
+    +'</div>';
+  return html;
+}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  renderAuthorPanel();
+  $("listSec").style.display=files.length?"block":"none";
+  $("fileList").innerHTML=files.map(fileCardHtml).join("");
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined && typeof t[k]==="string") el.textContent=t[k];
+  });
+}
+
+document.addEventListener("click",function(e){
+  var rm=e.target.getAttribute && e.target.getAttribute("data-remove");
+  if(rm){ removeFile(parseInt(rm,10)); return; }
+  var bd=e.target.getAttribute && e.target.getAttribute("data-build");
+  if(bd){ var rec=files.filter(function(r){return r.id===parseInt(bd,10)})[0]; if(rec) buildOne(rec); return; }
+  if(e.target.id==="selAllBtn"){ var tot=mergedAuthorTotals(); for(var a in tot) authorSelected[a]=true; render(); return; }
+  if(e.target.id==="selNoneBtn"){ authorSelected={}; render(); return; }
+});
+document.addEventListener("change",function(e){
+  var author=e.target.getAttribute && e.target.getAttribute("data-author");
+  if(author!==null && author!==undefined){ authorSelected[author]=e.target.checked; render(); return; }
+  if(e.target.name==="mode"){ mode=e.target.value==="reopen"?"reopen":"resolve"; render(); }
+});
+
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){ fi.click(); });
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+fi.addEventListener("change",function(){ if(fi.files.length) addFiles(fi.files); fi.value=""; });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

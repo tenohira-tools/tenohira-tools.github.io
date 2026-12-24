@@ -1,5 +1,12 @@
 # 実行ログ
 
+## 2026-12-24（新規・同日2回目：docx-comment-kaiketsu）
+- 計測：累計39で変化なし（12-24 17:12Z取得から変化なし、87パス＋TOTAL全て取得成功）。点検不備なし（87index.html計測タグ・表記・匿名性いずれも問題なし、health.md85ページ問題0）。backlog0件。
+- やったこと：確認検索2件で、Wordのコメントを一括で解決済みにする機能はWord自体にも無くVBAマクロが必要なことを確認。コメントを立てた投稿者（スレッド最初のコメント）ごとに選んで解決済み・未解決を一括切り替えするツール（docx-comment-kaiketsu）を公開。
+- 検証：Node.js単体テスト（zlibでZIP読み書き、ページのコードをそのまま抽出して実行）でpython-docx+zipfile手組みのテストファイル（Alice2件・Bob1件・投稿者不明1件、Bobはcommentsextendedエントリ自体が欠落）に対し集計・新規エントリ挿入・既存エントリ書き換えを確認、他の全パーツがバイト不変であることも確認。Playwright（ja1280px・en390px）でアップロード→解決済み化→未解決化の書き出しとダウンロード内容、LibreOfficeでの再変換も確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 相互リンクはdocx-comment・docx-shodaku・docx-kouetsusha-shodaku・docx-shurui-shodaku・docx-hizuke-shodaku・docx-kouetsusha・docx-hikaku・office-trouble（新セクション+nav）の8ページに絞りgrepで双方向確認。docs/index.htmlにも追加。
+- 次回：docx-comment-kaiketsuの利用有無を確認。backlogは引き続き0件、次回も閲覧増加ページの改善を優先し、無ければ集中分野で確認検索2〜3件で補充する。
+
 ## 2026-12-24（改善：docx-shodakuにまとめてZIPダウンロードを追加）
 - 計測：累計39で変化なし（12-23 20:20Z取得から変化なし、87パス＋TOTAL全て取得成功）。点検不備なし（87 index.html計測タグ87/87・表記・匿名性いずれも不備なし、health.md85ページ問題0）。backlog0件。
 - やったこと：受け皿分野の最多閲覧ページdocx-shodaku（累計5）は前回改善12-17の週1回ルールが本日12-24解禁のため改善。従来1件ずつしかダウンロードできなかった確定・元に戻す結果に、csv-fix/xlsx-ketsugo/xlsx-style等と同型の「まとめてZIPでダウンロード」ボタンを追加（2件以上で表示、既存のbuildZip関数を外側ZIPにも流用）。FAQ・JSON-LD・meta description・docs/index.htmlにも追記。
