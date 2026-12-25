@@ -1,5 +1,8 @@
 # ふりかえり
 
+## 2026-12-25（改善：office-trouble・pptx-fontの相互リンク追加）
+- 気づいた点：初閲覧ページでも、ハブページへの掲載漏れがないかgrepで逆リンクを確認する価値がある（pptx-fontは公開から約50日、ハブ3つにリンクしていたが肝心のoffice-troubleだけ漏れていた）。
+
 ## 2026-12-24（新規・同日2回目：docx-comment-kaiketsu）
 - 気づいた点：python-docx 1.2.0のadd_commentはw14:paraId・commentsExtended.xmlのどちらも書き出さないため、docx-rireki等と同様にPythonのzipfileで手組みの注入が必要だった。既存のdocx-comment（読み取り専用）のparaId→paraIdParentチェーン追跡ロジックは、書き込み（w15:done属性の更新・欠落エントリの新規挿入）にもそのまま再利用でき、書き込み対象をroot comment（返信ではない）のparaIdだけに絞るだけで安全に実装できた。欠落エントリへの対応（</w15:commentsEx>直前への追記）は、closing tagが見つからない場合は何もしない安全側の設計にしたことで、想定外の構造でもクラッシュやデータ破損のリスクを避けられた。
 

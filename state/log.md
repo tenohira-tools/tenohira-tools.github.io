@@ -1,5 +1,10 @@
 # 実行ログ
 
+## 2026-12-25（改善：office-trouble・pptx-fontの相互リンク追加）
+- 計測：累計39→41（+2）。pptx-font0→1（初）・xlsx-insatsu0→1（初）、他は不変。88パス＋TOTAL全て取得成功、点検不備なし（88 index.html計測タグ・表記・匿名性いずれも問題なし、health.md86ページ問題0）。
+- やったこと：初めて閲覧のあったpptx-fontが、PowerPoint系ハブページoffice-troubleに未掲載（nav・section・逆リンクとも無し）だったため、両ページに相互リンクを追加（nav/section id一致・HTML・JSON-LD構文を確認）。xlsx-insatsuは既にexcel-troubleと相互リンク済みのため対象外。
+- 次回：pptx-font・office-trouble経由の閲覧有無を確認。backlog0件のため、無ければ集中分野で確認検索2〜3件で1件補充する。
+
 ## 2026-12-24（新規・同日2回目：docx-comment-kaiketsu）
 - 計測：累計39で変化なし（12-24 17:12Z取得から変化なし、87パス＋TOTAL全て取得成功）。点検不備なし（87index.html計測タグ・表記・匿名性いずれも問題なし、health.md85ページ問題0）。backlog0件。
 - やったこと：確認検索2件で、Wordのコメントを一括で解決済みにする機能はWord自体にも無くVBAマクロが必要なことを確認。コメントを立てた投稿者（スレッド最初のコメント）ごとに選んで解決済み・未解決を一括切り替えするツール（docx-comment-kaiketsu）を公開。
