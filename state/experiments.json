@@ -5043,6 +5043,35 @@
      "note": "30日判定（2027-01-23頃）まで継続。"
     }
    ]
+  },
+  {
+   "slug": "eigyobi-ikkatsu",
+   "title": "CSV一覧の日付から一括で営業日計算（日本の祝日を自動考慮）",
+   "url": "https://tenohira-tools.github.io/eigyobi-ikkatsu/",
+   "published": "2026-12-25",
+   "status": "継続",
+   "lang": [
+    "ja",
+    "en"
+   ],
+   "source": "新規（backlog候補0件のため、集中分野を離れ確認検索2件で新角度を発掘）",
+   "why": "既存の営業日計算サイトは単発の開始日・終了日入力が中心で、CSV一覧を一括処理できるブラウザ完結ツールは確認検索で見当たらなかった。jpholiday基準の祝日データ（2015〜2040年）を内蔵し、祝日一覧を自分で用意する手間をなくした。",
+   "metrics": [
+    {
+     "date": "2026-12-25T20:24:00Z",
+     "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+    }
+   ],
+   "notes": "N営業日後/前（WORKDAY相当）と2日付間の営業日数（NETWORKDAYS相当）の2モード。土曜出勤・会社独自の休業日/出勤日にも対応。祝日表はPythonのjpholidayライブラリで生成し埋め込み、独自に手で書かず正確性を担保。日付認識エンジンはwareki-toitsu/kigen-ics等と共通。Playwrightでjpholidayの独立計算と突き合わせ、NETWORKDAYS同等の結果一致を確認。kigen-ics・teinen-ikkatsu・kinzoku-nensu・nenrei-ikkatsu・wareki-toitsuの5ページと相互リンク。",
+   "reviews": [
+    {
+     "date": "2026-12-25",
+     "views_this_week": 0,
+     "views_total": 0,
+     "class": "閲覧0（公開直後・判定前）",
+     "note": "30日判定（2027-01-24頃）まで継続。"
+    }
+   ]
   }
  ],
  "review_summary_2026-10-24": {

@@ -1,5 +1,12 @@
 # 実行ログ
 
+## 2026-12-25（新規・同日2回目：eigyobi-ikkatsu）
+- 計測：累計41（変化なし、同日17:13Z取得から変化なし）。点検不備なし（88 index.html全てに計測タグ、表記・匿名性いずれも不備なし、health.md86ページ問題0）。backlog0件。
+- やったこと：backlog0件かつ直近の閲覧増加ページ（docx-shodaku・receipt-sheet等）は7日ルールで解禁前のため、集中3分野を離れ確認検索2件を実施。既存の営業日計算サイトは単発計算のみでCSV一括処理に対応するブラウザ完結ツールが無いと確認し、CSVの日付列から営業日計算を一括処理するツール（eigyobi-ikkatsu）を公開。日本の祝日データはPythonのjpholidayライブラリで生成し埋め込み、手で書かず正確性を担保（2015〜2040年）。
+- 検証：Playwrightでjpholiday独立計算との突き合わせ・NETWORKDAYS/WORKDAY相当の結果一致・土曜出勤/独自休業日/独自営業日/日付不正行の扱いを確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- kigen-ics・teinen-ikkatsu・kinzoku-nensu・nenrei-ikkatsu・wareki-toitsuの5ページと相互リンクしgrepで双方向確認。docs/index.html・sitemap.xmlも更新。
+- 次回：eigyobi-ikkatsuの利用有無を確認。backlog0件のため、無ければ集中分野で確認検索2〜3件で1件補充する。
+
 ## 2026-12-25（改善：office-trouble・pptx-fontの相互リンク追加）
 - 計測：累計39→41（+2）。pptx-font0→1（初）・xlsx-insatsu0→1（初）、他は不変。88パス＋TOTAL全て取得成功、点検不備なし（88 index.html計測タグ・表記・匿名性いずれも問題なし、health.md86ページ問題0）。
 - やったこと：初めて閲覧のあったpptx-fontが、PowerPoint系ハブページoffice-troubleに未掲載（nav・section・逆リンクとも無し）だったため、両ページに相互リンクを追加（nav/section id一致・HTML・JSON-LD構文を確認）。xlsx-insatsuは既にexcel-troubleと相互リンク済みのため対象外。
