@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>CSVの日付一覧から一括で営業日計算（日本の祝日・振替休日を自動考慮） | てのひらツール</title>
+<meta name="description" content="CSVの日付の列に対して、①指定した営業日数だけ前後にずらした日付、②2つの日付列の間の営業日数（Excelの祝日を除くNETWORKDAYS相当）を一括で計算し、列として追加します。日本の祝日・振替休日データ（2015〜2040年）を内蔵しているので祝日一覧を自分で用意する必要がなく、会社独自の休業日・出勤日も追加できます。すべてブラウザ内で処理し送信されません。Bulk-calculate business days from a CSV date column — N business days before/after a date, or the business-day count between two dates — with Japan's national holidays (2015–2040) built in, plus your own custom company holidays/workdays. Everything happens in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/eigyobi-ikkatsu/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--err:#8a5a00;--err-bg:#fdf3dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--err:#f0c46a;--err-bg:#3a2f16}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px;min-width:0}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row:first-child{margin-top:0}
+label{font-size:.92rem}
+select,input[type=number],input[type=date],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+input[type=number]{width:7em}
+textarea{width:100%;min-height:70px;font-size:.9rem;resize:vertical}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.modeTabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.modeTabs button{font:inherit;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer;min-height:40px}
+.modeTabs button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+#fileInfo{font-size:.92rem;color:var(--muted);margin-top:10px}
+.note{margin-top:8px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.9rem}
+.note:empty{display:none}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.checkline input[type=checkbox]{width:auto;min-height:auto}
+.scroll{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+td.newCol{font-weight:600;color:var(--accent)}
+td.hasErr{color:var(--err);font-weight:600}
+.countBadge{color:var(--muted);font-size:.9rem;margin-left:6px}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+.colCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px}
+.colCard .cSample{color:var(--muted);font-size:.85rem;word-break:break-all}
+.summaryLine{font-size:.92rem;margin-top:10px}
+.summaryLine b{color:var(--accent)}
+.optGrid{display:grid;gap:14px;margin-top:4px}
+.optCol label.taLabel{display:block;margin-bottom:4px;font-weight:600;font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">CSV一覧の日付から一括で営業日計算</h1>
+    <p class="sub" data-i="sub">CSVの日付列から、指定した営業日数だけ前後にずらした日付、または2つの日付列の間の営業日数を一括で計算し、列として追加します。日本の祝日・振替休日データを内蔵しているので、祝日一覧を自分で用意する必要はありません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div class="modeTabs" role="group" aria-label="mode">
+    <button type="button" data-mode="a" aria-pressed="true" data-i="modeA">N営業日後／前の日付</button>
+    <button type="button" data-mode="b" aria-pressed="false" data-i="modeB">2つの日付の間の営業日数</button>
+  </div>
+
+  <div id="modeAParams" class="row">
+    <label for="nInput" data-i="nLabel">営業日数（マイナスで前の日付）</label>
+    <input type="number" id="nInput" value="1" step="1">
+  </div>
+  <p class="hint" id="modeAHint" data-i="modeAHint">0を指定すると元の日付のままになります。</p>
+  <p class="hint" id="modeBHint" style="display:none" data-i="modeBHint">開始日が終了日より後の場合、Excelの NETWORKDAYS関数と同じくマイナスの件数になります。両端の日付とも1日として数えます。</p>
+
+  <div class="optGrid">
+    <div class="optCol">
+      <div class="checkline">
+        <input type="checkbox" id="satCheck">
+        <label for="satCheck" data-i="satLabel">土曜日も営業日に含める（土曜出勤の会社向け。既定は土日・祝日を除く）</label>
+      </div>
+    </div>
+    <div class="optCol">
+      <label class="taLabel" for="holidayTa" data-i="holidayTaLabel">独自の休業日（任意・1行に1日付。会社の休み・臨時休業など）</label>
+      <textarea id="holidayTa" placeholder="2027-01-04&#10;2027-05-01"></textarea>
+      <p class="hint" id="holidayWarn"></p>
+    </div>
+    <div class="optCol">
+      <label class="taLabel" for="workdayTa" data-i="workdayTaLabel">独自の営業日（任意・1行に1日付。祝日や土日でも出勤扱いにする日）</label>
+      <textarea id="workdayTa" placeholder="2027-01-11"></textarea>
+      <p class="hint" id="workdayWarn"></p>
+    </div>
+  </div>
+
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択" style="margin-top:16px">
+    <p data-i="dropzoneText"><strong>ここに日付の列があるCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.tsv,.txt,text/*" style="display:none">
+  <p id="fileInfo" aria-live="polite"></p>
+
+  <div id="encCard" style="display:none">
+    <div class="row">
+      <label for="encSelect" data-i="encSelectLabel">文字コードを指定（自動判定がおかしい場合に変更）</label>
+      <select id="encSelect">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Shift_JIS（CP932）</option>
+        <option value="euc-jp">EUC-JP</option>
+        <option value="iso-2022-jp">ISO-2022-JP（JIS）</option>
+      </select>
+    </div>
+    <div class="note" id="warnBox"></div>
+    <div class="checkline">
+      <input type="checkbox" id="headerCheck" checked>
+      <label for="headerCheck" data-i="headerLabel">1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）</label>
+    </div>
+  </div>
+
+  <div id="colWrapA" style="display:none">
+    <h3 class="small" style="margin-top:16px" data-i="dateColHeadingA">対象の日付の列</h3>
+    <p class="hint" data-i="colHint">値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。</p>
+    <div id="dateColListBoxA"></div>
+  </div>
+  <div id="colWrapB" style="display:none">
+    <h3 class="small" style="margin-top:16px" data-i="startColHeading">開始日の列</h3>
+    <div id="startColListBox"></div>
+    <h3 class="small" style="margin-top:16px" data-i="endColHeading">終了日の列</h3>
+    <div id="endColListBox"></div>
+    <p class="hint" data-i="colHint">値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。</p>
+  </div>
+
+  <div id="previewWrap" style="display:none">
+    <h3 class="small" style="margin-top:16px"><span data-i="previewHeading">プレビュー</span><span class="countBadge" id="previewCount"></span></h3>
+    <p class="hint" data-i="previewNote2">緑字は追加される列、オレンジ字は日付として認識できなかった行です。</p>
+    <div id="previewBox"></div>
+    <p class="summaryLine" id="summaryLine"></p>
+
+    <div class="checkline" style="margin-top:14px">
+      <input type="checkbox" id="bomCheck" checked>
+      <label for="bomCheck" data-i="bomLabel">BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）</label>
+    </div>
+    <p style="margin-top:12px"><button type="button" class="primary" id="downloadBtn" data-i="downloadBtn">列を追加してCSVをダウンロード</button></p>
+  </div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上のタブで「N営業日後／前の日付」か「2つの日付の間の営業日数」を選びます。</li>
+      <li>必要なら土曜日の扱い・会社独自の休業日／出勤日を設定します（空欄のままでも使えます）。</li>
+      <li>日付の列があるCSVをドラッグ＆ドロップします。対象の列は値から自動判定しますが、間違っていればプルダウンで選び直してください。</li>
+      <li>プレビューで結果を確認し、「列を追加してCSVをダウンロード」を押します。元の列はそのまま残り、右側に新しい列が追加されます。</li>
+      <li>対応する日付の書き方：和暦（「令和6年1月2日」「R6.1.2」）、西暦（「2024/1/2」「2024-01-02」「2024年1月2日」）、他システムの書き出しで数字になってしまった8桁（20240102）やExcelのシリアル値（45292）。</li>
+    </ol>
+    <h3>Q. すでにある「営業日計算」サイトと何が違いますか？</h3>
+    <p>A. 調べた範囲では、既存の営業日計算サイトは開始日・終了日を1件ずつ入力する単発計算が中心で、CSV一覧をまとめてアップロードして全行を一括計算できるブラウザ完結ツールは見当たりませんでした。日本の祝日・振替休日データ（2015〜2040年）を内蔵しているため、Excelの NETWORKDAYS・WORKDAY関数のように祝日の一覧を自分で毎年用意し直す必要もありません。</p>
+    <h3>Q. 祝日データはいつの分まで正確ですか？</h3>
+    <p>A. 2015年〜2040年分を「国民の祝日に関する法律」に基づいて計算し内蔵しています（振替休日・国民の休日を含む）。春分の日・秋分の日は国立天文台が毎年2月に正式発表する日付と異なる場合があり得ますが、2040年までの計算上の予測値を使っています。この範囲外の年、または将来法律が改正された場合は、「独自の休業日」欄に手動で追加・修正してください。</p>
+    <h3>Q. 土曜日は営業日として数えられますか？</h3>
+    <p>A. 既定では土曜・日曜・祝日をすべて除きます。土曜日も営業する会社は「土曜日も営業日に含める」にチェックしてください（その場合、日曜日と祝日のみが除かれます）。</p>
+    <h3>Q. 2つの日付の間の営業日数は、どちらの日付も1日として数えますか？</h3>
+    <p>A. はい。Excelの NETWORKDAYS関数と同じ仕様で、開始日・終了日のどちらも営業日であれば1日として数えます（同じ日を指定すると1日になります）。開始日が終了日より後の場合はマイナスの件数になります。</p>
+    <h3>Q. 「独自の休業日」「独自の営業日」はどう書けばいいですか？</h3>
+    <p>A. 1行に1つの日付を、日付の列と同じ書き方（和暦・西暦・8桁の数字など）で入力してください。「独自の営業日」に入れた日付は、祝日や土日であっても営業日として扱われ、「独自の休業日」より優先されます。読み取れない行は無視され、件数が下に表示されます。</p>
+    <h3>Q. 「N営業日後／前の日付」で0を指定するとどうなりますか？</h3>
+    <p>A. 元の日付のままになります（その日が営業日かどうかの判定はしません）。</p>
+    <h3>Q. 日付の列が自動で正しく選ばれないのですが？</h3>
+    <p>A. それぞれのプルダウンから手動で選び直してください。自動判定は、各列の値のうち半分以上が日付として認識できた列を候補にしていますが、完全ではありません。</p>
+    <h3>Q. Excel(.xlsx)ファイルには対応していますか？</h3>
+    <p>A. 現時点ではCSV・TSVファイルのみ対応しています。Excelファイルはまず「名前を付けて保存」でCSVに書き出してからお使いください。</p>
+    <h3>Q. ファイルはサーバーに送信されますか？</h3>
+    <p>A. いいえ。アップロードしたファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Pick a mode above: "N business days before/after" a date, or "business-day count between two dates".</li>
+      <li>Set Saturday handling and any custom company holidays/workdays if needed (optional — works fine left blank).</li>
+      <li>Drop a CSV with a date column. The relevant column(s) are auto-detected from the values — override with the dropdown if it picked the wrong one.</li>
+      <li>Check the preview, then click "Add column(s) and download CSV". The original columns stay untouched; new columns are appended on the right.</li>
+      <li>Recognized date formats: Japanese era ("令和6年1月2日", "R6.1.2"), Western ("2024/1/2", "2024-01-02", "2024年1月2日"), or a date mangled into an 8-digit number (20240102) or an Excel serial number (45292) by another system's export.</li>
+    </ol>
+    <h3>Q. How is this different from other business-day calculators?</h3>
+    <p>A. As far as we could find, existing business-day calculator sites mainly handle one start/end date pair at a time — none offered a browser-only tool that bulk-calculates an entire uploaded CSV. Japan's national holidays (2015–2040) are built in, so there's no need to assemble and re-enter a holiday list yourself every year the way Excel's NETWORKDAYS/WORKDAY functions require.</p>
+    <h3>Q. How accurate is the built-in holiday data, and for which years?</h3>
+    <p>A. It covers 2015–2040, computed from Japan's Public Holiday Law (including substitute holidays and "citizens' holidays"). The exact dates of the Vernal and Autumnal Equinox holidays are officially confirmed by the National Astronomical Observatory each February for the following year and could theoretically differ slightly from this tool's calculated projection, and any future change to the law isn't reflected. Add or correct dates in "Custom holidays" for years outside this range or after a law change.</p>
+    <h3>Q. Is Saturday counted as a business day?</h3>
+    <p>A. By default Saturday, Sunday and holidays are all excluded. Check "Include Saturday as a business day" if your company works Saturdays (then only Sunday and holidays are excluded).</p>
+    <h3>Q. Does the business-day count include both the start and end date?</h3>
+    <p>A. Yes, matching Excel's NETWORKDAYS function — each end counts as one day if it's a business day (the same date for both gives 1). A start date after the end date returns a negative count.</p>
+    <h3>Q. How do I write "Custom holidays" / "Custom workdays"?</h3>
+    <p>A. One date per line, in the same formats as the date column. A date listed in "Custom workdays" is always treated as a business day — even a holiday or weekend — and takes priority over "Custom holidays". Unreadable lines are ignored and counted below.</p>
+    <h3>Q. What does entering 0 in "N business days" do?</h3>
+    <p>A. It returns the original date unchanged (it doesn't check whether that date itself is a business day).</p>
+    <h3>Q. The date column wasn't auto-detected correctly — what do I do?</h3>
+    <p>A. Change it with the dropdown. Auto-detection only proposes a column when at least half its values are recognized as a date, but it isn't perfect.</p>
+    <h3>Q. Does this support Excel (.xlsx) files?</h3>
+    <p>A. Not yet — CSV and TSV only. Save your Excel file as CSV first.</p>
+    <h3>Q. Is my file uploaded anywhere?</h3>
+    <p>A. No. Everything is processed inside your browser on this device (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../kigen-ics/">名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換</a> — 計算した期限日を、1件ずつ入力する手間なくカレンダーに登録したいときはこちら。</li>
+      <li><a href="../teinen-ikkatsu/">名簿の生年月日から定年退職予定日を一括計算</a> — 定年退職日を求めてから、その何営業日前までに手続きが必要かを計算したいときはこちら。</li>
+      <li><a href="../kinzoku-nensu/">名簿の入社日から勤続年数を一括計算</a> — 同じ日付認識エンジンで、入社日から勤続年数を計算したいときはこちら。</li>
+      <li><a href="../nenrei-ikkatsu/">名簿の生年月日から満年齢・学年を一括計算</a> — 同じ日付認識エンジンで、満年齢・学年を計算したいときはこちら。</li>
+      <li><a href="../wareki-toitsu/">和暦・西暦 混在日付の一括統一</a> — 日付の列の表記自体（和暦・西暦の混在）をまず揃えたいときはこちら。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../kigen-ics/">Convert a roster CSV's deadline column into a bulk calendar (.ics)</a> — register a calculated deadline straight into a calendar.</li>
+      <li><a href="../teinen-ikkatsu/">Add retirement dates from a roster's birthdates</a> — find the retirement date first, then calculate how many business days before it a procedure is due.</li>
+      <li><a href="../kinzoku-nensu/">Add years of service from a roster's hire dates</a> — the same date-recognition engine, for a years-of-service column instead.</li>
+      <li><a href="../nenrei-ikkatsu/">Add age &amp; school grade from a roster's birthdates</a> — the same date-recognition engine, for age and school grade instead.</li>
+      <li><a href="../wareki-toitsu/">Unify Mixed Japanese-Era / Western Dates</a> — fix mixed-up date notation in the column first.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"すでにある「営業日計算」サイトと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"既存の多くのサイトは開始日・終了日を1件ずつ入力する単発計算のみで、CSV一覧をまとめて一括計算できるブラウザ完結ツールは見当たりませんでした。日本の祝日データ（2015〜2040年）を内蔵しているため、祝日一覧を自分で用意する必要もありません。"}},
+    {"@type":"Question","name":"祝日データはいつの分まで正確ですか？","acceptedAnswer":{"@type":"Answer","text":"2015年〜2040年分を国民の祝日に関する法律に基づいて計算し内蔵しています（振替休日・国民の休日を含む）。春分・秋分の日は将来の予測値のため、国立天文台の正式発表と異なる可能性があります。範囲外の年や法改正後は「独自の休業日」欄で調整してください。"}},
+    {"@type":"Question","name":"土曜日は営業日として数えられますか？","acceptedAnswer":{"@type":"Answer","text":"既定では土曜・日曜・祝日を除きます。土曜も営業する場合は「土曜日も営業日に含める」にチェックしてください。"}},
+    {"@type":"Question","name":"2つの日付の間の営業日数は、両方の日付を含めて数えますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ExcelのNETWORKDAYS関数と同じく、開始日・終了日のどちらも営業日であれば1日として数えます。開始日が終了日より後だとマイナスになります。"}},
+    {"@type":"Question","name":"Excel(.xlsx)ファイルには対応していますか？","acceptedAnswer":{"@type":"Answer","text":"現時点ではCSV・TSVファイルのみです。Excelファイルは先にCSVとして保存してからお使いください。"}},
+    {"@type":"Question","name":"ファイルはサーバーに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。すべてブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ============ date-recognition engine: same ERA table + whole-cell
+   scan regex as wareki-toitsu/nenrei-ikkatsu/kigen-ics (era/western
+   text), plus the numeric fallbacks (8-digit / Excel serial) from
+   hizuke-modosu, so a date column is read the same way across this
+   site's date tools, whatever system it was exported from. Also reused
+   as-is to parse each line of the custom holiday/workday textareas. ============ */
+var ERAS=[
+  {ja:"明治",en:"Meiji",abbr:"M",y:1868,m:1,d:25},
+  {ja:"大正",en:"Taisho",abbr:"T",y:1912,m:7,d:30},
+  {ja:"昭和",en:"Showa",abbr:"S",y:1926,m:12,d:25},
+  {ja:"平成",en:"Heisei",abbr:"H",y:1989,m:1,d:8},
+  {ja:"令和",en:"Reiwa",abbr:"R",y:2019,m:5,d:1}
+];
+var ERA_BY_KANJI={},ERA_BY_ABBR={};
+ERAS.forEach(function(e,i){ERA_BY_KANJI[e.ja]=i;ERA_BY_ABBR[e.abbr]=i;});
+function key(y,m,d){return y*10000+m*100+d}
+function isLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function daysInMonth(y,m){var d=[31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31];return d[m-1]}
+function validYMD(y,m,d){return m>=1&&m<=12&&d>=1&&d<=daysInMonth(y,m)}
+function eraBounds(i){
+  var startK=key(ERAS[i].y,ERAS[i].m,ERAS[i].d);
+  var endK=(i+1<ERAS.length)?key(ERAS[i+1].y,ERAS[i+1].m,ERAS[i+1].d)-1:Infinity;
+  return {startK:startK,endK:endK};
+}
+function toHalfNum(s){return String(s).replace(/[０-９]/g,function(ch){return String.fromCharCode(ch.charCodeAt(0)-0xFEE0)})}
+function pad2(n){return (n<10?"0":"")+n}
+function parseNum(raw){ if(raw==="元")return 1; return parseInt(toHalfNum(raw),10) }
+
+var DIGIT="[0-9０-９]";
+var ERA_NUM="(?:元|"+DIGIT+"{1,2})";
+var NUM2=DIGIT+"{1,2}";
+var NUM4=DIGIT+"{4}";
+var RE=new RegExp(
+  "^(明治|大正|昭和|平成|令和)("+ERA_NUM+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+  +"|^([MTSHRmtshr])("+ERA_NUM+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")[.\\/\\-]("+NUM2+")[.\\/\\-]("+NUM2+")$"
+  +"|^("+NUM4+")年\\s*("+NUM2+")月\\s*("+NUM2+")日$"
+);
+function resolvePlainToken(y,m,d){
+  if(!validYMD(y,m,d)) return {error:"cal"};
+  return {y:y,m:m,d:d,valid:true};
+}
+function resolveEraToken(eIdx,n,m,d){
+  var absY=ERAS[eIdx].y+n-1;
+  if(!validYMD(absY,m,d)) return {error:"cal"};
+  var b=eraBounds(eIdx),k=key(absY,m,d);
+  if(k<b.startK||k>b.endK) return {error:"era"};
+  return {y:absY,m:m,d:d,valid:true};
+}
+function excelSerialToYMD(n){
+  if(n===60) return null; /* Excel's fictitious 1900-02-29 */
+  var days=n<60?n:n-1;
+  var ms=Date.UTC(1899,11,31)+days*86400000;
+  var dt=new Date(ms);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function parseDateShaped(raw){
+  var t=String(raw).trim();
+  if(t==="") return null;
+  var m=RE.exec(t);
+  if(m){
+    if(m[1]!==undefined) return resolveEraToken(ERA_BY_KANJI[m[1]],parseNum(m[2]),parseNum(m[3]),parseNum(m[4]));
+    if(m[5]!==undefined){
+      var eIdx=ERA_BY_ABBR[m[5].toUpperCase()],n=parseNum(m[6]);
+      if(n>99) return null;
+      return resolveEraToken(eIdx,n,parseNum(m[7]),parseNum(m[8]));
+    }
+    if(m[9]!==undefined){
+      var y3=parseNum(m[9]);
+      if(y3<1900||y3>2099) return null;
+      return resolvePlainToken(y3,parseNum(m[10]),parseNum(m[11]));
+    }
+    if(m[12]!==undefined) return resolvePlainToken(parseNum(m[12]),parseNum(m[13]),parseNum(m[14]));
+  }
+  if(/^[0-9]{8}$/.test(t)){
+    var y=parseInt(t.slice(0,4),10),mo=parseInt(t.slice(4,6),10),da=parseInt(t.slice(6,8),10);
+    if(y<1900||y>2099) return {error:"range"};
+    return resolvePlainToken(y,mo,da);
+  }
+  return null;
+}
+function parseDateSerial(raw){
+  var t=String(raw).trim();
+  if(!/^[0-9]{1,5}$/.test(t)) return null;
+  var num=parseInt(t,10);
+  if(num<1||num>72700) return null;
+  var ymd=excelSerialToYMD(num);
+  if(!ymd) return {error:"cal"};
+  if(ymd.y<1900||ymd.y>2099) return null;
+  return {y:ymd.y,m:ymd.m,d:ymd.d,valid:true};
+}
+function parseDateCell(raw){
+  var r=parseDateShaped(raw);
+  if(r) return r;
+  return parseDateSerial(raw);
+}
+
+/* ============ Japan national holiday table ============
+   Generated once from the "jpholiday" Python library (which implements
+   the 国民の祝日に関する法律 rules, including substitute holidays,
+   "citizens' holidays", and the one-off 2019 enthronement / 2020-2021
+   Olympic exceptions), for 2015-01-01 through 2040-12-31. Outside this
+   range, no holiday is assumed here — add it via "custom holidays"
+   instead. Key = "YYYY-MM-DD", value = holiday name (Japanese). */
+var HOLIDAYS={"2015-01-01":"元日","2015-01-12":"成人の日","2015-02-11":"建国記念の日","2015-03-21":"春分の日","2015-04-29":"昭和の日","2015-05-03":"憲法記念日","2015-05-04":"みどりの日","2015-05-05":"こどもの日","2015-05-06":"憲法記念日 振替休日","2015-07-20":"海の日","2015-09-21":"敬老の日","2015-09-22":"国民の休日","2015-09-23":"秋分の日","2015-10-12":"体育の日","2015-11-03":"文化の日","2015-11-23":"勤労感謝の日","2015-12-23":"天皇誕生日","2016-01-01":"元日","2016-01-11":"成人の日","2016-02-11":"建国記念の日","2016-03-20":"春分の日","2016-03-21":"春分の日 振替休日","2016-04-29":"昭和の日","2016-05-03":"憲法記念日","2016-05-04":"みどりの日","2016-05-05":"こどもの日","2016-07-18":"海の日","2016-08-11":"山の日","2016-09-19":"敬老の日","2016-09-22":"秋分の日","2016-10-10":"体育の日","2016-11-03":"文化の日","2016-11-23":"勤労感謝の日","2016-12-23":"天皇誕生日","2017-01-01":"元日","2017-01-02":"元日 振替休日","2017-01-09":"成人の日","2017-02-11":"建国記念の日","2017-03-20":"春分の日","2017-04-29":"昭和の日","2017-05-03":"憲法記念日","2017-05-04":"みどりの日","2017-05-05":"こどもの日","2017-07-17":"海の日","2017-08-11":"山の日","2017-09-18":"敬老の日","2017-09-23":"秋分の日","2017-10-09":"体育の日","2017-11-03":"文化の日","2017-11-23":"勤労感謝の日","2017-12-23":"天皇誕生日","2018-01-01":"元日","2018-01-08":"成人の日","2018-02-11":"建国記念の日","2018-02-12":"建国記念の日 振替休日","2018-03-21":"春分の日","2018-04-29":"昭和の日","2018-04-30":"昭和の日 振替休日","2018-05-03":"憲法記念日","2018-05-04":"みどりの日","2018-05-05":"こどもの日","2018-07-16":"海の日","2018-08-11":"山の日","2018-09-17":"敬老の日","2018-09-23":"秋分の日","2018-09-24":"秋分の日 振替休日","2018-10-08":"体育の日","2018-11-03":"文化の日","2018-11-23":"勤労感謝の日","2018-12-23":"天皇誕生日","2018-12-24":"天皇誕生日 振替休日","2019-01-01":"元日","2019-01-14":"成人の日","2019-02-11":"建国記念の日","2019-03-21":"春分の日","2019-04-29":"昭和の日","2019-04-30":"国民の休日","2019-05-01":"天皇の即位の日","2019-05-02":"国民の休日","2019-05-03":"憲法記念日","2019-05-04":"みどりの日","2019-05-05":"こどもの日","2019-05-06":"こどもの日 振替休日","2019-07-15":"海の日","2019-08-11":"山の日","2019-08-12":"山の日 振替休日","2019-09-16":"敬老の日","2019-09-23":"秋分の日","2019-10-14":"体育の日","2019-10-22":"即位礼正殿の儀","2019-11-03":"文化の日","2019-11-04":"文化の日 振替休日","2019-11-23":"勤労感謝の日","2020-01-01":"元日","2020-01-13":"成人の日","2020-02-11":"建国記念の日","2020-02-23":"天皇誕生日","2020-02-24":"天皇誕生日 振替休日","2020-03-20":"春分の日","2020-04-29":"昭和の日","2020-05-03":"憲法記念日","2020-05-04":"みどりの日","2020-05-05":"こどもの日","2020-05-06":"憲法記念日 振替休日","2020-07-23":"海の日","2020-07-24":"スポーツの日","2020-08-10":"山の日","2020-09-21":"敬老の日","2020-09-22":"秋分の日","2020-11-03":"文化の日","2020-11-23":"勤労感謝の日","2021-01-01":"元日","2021-01-11":"成人の日","2021-02-11":"建国記念の日","2021-02-23":"天皇誕生日","2021-03-20":"春分の日","2021-04-29":"昭和の日","2021-05-03":"憲法記念日","2021-05-04":"みどりの日","2021-05-05":"こどもの日","2021-07-22":"海の日","2021-07-23":"スポーツの日","2021-08-08":"山の日","2021-08-09":"山の日 振替休日","2021-09-20":"敬老の日","2021-09-23":"秋分の日","2021-11-03":"文化の日","2021-11-23":"勤労感謝の日","2022-01-01":"元日","2022-01-10":"成人の日","2022-02-11":"建国記念の日","2022-02-23":"天皇誕生日","2022-03-21":"春分の日","2022-04-29":"昭和の日","2022-05-03":"憲法記念日","2022-05-04":"みどりの日","2022-05-05":"こどもの日","2022-07-18":"海の日","2022-08-11":"山の日","2022-09-19":"敬老の日","2022-09-23":"秋分の日","2022-10-10":"スポーツの日","2022-11-03":"文化の日","2022-11-23":"勤労感謝の日","2023-01-01":"元日","2023-01-02":"元日 振替休日","2023-01-09":"成人の日","2023-02-11":"建国記念の日","2023-02-23":"天皇誕生日","2023-03-21":"春分の日","2023-04-29":"昭和の日","2023-05-03":"憲法記念日","2023-05-04":"みどりの日","2023-05-05":"こどもの日","2023-07-17":"海の日","2023-08-11":"山の日","2023-09-18":"敬老の日","2023-09-23":"秋分の日","2023-10-09":"スポーツの日","2023-11-03":"文化の日","2023-11-23":"勤労感謝の日","2024-01-01":"元日","2024-01-08":"成人の日","2024-02-11":"建国記念の日","2024-02-12":"建国記念の日 振替休日","2024-02-23":"天皇誕生日","2024-03-20":"春分の日","2024-04-29":"昭和の日","2024-05-03":"憲法記念日","2024-05-04":"みどりの日","2024-05-05":"こどもの日","2024-05-06":"こどもの日 振替休日","2024-07-15":"海の日","2024-08-11":"山の日","2024-08-12":"山の日 振替休日","2024-09-16":"敬老の日","2024-09-22":"秋分の日","2024-09-23":"秋分の日 振替休日","2024-10-14":"スポーツの日","2024-11-03":"文化の日","2024-11-04":"文化の日 振替休日","2024-11-23":"勤労感謝の日","2025-01-01":"元日","2025-01-13":"成人の日","2025-02-11":"建国記念の日","2025-02-23":"天皇誕生日","2025-02-24":"天皇誕生日 振替休日","2025-03-20":"春分の日","2025-04-29":"昭和の日","2025-05-03":"憲法記念日","2025-05-04":"みどりの日","2025-05-05":"こどもの日","2025-05-06":"みどりの日 振替休日","2025-07-21":"海の日","2025-08-11":"山の日","2025-09-15":"敬老の日","2025-09-23":"秋分の日","2025-10-13":"スポーツの日","2025-11-03":"文化の日","2025-11-23":"勤労感謝の日","2025-11-24":"勤労感謝の日 振替休日","2026-01-01":"元日","2026-01-12":"成人の日","2026-02-11":"建国記念の日","2026-02-23":"天皇誕生日","2026-03-20":"春分の日","2026-04-29":"昭和の日","2026-05-03":"憲法記念日","2026-05-04":"みどりの日","2026-05-05":"こどもの日","2026-05-06":"憲法記念日 振替休日","2026-07-20":"海の日","2026-08-11":"山の日","2026-09-21":"敬老の日","2026-09-22":"国民の休日","2026-09-23":"秋分の日","2026-10-12":"スポーツの日","2026-11-03":"文化の日","2026-11-23":"勤労感謝の日","2027-01-01":"元日","2027-01-11":"成人の日","2027-02-11":"建国記念の日","2027-02-23":"天皇誕生日","2027-03-21":"春分の日","2027-03-22":"春分の日 振替休日","2027-04-29":"昭和の日","2027-05-03":"憲法記念日","2027-05-04":"みどりの日","2027-05-05":"こどもの日","2027-07-19":"海の日","2027-08-11":"山の日","2027-09-20":"敬老の日","2027-09-23":"秋分の日","2027-10-11":"スポーツの日","2027-11-03":"文化の日","2027-11-23":"勤労感謝の日","2028-01-01":"元日","2028-01-10":"成人の日","2028-02-11":"建国記念の日","2028-02-23":"天皇誕生日","2028-03-20":"春分の日","2028-04-29":"昭和の日","2028-05-03":"憲法記念日","2028-05-04":"みどりの日","2028-05-05":"こどもの日","2028-07-17":"海の日","2028-08-11":"山の日","2028-09-18":"敬老の日","2028-09-22":"秋分の日","2028-10-09":"スポーツの日","2028-11-03":"文化の日","2028-11-23":"勤労感謝の日","2029-01-01":"元日","2029-01-08":"成人の日","2029-02-11":"建国記念の日","2029-02-12":"建国記念の日 振替休日","2029-02-23":"天皇誕生日","2029-03-20":"春分の日","2029-04-29":"昭和の日","2029-04-30":"昭和の日 振替休日","2029-05-03":"憲法記念日","2029-05-04":"みどりの日","2029-05-05":"こどもの日","2029-07-16":"海の日","2029-08-11":"山の日","2029-09-17":"敬老の日","2029-09-23":"秋分の日","2029-09-24":"秋分の日 振替休日","2029-10-08":"スポーツの日","2029-11-03":"文化の日","2029-11-23":"勤労感謝の日","2030-01-01":"元日","2030-01-14":"成人の日","2030-02-11":"建国記念の日","2030-02-23":"天皇誕生日","2030-03-20":"春分の日","2030-04-29":"昭和の日","2030-05-03":"憲法記念日","2030-05-04":"みどりの日","2030-05-05":"こどもの日","2030-05-06":"こどもの日 振替休日","2030-07-15":"海の日","2030-08-11":"山の日","2030-08-12":"山の日 振替休日","2030-09-16":"敬老の日","2030-09-23":"秋分の日","2030-10-14":"スポーツの日","2030-11-03":"文化の日","2030-11-04":"文化の日 振替休日","2030-11-23":"勤労感謝の日","2031-01-01":"元日","2031-01-13":"成人の日","2031-02-11":"建国記念の日","2031-02-23":"天皇誕生日","2031-02-24":"天皇誕生日 振替休日","2031-03-21":"春分の日","2031-04-29":"昭和の日","2031-05-03":"憲法記念日","2031-05-04":"みどりの日","2031-05-05":"こどもの日","2031-05-06":"みどりの日 振替休日","2031-07-21":"海の日","2031-08-11":"山の日","2031-09-15":"敬老の日","2031-09-23":"秋分の日","2031-10-13":"スポーツの日","2031-11-03":"文化の日","2031-11-23":"勤労感謝の日","2031-11-24":"勤労感謝の日 振替休日","2032-01-01":"元日","2032-01-12":"成人の日","2032-02-11":"建国記念の日","2032-02-23":"天皇誕生日","2032-03-20":"春分の日","2032-04-29":"昭和の日","2032-05-03":"憲法記念日","2032-05-04":"みどりの日","2032-05-05":"こどもの日","2032-07-19":"海の日","2032-08-11":"山の日","2032-09-20":"敬老の日","2032-09-21":"国民の休日","2032-09-22":"秋分の日","2032-10-11":"スポーツの日","2032-11-03":"文化の日","2032-11-23":"勤労感謝の日","2033-01-01":"元日","2033-01-10":"成人の日","2033-02-11":"建国記念の日","2033-02-23":"天皇誕生日","2033-03-20":"春分の日","2033-03-21":"春分の日 振替休日","2033-04-29":"昭和の日","2033-05-03":"憲法記念日","2033-05-04":"みどりの日","2033-05-05":"こどもの日","2033-07-18":"海の日","2033-08-11":"山の日","2033-09-19":"敬老の日","2033-09-23":"秋分の日","2033-10-10":"スポーツの日","2033-11-03":"文化の日","2033-11-23":"勤労感謝の日","2034-01-01":"元日","2034-01-02":"元日 振替休日","2034-01-09":"成人の日","2034-02-11":"建国記念の日","2034-02-23":"天皇誕生日","2034-03-20":"春分の日","2034-04-29":"昭和の日","2034-05-03":"憲法記念日","2034-05-04":"みどりの日","2034-05-05":"こどもの日","2034-07-17":"海の日","2034-08-11":"山の日","2034-09-18":"敬老の日","2034-09-23":"秋分の日","2034-10-09":"スポーツの日","2034-11-03":"文化の日","2034-11-23":"勤労感謝の日","2035-01-01":"元日","2035-01-08":"成人の日","2035-02-11":"建国記念の日","2035-02-12":"建国記念の日 振替休日","2035-02-23":"天皇誕生日","2035-03-21":"春分の日","2035-04-29":"昭和の日","2035-04-30":"昭和の日 振替休日","2035-05-03":"憲法記念日","2035-05-04":"みどりの日","2035-05-05":"こどもの日","2035-07-16":"海の日","2035-08-11":"山の日","2035-09-17":"敬老の日","2035-09-23":"秋分の日","2035-09-24":"秋分の日 振替休日","2035-10-08":"スポーツの日","2035-11-03":"文化の日","2035-11-23":"勤労感謝の日","2036-01-01":"元日","2036-01-14":"成人の日","2036-02-11":"建国記念の日","2036-02-23":"天皇誕生日","2036-03-20":"春分の日","2036-04-29":"昭和の日","2036-05-03":"憲法記念日","2036-05-04":"みどりの日","2036-05-05":"こどもの日","2036-05-06":"みどりの日 振替休日","2036-07-21":"海の日","2036-08-11":"山の日","2036-09-15":"敬老の日","2036-09-22":"秋分の日","2036-10-13":"スポーツの日","2036-11-03":"文化の日","2036-11-23":"勤労感謝の日","2036-11-24":"勤労感謝の日 振替休日","2037-01-01":"元日","2037-01-12":"成人の日","2037-02-11":"建国記念の日","2037-02-23":"天皇誕生日","2037-03-20":"春分の日","2037-04-29":"昭和の日","2037-05-03":"憲法記念日","2037-05-04":"みどりの日","2037-05-05":"こどもの日","2037-05-06":"憲法記念日 振替休日","2037-07-20":"海の日","2037-08-11":"山の日","2037-09-21":"敬老の日","2037-09-22":"国民の休日","2037-09-23":"秋分の日","2037-10-12":"スポーツの日","2037-11-03":"文化の日","2037-11-23":"勤労感謝の日","2038-01-01":"元日","2038-01-11":"成人の日","2038-02-11":"建国記念の日","2038-02-23":"天皇誕生日","2038-03-20":"春分の日","2038-04-29":"昭和の日","2038-05-03":"憲法記念日","2038-05-04":"みどりの日","2038-05-05":"こどもの日","2038-07-19":"海の日","2038-08-11":"山の日","2038-09-20":"敬老の日","2038-09-23":"秋分の日","2038-10-11":"スポーツの日","2038-11-03":"文化の日","2038-11-23":"勤労感謝の日","2039-01-01":"元日","2039-01-10":"成人の日","2039-02-11":"建国記念の日","2039-02-23":"天皇誕生日","2039-03-21":"春分の日","2039-04-29":"昭和の日","2039-05-03":"憲法記念日","2039-05-04":"みどりの日","2039-05-05":"こどもの日","2039-07-18":"海の日","2039-08-11":"山の日","2039-09-19":"敬老の日","2039-09-23":"秋分の日","2039-10-10":"スポーツの日","2039-11-03":"文化の日","2039-11-23":"勤労感謝の日","2040-01-01":"元日","2040-01-02":"元日 振替休日","2040-01-09":"成人の日","2040-02-11":"建国記念の日","2040-02-23":"天皇誕生日","2040-03-20":"春分の日","2040-04-29":"昭和の日","2040-04-30":"昭和の日 振替休日","2040-05-03":"憲法記念日","2040-05-04":"みどりの日","2040-05-05":"こどもの日","2040-07-16":"海の日","2040-08-11":"山の日","2040-09-17":"敬老の日","2040-09-22":"秋分の日","2040-10-08":"スポーツの日","2040-11-03":"文化の日","2040-11-23":"勤労感謝の日"};
+
+/* ============ business-day helpers ============ */
+function dateKeyStr(y,m,d){return y+"-"+pad2(m)+"-"+pad2(d)}
+function dayOfWeekYMD(y,m,d){return new Date(Date.UTC(y,m-1,d)).getUTCDay()}
+function addDaysYMD(y,m,d,delta){
+  var dt=new Date(Date.UTC(y,m-1,d));
+  dt.setUTCDate(dt.getUTCDate()+delta);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+}
+function isBusinessDay(y,m,d,opts){
+  var k=dateKeyStr(y,m,d);
+  if(opts.workdaySet[k]) return true;
+  if(opts.holidaySet[k]) return false;
+  var dow=dayOfWeekYMD(y,m,d);
+  if(dow===0) return false;
+  if(dow===6 && !opts.satBusiness) return false;
+  if(HOLIDAYS[k]) return false;
+  return true;
+}
+function workdayAfter(y,m,d,n,opts){
+  if(n===0) return {y:y,m:m,d:d};
+  var step=n>0?1:-1, remaining=Math.abs(n), cur={y:y,m:m,d:d}, guard=0, maxGuard=remaining*20+3650;
+  while(remaining>0){
+    cur=addDaysYMD(cur.y,cur.m,cur.d,step);
+    if(isBusinessDay(cur.y,cur.m,cur.d,opts)) remaining--;
+    guard++;
+    if(guard>maxGuard) return null;
+  }
+  return cur;
+}
+function networkDaysBetween(y1,m1,d1,y2,m2,d2,opts){
+  var k1=key(y1,m1,d1), k2=key(y2,m2,d2);
+  var sign=1, start={y:y1,m:m1,d:d1}, end={y:y2,m:m2,d:d2};
+  if(k1>k2){ sign=-1; var tmp=start; start=end; end=tmp; }
+  var count=0, cur=start, curKey=key(cur.y,cur.m,cur.d), endKey=key(end.y,end.m,end.d), guard=0;
+  while(curKey<=endKey){
+    if(isBusinessDay(cur.y,cur.m,cur.d,opts)) count++;
+    cur=addDaysYMD(cur.y,cur.m,cur.d,1);
+    curKey=key(cur.y,cur.m,cur.d);
+    guard++;
+    if(guard>500000) break; /* safety cap, ~1370 years — never hit in practice */
+  }
+  return count*sign;
+}
+/* Parses the custom holiday/workday textareas: one date per line, same
+   recognized formats as the main date column (reusing parseDateCell).
+   Blank lines are skipped; unreadable lines are counted and surfaced
+   as a warning instead of silently ignored. */
+function parseDateListTextarea(text){
+  var lines=String(text||"").split(/\r\n|\r|\n/), set={}, ok=0, bad=0;
+  lines.forEach(function(line){
+    var t=line.trim();
+    if(t==="") return;
+    var res=parseDateCell(t);
+    if(res&&!res.error){ set[dateKeyStr(res.y,res.m,res.d)]=true; ok++; }
+    else bad++;
+  });
+  return {set:set,ok:ok,bad:bad};
+}
+
+/* ============ shared CSV helpers (same pattern as other date tools) ============ */
+function tryDecode(bytes,label){ try{return new TextDecoder(label,{fatal:true}).decode(bytes)}catch(e){return null} }
+function hasBOM(bytes){return bytes.length>=3&&bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF}
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){var t=tryDecode(bytes,order[i]);if(t!==null)return{enc:order[i],ok:true}}
+  return {enc:"utf-8",ok:false};
+}
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue} inQ=false;i++;continue }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue}
+    if(c===','){row.push(cur);cur="";i++;continue}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n')i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows;
+}
+function csvField(v){ v=String(v); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).join(",")}).join("\r\n"); }
+
+/* ============ i18n ============ */
+var T={
+ ja:{title:"CSV一覧の日付から一括で営業日計算",
+  sub:"CSVの日付列から、指定した営業日数だけ前後にずらした日付、または2つの日付列の間の営業日数を一括で計算し、列として追加します。日本の祝日・振替休日データを内蔵しているので、祝日一覧を自分で用意する必要はありません。",
+  modeA:"N営業日後／前の日付",modeB:"2つの日付の間の営業日数",
+  nLabel:"営業日数（マイナスで前の日付）",
+  modeAHint:"0を指定すると元の日付のままになります。",
+  modeBHint:"開始日が終了日より後の場合、Excelの NETWORKDAYS関数と同じくマイナスの件数になります。両端の日付とも1日として数えます。",
+  satLabel:"土曜日も営業日に含める（土曜出勤の会社向け。既定は土日・祝日を除く）",
+  holidayTaLabel:"独自の休業日（任意・1行に1日付。会社の休み・臨時休業など）",
+  workdayTaLabel:"独自の営業日（任意・1行に1日付。祝日や土日でも出勤扱いにする日）",
+  dropzoneText:"ここに日付の列があるCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzoneHint:"CSV・TSVファイル対応。ファイルは選択した端末の中だけで処理されます。",
+  fileLabel:"ファイル",
+  encSelectLabel:"文字コードを指定（自動判定がおかしい場合に変更）",
+  headerLabel:"1行目を見出し（ヘッダー）として扱う（対象から外し、列名の表示に使う）",
+  warnReplace:"一部の文字が正しく読み込めませんでした（�で表示されます）。上の文字コードを別の候補に変更してみてください。",
+  warnUnknown:"文字コードを自動判定できませんでした。UTF-8として表示しています。手動で文字コードを選び直してください。",
+  dateColHeadingA:"対象の日付の列",startColHeading:"開始日の列",endColHeading:"終了日の列",
+  colHint:"値から自動判定した列を既定で選んでいます。間違っていれば選び直してください。",
+  colSampleLabel:"例：",colMatchLabel:"件中",colMatchLabel2:"件を日付として認識",
+  colName:"列",colNoneOpt:"（選択してください）",
+  previewHeading:"プレビュー",previewNote:"先頭の一部のみ表示しています（ダウンロードするファイルは全体を計算します）。",
+  previewNote2:"緑字は追加される列、オレンジ字は日付として認識できなかった行です。",
+  previewCountSuffix:"件中",
+  noData:"プレビューできる内容がありません。",
+  resultColLabelA:"計算後の日付",resultColLabelB:"営業日数",
+  summaryOk:"件、計算できました。",summaryErr:"件は日付が認識できず空欄です。",
+  bomLabel:"BOM付きUTF-8で保存する（Excelで文字化けしない設定・おすすめ）",
+  downloadBtn:"列を追加してCSVをダウンロード",
+  holidayWarnMsg:"件、日付として読み取れない行がありました（無視されます）。",
+  workdayWarnMsg:"件、日付として読み取れない行がありました（無視されます）。",
+  feedback:"フィードバックはこちら",privacy:"アップロードしたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{title:"Bulk business-day calculation from a CSV date column",
+  sub:"From a CSV date column, bulk-calculate either the date a chosen number of business days before/after it, or the business-day count between two date columns. Japan's national holidays are built in, so there's no need to prepare your own holiday list.",
+  modeA:"N business days before/after",modeB:"Business-day count between two dates",
+  nLabel:"Business days (negative = before)",
+  modeAHint:"Entering 0 keeps the original date unchanged.",
+  modeBHint:"If the start date is after the end date, the count is negative, matching Excel's NETWORKDAYS function. Both ends count as a business day.",
+  satLabel:"Include Saturday as a business day (for companies open Saturdays; by default Sat/Sun/holidays are all excluded)",
+  holidayTaLabel:"Custom holidays (optional, one date per line — company closures etc.)",
+  workdayTaLabel:"Custom workdays (optional, one date per line — treat as a business day even if a holiday or weekend)",
+  dropzoneText:"Drag and drop a CSV file with a date column here, or click to choose one",
+  dropzoneHint:"Works with CSV and TSV files. Everything happens on this device.",
+  fileLabel:"File",
+  encSelectLabel:"Choose encoding manually (if auto-detect looks wrong)",
+  headerLabel:"Treat the first row as a header (excluded, used as column labels)",
+  warnReplace:"Some characters could not be decoded (shown as �). Try a different encoding above.",
+  warnUnknown:"Could not auto-detect the encoding. Showing it as UTF-8 — please choose the correct encoding manually.",
+  dateColHeadingA:"Date column",startColHeading:"Start-date column",endColHeading:"End-date column",
+  colHint:"Defaults to the column auto-detected from its values. Change it if that's wrong.",
+  colSampleLabel:"e.g. ",colMatchLabel:"of ",colMatchLabel2:" recognized as a date",
+  colName:"Column",colNoneOpt:"(choose a column)",
+  previewHeading:"Preview",previewNote:"Showing only the first part of the file (the downloaded file covers every row).",
+  previewNote2:"Green cells are the new column. Orange rows couldn't be recognized as a date.",
+  previewCountSuffix:"of",
+  noData:"Nothing to preview yet.",
+  resultColLabelA:"Calculated date",resultColLabelB:"Business days",
+  summaryOk:" row(s) calculated.",summaryErr:" row(s) left blank (date not recognized).",
+  bomLabel:"Save as UTF-8 with BOM (recommended — avoids mojibake in Excel)",
+  downloadBtn:"Add column and download CSV",
+  holidayWarnMsg:" line(s) could not be read as a date (ignored).",
+  workdayWarnMsg:" line(s) could not be read as a date (ignored).",
+  feedback:"Feedback",privacy:"Nothing you upload is sent to a server — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ============ state ============ */
+var state={bytes:null,name:"",text:"",rows:[],cols:0,hasHeader:true,mode:"a",dateColA:-1,startCol:-1,endCol:-1,colDetect:null};
+
+function dataRows(){ return state.hasHeader ? state.rows.slice(1) : state.rows.slice(); }
+function escTrunc(s){ s=String(s); var t=s.length>60?s.slice(0,60)+"…":s; return esc(t); }
+function columnLabel(c){
+  if(state.hasHeader && state.rows[0] && state.rows[0][c]!==undefined && state.rows[0][c]!=="") return state.rows[0][c];
+  return T[lang].colName+" "+(c+1);
+}
+function sampleForColumn(c){
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){ var v=rows[r][c]; if(v!==undefined&&String(v).trim()!=="") return String(v).trim(); }
+  return "";
+}
+function scoreColumns(){
+  var rows=dataRows(),out=[];
+  for(var c=0;c<state.cols;c++){
+    var nonEmpty=0,shapedHit=0,anyHit=0;
+    for(var r=0;r<rows.length;r++){
+      var v=rows[r][c];
+      if(v===undefined||String(v).trim()==="") continue;
+      nonEmpty++;
+      var sres=parseDateShaped(v);
+      if(sres&&sres.valid){ shapedHit++; anyHit++; continue; }
+      var fres=parseDateCell(v);
+      if(fres&&fres.valid) anyHit++;
+    }
+    var shapedScore=nonEmpty?shapedHit/nonEmpty:0, anyScore=nonEmpty?anyHit/nonEmpty:0;
+    out.push({nonEmpty:nonEmpty,hit:anyHit,shapedScore:shapedScore,anyScore:anyScore});
+  }
+  return out;
+}
+/* Returns column indices ranked best-first by date-shaped score (falling
+   back to any-match score when no column has enough shaped matches). */
+function rankedDateColumns(perCol){
+  var ranked=perCol.map(function(s,i){return {i:i,s:s}}).filter(function(x){return x.s.nonEmpty>=1 && (x.s.shapedScore>=0.5||x.s.anyScore>=0.5)});
+  ranked.sort(function(a,b){
+    var as=a.s.shapedScore>=0.5?a.s.shapedScore+1:a.s.anyScore, bs=b.s.shapedScore>=0.5?b.s.shapedScore+1:b.s.anyScore;
+    return bs-as;
+  });
+  return ranked.map(function(x){return x.i});
+}
+
+function renderColSelect(boxId,selectId,current,otherExclude){
+  var box=$(boxId);
+  var t=T[lang];
+  var h="<div class='colCard'><select id='"+selectId+"'>";
+  h+="<option value='-1'"+(current===-1?" selected":"")+">"+esc(t.colNoneOpt)+"</option>";
+  for(var c=0;c<state.cols;c++){
+    if(otherExclude!==undefined && c===otherExclude) continue;
+    h+="<option value='"+c+"'"+(current===c?" selected":"")+">"+esc(columnLabel(c))+"</option>";
+  }
+  h+="</select>";
+  if(current>=0){
+    var det=state.colDetect[current];
+    var sampleTxt=sampleForColumn(current);
+    var noteStr=sampleTxt?(t.colSampleLabel+escTrunc(sampleTxt)):"";
+    if(det&&det.nonEmpty) noteStr+=(noteStr?" / ":"")+det.hit+t.colMatchLabel+det.nonEmpty+t.colMatchLabel2;
+    h+="<span class='cSample'>"+noteStr+"</span>";
+  }
+  h+="</div>";
+  box.innerHTML=h;
+}
+function renderColumns(){
+  if(state.mode==="a"){
+    renderColSelect("dateColListBoxA","dateColSelectA",state.dateColA);
+    $("dateColSelectA").addEventListener("change",function(){ state.dateColA=parseInt(this.value,10); renderColumns(); renderPreview(); });
+  } else {
+    renderColSelect("startColListBox","startColSelect",state.startCol);
+    renderColSelect("endColListBox","endColSelect",state.endCol);
+    $("startColSelect").addEventListener("change",function(){ state.startCol=parseInt(this.value,10); renderColumns(); renderPreview(); });
+    $("endColSelect").addEventListener("change",function(){ state.endCol=parseInt(this.value,10); renderColumns(); renderPreview(); });
+  }
+}
+
+function currentOpts(){
+  var hw=parseDateListTextarea($("holidayTa").value);
+  var ww=parseDateListTextarea($("workdayTa").value);
+  var t=T[lang];
+  $("holidayWarn").textContent=hw.bad?("「独自の休業日」："+hw.bad+(lang==="ja"?t.holidayWarnMsg:t.holidayWarnMsg)):"";
+  $("workdayWarn").textContent=ww.bad?("「独自の営業日」："+ww.bad+(lang==="ja"?t.workdayWarnMsg:t.workdayWarnMsg)):"";
+  return {satBusiness:$("satCheck").checked,holidaySet:hw.set,workdaySet:ww.set};
+}
+
+function computeRow(row,opts){
+  if(state.mode==="a"){
+    if(state.dateColA<0) return {err:true};
+    var res=parseDateCell(row[state.dateColA]);
+    if(!res||res.error) return {err:true};
+    var n=parseInt($("nInput").value,10);
+    if(isNaN(n)) return {err:true};
+    var out=workdayAfter(res.y,res.m,res.d,n,opts);
+    if(!out) return {err:true};
+    return {err:false,text:out.y+"-"+pad2(out.m)+"-"+pad2(out.d)};
+  } else {
+    if(state.startCol<0||state.endCol<0) return {err:true};
+    var r1=parseDateCell(row[state.startCol]), r2=parseDateCell(row[state.endCol]);
+    if(!r1||r1.error||!r2||r2.error) return {err:true};
+    var n2=networkDaysBetween(r1.y,r1.m,r1.d,r2.y,r2.m,r2.d,opts);
+    return {err:false,text:String(n2)};
+  }
+}
+
+function renderPreview(){
+  var t=T[lang];
+  var box=$("previewBox");
+  var ready = state.mode==="a" ? state.dateColA>=0 : (state.startCol>=0 && state.endCol>=0);
+  if(!state.rows.length || !ready){ box.innerHTML="<p class='hint'>"+esc(t.noData)+"</p>"; $("summaryLine").textContent=""; $("previewCount").textContent=""; return; }
+  var opts=currentOpts();
+  var maxRows=15;
+  var startRow=state.hasHeader?1:0;
+  var allRows=dataRows();
+  var shown=state.rows.slice(startRow,startRow+maxRows);
+  var maxCols=Math.min(6,state.cols);
+  var resultLabel = state.mode==="a" ? t.resultColLabelA : t.resultColLabelB;
+  var h="<div class='scroll'><table><thead><tr>";
+  for(var c=0;c<maxCols;c++) h+="<th>"+esc(columnLabel(c))+"</th>";
+  h+="<th class='newCol'>"+esc(resultLabel)+"</th>";
+  h+="</tr></thead><tbody>";
+  var okCount=0,errCount=0;
+  for(var r=0;r<allRows.length;r++){
+    var res=computeRow(allRows[r],opts);
+    if(res.err) errCount++; else okCount++;
+    if(r<shown.length){
+      h+="<tr>";
+      for(var c2=0;c2<maxCols;c2++){ var ov=shown[r][c2]; h+="<td>"+(ov===undefined?"":escTrunc(ov))+"</td>"; }
+      h+="<td class='"+(res.err?"hasErr":"newCol")+"'>"+(res.err?"—":esc(res.text))+"</td>";
+      h+="</tr>";
+    }
+  }
+  h+="</tbody></table></div>";
+  if(allRows.length>maxRows||state.cols>maxCols) h+="<p class='hint'>"+esc(t.previewNote)+"</p>";
+  box.innerHTML=h;
+  $("previewCount").textContent=allRows.length?("（"+allRows.length+(lang==="ja"?"行":" rows")+"）"):"";
+  $("summaryLine").innerHTML="<b>"+okCount+"</b>"+esc(t.summaryOk)+(errCount?("　<b>"+errCount+"</b>"+esc(t.summaryErr)):"");
+}
+
+function loadRows(){
+  state.rows=parseCSV(state.text);
+  state.cols=0;
+  for(var i=0;i<state.rows.length;i++) state.cols=Math.max(state.cols,state.rows[i].length);
+  var has=state.rows.length>0;
+  $("colWrapA").style.display=(has&&state.mode==="a")?"":"none";
+  $("colWrapB").style.display=(has&&state.mode==="b")?"":"none";
+  $("previewWrap").style.display=has?"":"none";
+  if(has){
+    var perCol=scoreColumns();
+    state.colDetect=perCol;
+    var ranked=rankedDateColumns(perCol);
+    state.dateColA=ranked.length?ranked[0]:-1;
+    state.startCol=ranked.length?ranked[0]:-1;
+    state.endCol=ranked.length>1?ranked[1]:(ranked.length?ranked[0]:-1);
+    renderColumns();
+    renderPreview();
+  }
+}
+function applyEncoding(enc,forcedFallback){
+  var bytes=state.bytes;
+  var t=tryDecode(bytes,enc),warn="";
+  if(t===null){ t=new TextDecoder(enc,{fatal:false}).decode(bytes); warn=T[lang].warnReplace; }
+  else if(forcedFallback){ warn=T[lang].warnUnknown; }
+  state.text=t;
+  $("warnBox").textContent=warn;
+  loadRows();
+}
+function handleFile(file){
+  state.name=file.name;
+  file.arrayBuffer().then(function(buf){
+    state.bytes=new Uint8Array(buf);
+    var d=detectEncoding(state.bytes);
+    $("encSelect").value=d.enc;
+    $("encCard").style.display="";
+    var bom=hasBOM(state.bytes);
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(bom?", BOM":"")+")";
+    applyEncoding(d.enc,!d.ok);
+  }).catch(function(){ $("fileInfo").textContent=T[lang].warnUnknown; });
+}
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; if(f)handleFile(f); });
+$("encSelect").addEventListener("change",function(){ if(state.bytes) applyEncoding(this.value,false); });
+$("headerCheck").addEventListener("change",function(){ state.hasHeader=this.checked; loadRows(); });
+$("nInput").addEventListener("input",function(){ if(state.rows.length) renderPreview(); });
+$("satCheck").addEventListener("change",function(){ if(state.rows.length) renderPreview(); });
+$("holidayTa").addEventListener("input",function(){ if(state.rows.length) renderPreview(); });
+$("workdayTa").addEventListener("input",function(){ if(state.rows.length) renderPreview(); });
+
+$("downloadBtn").addEventListener("click",function(){
+  var ready = state.mode==="a" ? state.dateColA>=0 : (state.startCol>=0 && state.endCol>=0);
+  if(!state.rows.length||!ready) return;
+  var t=T[lang];
+  var opts=currentOpts();
+  var resultLabel = state.mode==="a" ? t.resultColLabelA : t.resultColLabelB;
+  var out=[];
+  if(state.hasHeader && state.rows.length){
+    var head=state.rows[0].slice();
+    head.push(resultLabel);
+    out.push(head);
+  }
+  var rows=dataRows();
+  for(var r=0;r<rows.length;r++){
+    var row=rows[r].slice();
+    var res=computeRow(rows[r],opts);
+    row.push(res.err?"":res.text);
+    out.push(row);
+  }
+  var csvText=serializeCSV(out);
+  var addBom=$("bomCheck").checked;
+  var encoded=new TextEncoder().encode(csvText);
+  var bytes;
+  if(addBom){ bytes=new Uint8Array(encoded.length+3); bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3); }
+  else bytes=encoded;
+  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
+  var m=/\.[^.]+$/.exec(state.name);
+  var ext=m?m[0]:".csv";
+  var base=state.name.replace(/\.[^.]+$/,"")||"file";
+  var outName=base+"_eigyobi"+ext;
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=outName;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+/* ============ mode tabs ============ */
+var modeTabBtns=document.querySelectorAll(".modeTabs button");
+for(var mi=0;mi<modeTabBtns.length;mi++){
+  modeTabBtns[mi].addEventListener("click",function(){
+    var mode=this.getAttribute("data-mode");
+    state.mode=mode;
+    for(var k=0;k<modeTabBtns.length;k++) modeTabBtns[k].setAttribute("aria-pressed",modeTabBtns[k].getAttribute("data-mode")===mode?"true":"false");
+    $("modeAParams").style.display=mode==="a"?"":"none";
+    $("modeAHint").style.display=mode==="a"?"":"none";
+    $("modeBHint").style.display=mode==="b"?"":"none";
+    $("colWrapA").style.display=(state.rows.length&&mode==="a")?"":"none";
+    $("colWrapB").style.display=(state.rows.length&&mode==="b")?"":"none";
+    if(state.rows.length){ renderColumns(); renderPreview(); }
+  });
+}
+
+/* ============ lang switch ============ */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  if(state.bytes){
+    $("fileInfo").textContent=T[lang].fileLabel+": "+state.name+" ("+state.bytes.length+" bytes"+(hasBOM(state.bytes)?", BOM":"")+")";
+  }
+  if(state.rows.length){ renderColumns(); renderPreview(); }
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var li=0;li<langBtns.length;li++)langBtns[li].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
