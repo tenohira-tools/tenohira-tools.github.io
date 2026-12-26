@@ -681,9 +681,22 @@ function loadRows(){
     var perCol=scoreColumns();
     state.colDetect=perCol;
     var ranked=rankedDateColumns(perCol);
-    state.dateColA=ranked.length?ranked[0]:-1;
-    state.startCol=ranked.length?ranked[0]:-1;
-    state.endCol=ranked.length>1?ranked[1]:(ranked.length?ranked[0]:-1);
+    /* Prefer header names (受付日→開始, 完了日/期限→終了) over parse rate;
+       without a name hint, the left column of the top two is the start. */
+    var hdr=function(c){return state.hasHeader&&state.rows[0]?String(state.rows[0][c]||""):"";};
+    var START_RE=/開始|受付|起算|着手|発注|申請|依頼|入社|購入|請求|発行|基準|start|from|begin|order|receiv|issue/i;
+    var END_RE=/終了|完了|締切|締め切り|期限|期日|納期|納品|支払|満了|end|due|deadline|until|finish|complet/i;
+    var pick=function(re,exclude){for(var k=0;k<ranked.length;k++){var c=ranked[k];if(c!==exclude&&re.test(hdr(c))&&!(re===START_RE&&END_RE.test(hdr(c)))) return c;}return -1;};
+    var sc=pick(START_RE,-1), ec=pick(END_RE,sc);
+    if(ranked.length>1){
+      var top=[ranked[0],ranked[1]].sort(function(a,b){return a-b});
+      if(sc<0&&ec<0){sc=top[0];ec=top[1];}
+      else if(sc<0){sc=ranked[0]!==ec?ranked[0]:ranked[1];}
+      else if(ec<0){ec=ranked[0]!==sc?ranked[0]:ranked[1];}
+    }else if(ranked.length===1){ if(sc<0) sc=ranked[0]; if(ec<0) ec=ranked[0]; }
+    state.dateColA=sc;
+    state.startCol=sc;
+    state.endCol=ec;
     renderColumns();
     renderPreview();
   }
