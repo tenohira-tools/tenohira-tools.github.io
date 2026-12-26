@@ -20,6 +20,9 @@ h1{font-size:1.45rem;line-height:1.4;margin:0}
 .lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
 h2{font-size:1.1rem;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -123,16 +126,20 @@ button.btn:hover{border-color:var(--accent)}
     <label for="chartBase" data-i="chartBaseLabel">基準日</label>
     <input type="date" id="chartBase" min="1920-01-01" max="2200-12-31">
     <button type="button" class="btn" id="chartTodayBtn" data-i="chartTodayBtn">今日</button>
+    <div class="seg" role="group" id="basisGroup" aria-label="節目の判定基準">
+      <button type="button" data-basis="man" aria-pressed="true" data-i="basisMan">満年齢で判定</button>
+      <button type="button" data-basis="kazoe" aria-pressed="false" data-i="basisKazoe">数え年で判定</button>
+    </div>
     <button type="button" class="btn" id="chartPrintBtn" data-i="chartPrintBtn">A4で印刷する</button>
   </div>
   <p class="hint" style="margin:8px 0 8px" id="chartCaption"></p>
   <div class="scroll">
     <table>
-      <thead><tr><th data-i="c_birthyear">生まれ年（西暦）</th><th data-i="c_wareki">和暦</th><th data-i="c_eto">干支</th><th data-i="c_after">誕生日後</th><th data-i="c_before">誕生日前</th><th data-i="c_milestone">節目</th></tr></thead>
+      <thead><tr><th data-i="c_birthyear">生まれ年（西暦）</th><th data-i="c_wareki">和暦</th><th data-i="c_eto">干支</th><th data-i="c_after">誕生日後</th><th data-i="c_before">誕生日前</th><th data-i="c_kazoe">数え年</th><th data-i="c_milestone">節目</th></tr></thead>
       <tbody id="chartBody"></tbody>
     </table>
   </div>
-  <p class="hint" data-i="chartMilestoneHint">赤字は還暦・古希・喜寿など、誕生日後の満年齢が日本の節目にあたることを示します。</p>
+  <p class="hint" data-i="chartMilestoneHint">赤字は、選んだ基準（既定は満年齢・誕生日後）で還暦・古希・喜寿などの日本の節目にあたることを示します。「数え年で判定」に切り替えると、正月に一斉に1つ加わる数え年を基準に節目を表示します。</p>
   <p class="hint" data-i="chartPrintHint">「A4で印刷する」は、この表を2列に分けてA4用紙1枚に収まる印刷用レイアウトで表示します（ブラウザの印刷機能を使用。入力内容は送信されません）。</p>
 </section>
 
@@ -157,7 +164,9 @@ button.btn:hover{border-color:var(--accent)}
     <h3>Q. 年齢早見表をA4用紙で印刷できますか？</h3>
     <p>A. できます。表の下にある「A4で印刷する」ボタンを押すと、表を2列に分けてA4用紙1枚に収まるレイアウトでブラウザの印刷プレビューが開き、他の入力欄などは印刷されません。今日以外の日付を基準にしたい場合は、先に「基準日」を変更してください（施設や書類に添える早見表を特定の日付で作りたいときに使えます）。</p>
     <h3>Q. 「節目」の列は何を表示していますか？</h3>
-    <p>A. 誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します（数え年ではなく満年齢での判定です。地域や家によって数え年で祝う場合もあるため、正式な祝い方は各家庭の慣習に従ってください）。それ以外の行は空欄です。</p>
+    <p>A. 既定では、誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します。表の上にある「数え年で判定」ボタンに切り替えると、数え年（表の「数え年」列）がこれらの年齢にあたる行を代わりに赤字表示します。地域や家によって祝い方が異なるため、どちらの基準で表示するかを選べるようにしています。それ以外の行は空欄です。</p>
+    <h3>Q. 「数え年」の列はどう計算していますか？</h3>
+    <p>A. 数え年は生まれた年を1歳とし、誕生日ではなく元日（1月1日）に全員が1歳ずつ加わる数え方です。この表では「基準日の年 − 生まれ年 + 1」で計算しており、基準日が1月1日より前でも後でも、その年の数え年は変わりません（誕生日の前後で変わる満年齢とは異なります）。</p>
     <h3>Q. 年が明けたら2028年（令和10年）の早見表に自動で変わりますか？</h3>
     <p>A. はい。年齢早見表の基準日は常にページを開いた日（今日）が初期値のため、年が変わると自動的にその年の早見表になります（2027年〈令和9年〉が終われば次は自動的に2028年〈令和10年〉基準に）。過去や未来の特定の年で見たい場合は、「基準日」を変更してください。</p>
   </div>
@@ -181,7 +190,9 @@ button.btn:hover{border-color:var(--accent)}
     <h3>Q. Can I print the age chart on A4 paper?</h3>
     <p>A. Yes. "Print (A4)" below the chart opens your browser's print dialog with a layout built for this: the table is split into two columns side by side so the whole chart fits on a single A4 sheet, with everything else on the page hidden. Change "As of" first if you want a chart dated to a specific day rather than today — printed forms often need an effective date.</p>
     <h3>Q. What does the "Milestone" column show?</h3>
-    <p>A. It names the traditional Japanese longevity milestone — kanreki (60), koki (70), kiju (77), sanju (80), beiju (88), sotsuju (90), hakuju (99) or hyakuju (100) — for any row where the age turned after that year's birthday matches. Based on the actual age (not the traditional kazoedoshi count); customs for celebrating these vary by family and region, so follow your own.</p>
+    <p>A. By default, it names the traditional Japanese longevity milestone — kanreki (60), koki (70), kiju (77), sanju (80), beiju (88), sotsuju (90), hakuju (99) or hyakuju (100) — for any row where the age turned after that year's birthday matches. Switch the "By kazoedoshi" button above the table to mark milestones by the kazoedoshi (traditional count) column instead, since customs for celebrating these vary by family and region.</p>
+    <h3>Q. How is the "Kazoedoshi" column calculated?</h3>
+    <p>A. Kazoedoshi counts the birth year as age 1 and adds one to everyone on New Year's Day (January 1), not on each person's birthday. This chart computes it as "as-of year − birth year + 1", so it does not change depending on whether the as-of date falls before or after January 1 — unlike the regular age, which changes at the birthday.</p>
     <h3>Q. Does the chart switch to the new year automatically once it arrives?</h3>
     <p>A. Yes. "As of" under the age chart defaults to today whenever you open the page, so the chart is always based on the current year once it changes (for example, Reiwa 9 / 2027 rolls over to Reiwa 10 / 2028). Change "As of" if you want the chart for a specific past or future date instead.</p>
   </div>
@@ -228,7 +239,8 @@ button.btn:hover{border-color:var(--accent)}
     {"@type":"Question","name":"明治5年より前の日付も正確に変換できますか？","acceptedAnswer":{"@type":"Answer","text":"1872年（明治5年）以前は日本では旧暦が使われていたため、それ以前の月日の換算は目安としてご利用ください。"}},
     {"@type":"Question","name":"入力した内容はどこかに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"されません。入力内容はこの端末のブラウザの中だけで処理され、外部のサーバーに送信されることはありません（このページの閲覧数だけ、Cookieなし・個人を特定しない方法で計測しています）。"}},
     {"@type":"Question","name":"年齢早見表をA4用紙で印刷できますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「A4で印刷する」ボタンで、表を2列に分けてA4用紙1枚に収まるレイアウトの印刷プレビューが開きます。基準日を変えれば、今日以外の日付時点の早見表も印刷できます。"}},
-    {"@type":"Question","name":"「節目」の列は何を表示していますか？","acceptedAnswer":{"@type":"Answer","text":"誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します。満年齢での判定のため、数え年で祝う慣習の場合は各家庭の慣習に従ってください。"}},
+    {"@type":"Question","name":"「節目」の列は何を表示していますか？","acceptedAnswer":{"@type":"Answer","text":"既定では誕生日後の満年齢が60歳（還暦）・70歳（古希）・77歳（喜寿）・80歳（傘寿）・88歳（米寿）・90歳（卒寿）・99歳（白寿）・100歳（百寿）にあたる行に、その名前を赤字で表示します。「数え年で判定」ボタンに切り替えると、数え年がこれらの年齢にあたる行を代わりに表示します。"}},
+    {"@type":"Question","name":"「数え年」の列はどう計算していますか？","acceptedAnswer":{"@type":"Answer","text":"数え年は生まれた年を1歳とし、元日（1月1日）に全員が1歳加わる数え方です。この表では「基準日の年－生まれ年＋1」で計算しており、誕生日の前後で変わる満年齢とは異なり、基準日が年内のどの日でも値は変わりません。"}},
     {"@type":"Question","name":"年が明けたら2028年（令和10年）の早見表に自動で変わりますか？","acceptedAnswer":{"@type":"Answer","text":"はい。年齢早見表の基準日は常にページを開いた日（今日）が初期値のため、年が変わると自動的にその年の早見表になります（2027年〈令和9年〉の次は2028年〈令和10年〉基準に自動で切り替わります）。過去や未来の特定の年で見たい場合は「基準日」を変更してください。"}}
   ]
 }
@@ -253,9 +265,9 @@ var T={
   age_hint:"基準日は今日が初期値です。書類の「◯年◯月◯日現在」に合わせて変えられます。",
   h_school:"入学・卒業年（履歴書の学歴欄用・順調に進学した場合）",c_event:"項目",c_ad:"西暦",c_wareki:"和暦",
   school_hint:"4月2日〜翌年4月1日生まれが同じ学年です。浪人・留年・海外の学校などは含みません。",
-  h_chart:"年齢早見表",c_birthyear:"生まれ年（西暦）",c_eto:"干支",c_after:"誕生日後",c_before:"誕生日前",c_milestone:"節目",
-  chartBaseLabel:"基準日",chartTodayBtn:"今日",chartPrintBtn:"A4で印刷する",
-  chartMilestoneHint:"赤字は還暦・古希・喜寿など、誕生日後の満年齢が日本の節目にあたることを示します。",
+  h_chart:"年齢早見表",c_birthyear:"生まれ年（西暦）",c_eto:"干支",c_after:"誕生日後",c_before:"誕生日前",c_kazoe:"数え年",c_milestone:"節目",
+  chartBaseLabel:"基準日",chartTodayBtn:"今日",chartPrintBtn:"A4で印刷する",basisMan:"満年齢で判定",basisKazoe:"数え年で判定",
+  chartMilestoneHint:"赤字は、選んだ基準（既定は満年齢・誕生日後）で還暦・古希・喜寿などの日本の節目にあたることを示します。「数え年で判定」に切り替えると、正月に一斉に1つ加わる数え年を基準に節目を表示します。",
   chartPrintHint:"「A4で印刷する」は、この表を2列に分けてA4用紙1枚に収まる印刷用レイアウトで表示します（ブラウザの印刷機能を使用。入力内容は送信されません）。",
   feedback:"フィードバックはこちら",privacy:"このページは入力内容を送信・保存しません。"},
  en:{title:"Japanese Era (Wareki) ⇄ Western Year & Age Chart",sub:"Convert between Reiwa, Heisei, Showa, Taisho, Meiji and Western years; get age, zodiac and Japanese school years. Nothing you enter leaves your browser.",
@@ -263,9 +275,9 @@ var T={
   age_hint:"“As of” defaults to today. Change it to match the date printed on a form.",
   h_school:"School entry / graduation years in Japan (no gaps or repeats)",c_event:"Stage",c_ad:"Year",c_wareki:"Japanese era",
   school_hint:"In Japan, children born April 2 – April 1 of the next year share a school year. Assumes no gap years.",
-  h_chart:"Age chart",c_birthyear:"Birth year",c_eto:"Zodiac",c_after:"After birthday",c_before:"Before birthday",c_milestone:"Milestone",
-  chartBaseLabel:"As of",chartTodayBtn:"Today",chartPrintBtn:"Print (A4)",
-  chartMilestoneHint:"Text shown in red marks a traditional Japanese longevity milestone (kanreki, koki, kiju, and so on) for the age turned after that year's birthday.",
+  h_chart:"Age chart",c_birthyear:"Birth year",c_eto:"Zodiac",c_after:"After birthday",c_before:"Before birthday",c_kazoe:"Kazoedoshi",c_milestone:"Milestone",
+  chartBaseLabel:"As of",chartTodayBtn:"Today",chartPrintBtn:"Print (A4)",basisMan:"By age",basisKazoe:"By kazoedoshi",
+  chartMilestoneHint:"Text shown in red marks a traditional Japanese longevity milestone (kanreki, koki, kiju, and so on), by default using the age turned after that year's birthday. Switch to \"By kazoedoshi\" to mark milestones using the kazoedoshi (traditional count) column instead, which advances for everyone on New Year's Day.",
   chartPrintHint:"\"Print (A4)\" shows this table split into two side-by-side columns, sized to fit one A4 sheet (uses your browser's print dialog; nothing is sent anywhere).",
   feedback:"Feedback",privacy:"This page does not send or store anything you enter."}
 };
@@ -377,18 +389,20 @@ function getChartBase(){
 }
 function fmtFullDate(t){return lang==="ja"?t.y+"年"+t.m+"月"+t.d+"日":t.y+"-"+pad(t.m)+"-"+pad(t.d)}
 function chartHeadRow(){
-  var hs=lang==="ja"?["生まれ年（西暦）","和暦","干支","誕生日後","誕生日前","節目"]:["Birth year","Era","Zodiac","After","Before","Milestone"];
+  var hs=lang==="ja"?["生まれ年（西暦）","和暦","干支","誕生日後","誕生日前","数え年","節目"]:["Birth year","Era","Zodiac","After","Before","Kazoedoshi","Milestone"];
   var h="<tr>";for(var i=0;i<hs.length;i++)h+="<th>"+hs[i]+"</th>";return h+"</tr>";
 }
+var chartBasis="man";
 function renderChart(){
   var t=getChartBase(),rows=[];
-  var cap=lang==="ja"?fmtFullDate(t)+"時点の年齢（"+t.y+"年の誕生日を迎えた後／迎える前）":"Ages as of "+fmtFullDate(t)+" (after / before the "+t.y+" birthday)";
+  var basisLabel=chartBasis==="kazoe"?(lang==="ja"?"数え年":"kazoedoshi"):(lang==="ja"?"満年齢":"age");
+  var cap=lang==="ja"?fmtFullDate(t)+"時点の年齢（"+t.y+"年の誕生日を迎えた後／迎える前、節目は"+basisLabel+"基準）":"Ages as of "+fmtFullDate(t)+" (after / before the "+t.y+" birthday; milestones by "+basisLabel+")";
   $("chartCaption").textContent=cap;
   for(var y=t.y;y>=1920;y--){
     var idx=erasInYear(y),w=[];for(var j=0;j<idx.length;j++)w.push(yearStr(idx[j],y));
-    var aft=t.y-y,bef=aft-1;
-    var ms=MILESTONES[aft],msStr=ms?ms[lang]:"";
-    rows.push("<tr"+(y===t.y?" class='now'":"")+"><td class='num'>"+y+"</td><td>"+esc(w.join(lang==="ja"?"・":" / "))+"</td><td>"+esc(eto(y))+"</td><td class='num'>"+aft+(lang==="ja"?"歳":"")+"</td><td class='num'>"+(bef<0?"—":bef+(lang==="ja"?"歳":""))+"</td><td class='"+(ms?"milestone":"")+"'>"+esc(msStr)+"</td></tr>");
+    var aft=t.y-y,bef=aft-1,kazoe=aft+1;
+    var ms=MILESTONES[chartBasis==="kazoe"?kazoe:aft],msStr=ms?ms[lang]:"";
+    rows.push("<tr"+(y===t.y?" class='now'":"")+"><td class='num'>"+y+"</td><td>"+esc(w.join(lang==="ja"?"・":" / "))+"</td><td>"+esc(eto(y))+"</td><td class='num'>"+aft+(lang==="ja"?"歳":"")+"</td><td class='num'>"+(bef<0?"—":bef+(lang==="ja"?"歳":""))+"</td><td class='num'>"+kazoe+(lang==="ja"?"歳":"")+"</td><td class='"+(ms?"milestone":"")+"'>"+esc(msStr)+"</td></tr>");
   }
   $("chartBody").innerHTML=rows.join("");
   var headHtml=chartHeadRow();
@@ -420,6 +434,13 @@ $("base").addEventListener("input",renderAge);
 $("chartBase").addEventListener("input",renderChart);
 $("chartTodayBtn").addEventListener("click",function(){var n=todayObj();$("chartBase").value=n.y+"-"+pad(n.m)+"-"+pad(n.d);renderChart()});
 $("chartPrintBtn").addEventListener("click",function(){window.print()});
+var basisBtns=document.querySelectorAll("#basisGroup button");
+for(var bi=0;bi<basisBtns.length;bi++)basisBtns[bi].addEventListener("click",function(){
+  chartBasis=this.getAttribute("data-basis");
+  var gb=document.querySelectorAll("#basisGroup button");
+  for(var k=0;k<gb.length;k++)gb[k].setAttribute("aria-pressed",gb[k]===this?"true":"false");
+  renderChart();
+});
 var bs=document.querySelectorAll(".lang button");
 for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
 applyLang();
