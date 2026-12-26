@@ -32,6 +32,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [Wordの変更履歴を一覧抽出してExcelで確認：作成者別・日付別に集計](https://tenohira-tools.github.io/docx-rireki/)
 - [Word 変更履歴を一括承諾／すべて反映：複数ファイルの校閲をまとめて確定・元に戻す](https://tenohira-tools.github.io/docx-shodaku/)
 - [Wordの変更履歴を「挿入は承諾・削除は却下」など種類ごとに選んで一括処理（複数ファイル対応）](https://tenohira-tools.github.io/docx-shurui-shodaku/)
+- [Wordの未使用スタイルを一覧化・一括削除：増えすぎたスタイルの整理](https://tenohira-tools.github.io/docx-style/)
 - [CSVの日付一覧から一括で営業日計算（日本の祝日・振替休日を自動考慮）](https://tenohira-tools.github.io/eigyobi-ikkatsu/)
 - [エクセルが重い・保存できない・エラーが出るときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/excel-trouble/)
 - [CSV・Excelの日付が45123や20240102になった時の一括修正ツール](https://tenohira-tools.github.io/hizuke-modosu/)
