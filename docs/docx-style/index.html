@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Wordの未使用スタイルを一覧化・一括削除：増えすぎたスタイルの整理 | てのひらツール</title>
+<meta name="description" content="コピペを繰り返したWord文書はスタイルがどんどん増え、Word標準には未使用スタイルを一覧化してまとめて削除する機能がなく、VBAマクロを書く以外に一括削除する方法がありません。複数のWord(.docx)ファイルを読み込み、文書内のどこからも参照されていないカスタムスタイルだけを一覧表示し、チェックで選んで一括削除したファイルを書き出せます。他のスタイルが基準（基準にするスタイル）や次の段落スタイルとして必要としているスタイルは自動的に除外するため、見た目は変わりません。ファイルはサーバーに送らずブラウザの中だけで処理します。Word has no built-in way to list and bulk-delete unused styles that accumulate from repeated copy-pasting — only a VBA macro can. This tool loads multiple Word (.docx) files, lists only the custom styles that nothing in the document actually uses, and lets you check the ones to remove in bulk. Styles still needed as another style's base or next-paragraph style are automatically kept, so nothing visible changes. Entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/docx-style/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+label{font-size:.92rem}
+.fileCard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.fileCard .fTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}
+.fileCard .fName{font-weight:700;word-break:break-all}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.fmt{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.badge.type{color:var(--muted)}
+.detectBox{font-size:.9rem;margin:6px 0 10px}
+.detectBox .row{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0}
+.detectBox .k{color:var(--muted);min-width:11em}
+.detectBox .v{word-break:break-all}
+.detectBox .v.empty{color:var(--muted)}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:40px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:600;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.85rem}
+.okBox{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.errBox{border:1px solid var(--diff);background:var(--diff-bg);color:var(--diff);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0 0}
+.candToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 8px}
+.candGrid{display:grid;gap:6px;margin-bottom:10px}
+.candRow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.candRow label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.candRow .cName{font-weight:600;word-break:break-all}
+.candRow .cId{color:var(--muted);font-size:.82rem;word-break:break-all}
+.emptyNote{color:var(--muted);font-size:.9rem}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">Wordの未使用スタイルを一覧化・一括削除</h1>
+    <p class="sub" data-i="sub">コピペを繰り返したWord文書はスタイルがどんどん増えますが、Word標準には未使用スタイルを一覧化してまとめて削除する機能がなく、VBAマクロを書く以外に一括削除する方法がありません。複数のWord(.docx)ファイルを読み込み、文書内のどこからも参照されていないカスタムスタイルだけを一覧表示し、チェックで選んで一括削除したファイルを書き出せます。他のスタイルが基準（基準にするスタイル）・リンク先・次の段落スタイルとして必要としているスタイルは自動的に除外するため、見た目は変わりません。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p><strong data-i="dropzoneStrong">ここにWord(.docx)ファイルをドラッグ＆ドロップ</strong><span data-i="dropzoneRest">、またはクリックして選択</span></p>
+    <p class="hint" data-i="dropzoneHint">.docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".docx" multiple style="display:none">
+</section>
+
+<section class="card" id="listSec" style="display:none">
+  <h2 data-i="listHeading">読み込んだファイル</h2>
+  <div id="fileList"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にWord(.docx)ファイルをドラッグ＆ドロップするか、クリックして選びます（複数ファイル可）。</li>
+      <li>ファイルごとに、定義されているスタイルの総数・カスタムスタイル数・未使用の候補が表示されます。候補の一覧でチェックを外せば、その候補は削除対象から外せます（初期状態は全てチェック済み）。</li>
+      <li>「選んだスタイルを削除して書き出す」ボタンを押すとダウンロードされます。元のファイルはそのまま残ります。</li>
+    </ol>
+    <h3>Q. Word自体に未使用スタイルを一括削除する機能はありますか？</h3>
+    <p>A. いいえ。スタイルギャラリーから「削除」を選んでも一覧から非表示になるだけで、スタイル自体は文書に残ります。本当に削除するには「スタイルの管理」ダイアログで1つずつ削除するか、VBAマクロを書く必要があります。Word for the webはVBAに対応していません。</p>
+    <h3>Q. 「未使用」はどうやって判定していますか？</h3>
+    <p>A. 本文・ヘッダー・フッター・脚注・文末脚注・コメント・リスト（段落番号）の定義の中から、そのスタイルIDを直接使っている箇所を探します。どこからも使われていないカスタムスタイル（w:customStyle="1"）だけを候補にします。Wordの既定スタイル（見出し・標準など）はそもそも削除候補にしません。</p>
+    <h3>Q. 他のスタイルの土台になっているスタイルは消えてしまいますか？</h3>
+    <p>A. いいえ。あるスタイルが本文で使われていれば、そのスタイルが基準にしている「基準にするスタイル」、対になる文字スタイル・段落スタイル（リンク）、次の段落に自動で切り替わる「次に続くスタイル」も連鎖的に「必要」と判断し、未使用の候補から除外します。これにより、見た目や挙動を変えずにスタイルだけを減らせます。</p>
+    <h3>Q. 一覧に見慣れない名前のスタイルが出てくるのはなぜですか？</h3>
+    <p>A. Wordが見出しや引用などの組み込みスタイルを使うたびに内部で自動生成する対になる文字スタイル（例：「見出し 1 (文字)」）が、実際には一度もその見出しが使われていない文書にそのまま残っていることがあります。これも使われていなければ安全に削除できますが、不安な場合はチェックを外して残しておけます。</p>
+    <h3>Q. 削除すると文書の見た目が変わりますか？</h3>
+    <p>A. 候補に挙がるのはチェック時点でどこからも使われていないスタイルだけなので、見た目が変わることはありません。本文・表・画像・ページ設定などスタイル定義以外の部分は一切変更しません。</p>
+    <h3>Q. 複数ファイルをまとめて処理できますか？</h3>
+    <p>A. はい。ファイルごとに未使用候補と選択状態は独立しています（スタイルIDが同じでもファイルが違えば別々に判定します）。ファイルごとに「書き出す」ボタンを押してください。</p>
+    <h3>Q. 元のファイルは変更されますか？</h3>
+    <p>A. いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は別の新しいファイルとしてダウンロードされます（ファイル名の末尾に「_スタイル整理」を付けます）。元のファイルを直接上書きすることはありません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析・書き換えが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Word(.docx)です。古い.doc形式や、パスワードで保護されたファイルは読み込めません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop Word (.docx) files into the box above, or click it to choose (multiple files are fine).</li>
+      <li>Each file shows how many styles are defined in total, how many are custom, and how many are unused candidates. Uncheck any candidate to keep it (everything starts checked).</li>
+      <li>Click "Delete selected &amp; build" on each file to download the result. Your original file is untouched.</li>
+    </ol>
+    <h3>Q. Does Word have a built-in way to bulk-delete unused styles?</h3>
+    <p>A. No. Choosing "Delete" from the style gallery only hides it from the gallery — the style itself stays in the document. Truly deleting it means removing styles one at a time in the "Manage Styles" dialog, or writing a VBA macro. Word for the web doesn't support VBA at all.</p>
+    <h3>Q. How is "unused" determined?</h3>
+    <p>A. The tool searches the document body, headers, footers, footnotes, endnotes, comments and the numbering (list) definitions for any direct reference to each style's ID. Only custom styles (w:customStyle="1") with no reference anywhere become candidates — Word's own built-in styles (Heading, Normal, etc.) are never candidates in the first place.</p>
+    <h3>Q. Will a style that other styles depend on get deleted too?</h3>
+    <p>A. No. If a style is used anywhere in the body, its base style, its linked paragraph/character counterpart, and its "style for following paragraph" are all transitively marked as needed and excluded from the candidate list — so removing styles never changes how the document looks or behaves.</p>
+    <h3>Q. Why do unfamiliar-looking style names show up in the list?</h3>
+    <p>A. Word automatically creates a paired character style whenever a built-in style like Heading is first used (e.g. "Heading 1 Char"), and that companion can remain in a document even if the heading itself was never actually applied. If it's genuinely unused, it's safe to remove — but you can always uncheck it to keep it if you're unsure.</p>
+    <h3>Q. Will deleting these change how the document looks?</h3>
+    <p>A. No. Candidates are, by definition, styles nothing currently references, so appearance never changes. Nothing outside the style definitions — text, tables, images, page setup — is touched.</p>
+    <h3>Q. Can I process multiple files at once?</h3>
+    <p>A. Yes. Each file's candidates and checkbox selections are independent (even if two files happen to share a style ID, they're evaluated separately). Click "build" per file.</p>
+    <h3>Q. Is my original file modified?</h3>
+    <p>A. No. The file you load is only ever held in your browser's memory; the result is downloaded as a new file ("_スタイル整理" appended to the name). Your original file is never overwritten.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read, analyzed and rewritten inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Word (.docx) only. The older .doc format and password-protected files are not supported.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../xlsx-style/">Excelのセルスタイルが多すぎる場合の書式クリーンアップ</a> — 同じ悩みのExcel版。「異なるセルの書式の数が多すぎます」エラーに。</li>
+      <li><a href="../docx-omoi/">「Wordファイルが重い」原因を診断：ファイル内訳チェッカー</a> — スタイル以外の容量の原因（画像・埋め込みフォント等）を調べたいときに。</li>
+      <li><a href="../docx-rireki/">Wordの変更履歴を日付順の一覧に・CSV書き出し</a> — 変更履歴（校閲）の整理をしたいときに。</li>
+      <li><a href="../docx-shodaku/">複数のWordファイルの変更履歴を一括で確定・元に戻す</a> — 変更履歴をまとめて確定したいときに。</li>
+      <li><a href="../office-trouble/">Word・PowerPointを社外に渡す前のチェックまとめ</a> — 症状から選べる案内ページ。この他のツールへのリンクも。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../xlsx-style/">Clean up Excel when there are too many cell styles</a> — The Excel version of the same problem.</li>
+      <li><a href="../docx-omoi/">Diagnose why a Word file is too heavy</a> — For size caused by images, embedded fonts, and similar — not styles.</li>
+      <li><a href="../docx-rireki/">List Word's tracked changes in date order, export CSV</a> — For cleaning up tracked changes instead.</li>
+      <li><a href="../docx-shodaku/">Accept — or revert — all tracked changes across multiple Word files at once</a></li>
+      <li><a href="../office-trouble/">Word/PowerPoint pre-share checklist</a> — A symptom-based directory linking to this and other tools.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Word自体に未使用スタイルを一括削除する機能はありますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。スタイルギャラリーから「削除」を選んでも一覧から非表示になるだけです。本当に削除するには1つずつ削除するか、VBAマクロが必要です。"}},
+    {"@type":"Question","name":"「未使用」はどうやって判定していますか？","acceptedAnswer":{"@type":"Answer","text":"本文・ヘッダー・フッター・脚注・コメント・リスト定義の中でスタイルIDが直接使われているかを調べ、どこからも使われていないカスタムスタイルだけを候補にします。"}},
+    {"@type":"Question","name":"他のスタイルの土台になっているスタイルは消えてしまいますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。基準にするスタイル・リンク先・次に続くスタイルは連鎖的に「必要」と判断し、候補から除外します。"}},
+    {"@type":"Question","name":"削除すると文書の見た目が変わりますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。候補はどこからも使われていないスタイルだけなので、見た目は変わりません。"}},
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。結果は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   ZIP read/write — same hand-rolled approach already shipped across
+   xlsx-merge/xlsx-style/docx-shodaku/docx-comment-kaiketsu (no external
+   libraries; only standard browser APIs: DecompressionStream/
+   CompressionStream/TextDecoder/TextEncoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   XML parsing — same approach as docx-comment/docx-comment-kaiketsu.
+   findTags walks balanced depth for a given tag name (handles nesting),
+   parseOpenTag reads its attributes. findTagsWithSpans additionally
+   records the byte range of each match, used only for removal.
+   ===================================================================== */
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=decodeXmlEntities(xml.slice(vs,i));
+    i++;
+  }
+}
+function findTags(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var innerEnd=-1, closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){innerEnd=sm.index;closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(innerEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd)});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+function findTagsWithSpans(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,start:tagStart,end:open.end}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(closeEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,start:tagStart,end:closeEnd});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+function attrVal(inner,tag){
+  if(!inner) return null;
+  var m=new RegExp("<"+tag+"\\b[^>]*?\\bw:val=\"([^\"]*)\"").exec(inner);
+  return m?decodeXmlEntities(m[1]):null;
+}
+
+/* =====================================================================
+   docx-style domain logic.
+   - Every <w:style> in word/styles.xml is a candidate for removal only
+     if it carries w:customStyle="1" (a style the user — or a template —
+     actually created, as opposed to Word's own built-ins like Normal or
+     Heading 1, which are never offered for deletion here).
+   - "Used" means its styleId appears as the w:val of a w:pStyle/w:rStyle/
+     w:tblStyle/w:numStyleLink/w:styleLink anywhere in the document body,
+     headers, footers, footnotes, endnotes, comments, or the numbering
+     (list) definitions.
+   - A style's w:default="1" styles (one per type) are always treated as
+     needed, since Word requires a default paragraph/character style to
+     exist.
+   - Closure: once a style is marked needed, its basedOn/link/next targets
+     are also marked needed (recursively), so removing unused styles never
+     breaks another style's inheritance chain or display.
+   ===================================================================== */
+var STYLE_PART_RE=/^word\/(document\.xml|header[0-9]*\.xml|footer[0-9]*\.xml|footnotes\.xml|endnotes\.xml|comments\.xml|numbering\.xml|glossary\/document\.xml)$/i;
+var TYPE_LABEL={ja:{paragraph:"段落",character:"文字",table:"表",numbering:"リスト"},en:{paragraph:"Paragraph",character:"Character",table:"Table",numbering:"List"}};
+
+function parseStylesXml(xml){
+  return findTags(xml,"w:style").map(function(t){
+    return {
+      id: t.attrs["w:styleId"]||"",
+      type: t.attrs["w:type"]||"paragraph",
+      isDefault: t.attrs["w:default"]==="1",
+      custom: t.attrs["w:customStyle"]==="1",
+      name: attrVal(t.inner,"w:name") || t.attrs["w:styleId"] || "",
+      basedOn: attrVal(t.inner,"w:basedOn"),
+      next: attrVal(t.inner,"w:next"),
+      link: attrVal(t.inner,"w:link")
+    };
+  }).filter(function(s){return s.id});
+}
+function collectStyleRefs(xmlParts){
+  var used={};
+  var re=/<w:(?:pStyle|rStyle|tblStyle|numStyleLink|styleLink)\b[^>]*?\bw:val="([^"]*)"/g;
+  xmlParts.forEach(function(xml){
+    var m; re.lastIndex=0;
+    while((m=re.exec(xml))){ used[decodeXmlEntities(m[1])]=true; }
+  });
+  return used;
+}
+function computeUnusedCustomStyles(styles, directRefs){
+  var byId={}; styles.forEach(function(s){byId[s.id]=s});
+  var used={};
+  styles.forEach(function(s){ if(s.isDefault) used[s.id]=true; });
+  Object.keys(directRefs).forEach(function(id){ if(byId[id]) used[id]=true; });
+  var changed=true;
+  while(changed){
+    changed=false;
+    Object.keys(used).forEach(function(id){
+      var s=byId[id]; if(!s) return;
+      [s.basedOn,s.link,s.next].forEach(function(ref){
+        if(ref && byId[ref] && !used[ref]){ used[ref]=true; changed=true; }
+      });
+    });
+  }
+  return styles.filter(function(s){ return s.custom && !used[s.id]; });
+}
+function removeStylesById(xml, idsSet){
+  var spans=findTagsWithSpans(xml,"w:style").filter(function(s){return idsSet[s.attrs["w:styleId"]]});
+  if(!spans.length) return xml;
+  spans.sort(function(a,b){return a.start-b.start});
+  var out="", pos=0;
+  spans.forEach(function(s){ out+=xml.slice(pos,s.start); pos=s.end; });
+  out+=xml.slice(pos);
+  return out;
+}
+var DOCX_STYLES_RE=/^word\/styles\.xml$/i;
+function inspectDocx(entries){
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var names=entries.map(function(e){return e.name});
+  if(names.indexOf("word/document.xml")===-1) return null;
+  var dec=new TextDecoder("utf-8");
+  var stylesFile=names.filter(function(n){return DOCX_STYLES_RE.test(n)})[0];
+  if(!stylesFile) return {hasStyles:false,styles:[],custom:[],candidates:[]};
+  var styles=parseStylesXml(dec.decode(byName[stylesFile].bytes));
+  var parts=entries.filter(function(e){return STYLE_PART_RE.test(e.name)}).map(function(e){return dec.decode(e.bytes)});
+  var refs=collectStyleRefs(parts);
+  var candidates=computeUnusedCustomStyles(styles, refs);
+  var custom=styles.filter(function(s){return s.custom});
+  return {hasStyles:true, styles:styles, custom:custom, candidates:candidates};
+}
+async function applyRemoval(entries, removeIds){
+  var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
+  var idsSet={}; removeIds.forEach(function(id){idsSet[id]=true});
+  return entries.map(function(e){
+    if(!DOCX_STYLES_RE.test(e.name) || !removeIds.length) return e;
+    var xml=dec.decode(e.bytes);
+    var newXml=removeStylesById(xml, idsSet);
+    return {name:e.name, bytes:enc.encode(newXml)};
+  });
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+var T={
+ ja:{
+  title:"Wordの未使用スタイルを一覧化・一括削除",
+  sub:"コピペを繰り返したWord文書はスタイルがどんどん増えますが、Word標準には未使用スタイルを一覧化してまとめて削除する機能がなく、VBAマクロを書く以外に一括削除する方法がありません。複数のWord(.docx)ファイルを読み込み、文書内のどこからも参照されていないカスタムスタイルだけを一覧表示し、チェックで選んで一括削除したファイルを書き出せます。他のスタイルが基準（基準にするスタイル）・リンク先・次の段落スタイルとして必要としているスタイルは自動的に除外するため、見た目は変わりません。複数ファイルを同時に処理でき、ファイルはサーバーに送らずこのブラウザの中だけで書き換えます。元のファイルは変更しません。",
+  dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
+  dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
+  listHeading:"読み込んだファイル",
+  kTotal:"定義されているスタイル数",kCustom:"うちカスタムスタイル",kCandidates:"未使用の候補",
+  selAllBtn:"すべて選択",selNoneBtn:"選択解除",
+  noStyles:"このファイルにはスタイル定義（styles.xml）が見つかりません。対象外です。",
+  noCustom:"カスタムスタイルは見つかりませんでした（削除候補なし）。",
+  noCandidates:"未使用のカスタムスタイルは見つかりませんでした（すべて使われているか、既に整理済みです）。",
+  needSelect:"1つ以上チェックしてください",
+  basedOnLabel:"基準：",
+  buildBtn:"選んだスタイルを削除して書き出す",buildBtnBusy:"書き出し中…",
+  doneMsg:"ダウンロードしました：",
+  errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
+  loadingLabel:"読み込み中…",removeLabel:"削除",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  title:"List & bulk-delete unused Word styles",
+  sub:"Word documents built from repeated copy-pasting accumulate more and more styles, and Word has no built-in way to list and bulk-delete the unused ones — only a VBA macro can. Load multiple Word (.docx) files, see only the custom styles nothing in the document actually references, and check the ones to remove in bulk. Styles another style still needs as its base, linked counterpart, or next-paragraph style are automatically kept, so nothing visible changes. Process multiple files at once; files are never uploaded, everything is rewritten inside this browser. Your originals are untouched.",
+  dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
+  dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
+  listHeading:"Loaded files",
+  kTotal:"Styles defined",kCustom:"of which custom",kCandidates:"Unused candidates",
+  selAllBtn:"Select all",selNoneBtn:"Clear selection",
+  noStyles:"This file has no style definitions (styles.xml). Out of scope.",
+  noCustom:"No custom styles were found (nothing to remove).",
+  noCandidates:"No unused custom styles were found (everything is either in use or already cleaned up).",
+  needSelect:"Check at least one style first",
+  basedOnLabel:"Based on: ",
+  buildBtn:"Delete selected & build",buildBtnBusy:"Building…",
+  doneMsg:"Downloaded: ",
+  errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
+  loadingLabel:"Loading…",removeLabel:"Remove",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[]; // {id,name,size,loading,error,info,entries,selected,outName,building}
+var seq=0;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function addFiles(fileList){
+  Array.prototype.slice.call(fileList).forEach(function(file){
+    var id=++seq;
+    var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,selected:{},outName:"",building:false};
+    files.push(rec);
+    render();
+    (async function(){
+      try{
+        var buf=await file.arrayBuffer();
+        var entries=await unzipAllEntries(new Uint8Array(buf));
+        var info=inspectDocx(entries);
+        if(!info) throw new Error("NOT_DOCX");
+        info.candidates.forEach(function(c){ rec.selected[c.id]=true; });
+        rec.loading=false; rec.entries=entries; rec.info=info;
+      }catch(e){
+        rec.loading=false; rec.error=T[lang].errBad;
+      }
+      render();
+    })();
+  });
+}
+function removeFile(id){ files=files.filter(function(r){return r.id!==id}); render(); }
+
+function selectedIds(rec){
+  return rec.info.candidates.filter(function(c){return rec.selected[c.id]}).map(function(c){return c.id});
+}
+
+async function buildOne(rec){
+  rec.building=true; render();
+  try{
+    var ids=selectedIds(rec);
+    var outEntries=await applyRemoval(rec.entries, ids);
+    var outBytes=await buildZip(outEntries);
+    var dot=rec.name.lastIndexOf(".");
+    var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
+    var suffix=lang==="ja"?"_スタイル整理":"_styles_cleaned";
+    var outName=base+suffix+ext;
+    var blob=new Blob([outBytes],{type:"application/octet-stream"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1000);
+    rec.outName=outName;
+  }catch(e){
+    rec.error=T[lang].errBad;
+  }
+  rec.building=false; render();
+}
+
+function fileCardHtml(rec){
+  var t=T[lang];
+  if(rec.loading) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+t.loadingLabel+'</span></div></div>';
+  if(rec.error) return '<div class="fileCard"><div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div><p class="errBox">'+t.errBad+'</p></div>';
+  var info=rec.info;
+  var html='<div class="fileCard">'
+    +'<div class="fTop"><span class="fName">'+esc(rec.name)+'</span><span class="badge fmt">Word</span>'
+    +'<span class="fMeta">'+fmtBytes(rec.size)+'</span>'
+    +'<button type="button" class="remove" data-remove="'+rec.id+'">'+t.removeLabel+'</button></div>';
+  if(!info.hasStyles){
+    html+='<p class="warnBox">'+esc(t.noStyles)+'</p></div>';
+    return html;
+  }
+  html+='<div class="detectBox">'
+    +'<div class="row"><span class="k">'+t.kTotal+'：</span><span class="v">'+info.styles.length+'</span></div>'
+    +'<div class="row"><span class="k">'+t.kCustom+'：</span><span class="v">'+info.custom.length+'</span></div>'
+    +'<div class="row"><span class="k">'+t.kCandidates+'：</span><span class="v'+(info.candidates.length?'':' empty')+'">'+info.candidates.length+'</span></div>'
+    +'</div>';
+  if(!info.custom.length){
+    html+='<p class="warnBox">'+esc(t.noCustom)+'</p></div>';
+    return html;
+  }
+  if(!info.candidates.length){
+    html+='<p class="okBox">'+esc(t.noCandidates)+'</p></div>';
+    return html;
+  }
+  var selCount=selectedIds(rec).length;
+  html+='<div class="candToolbar">'
+    +'<button type="button" class="secondary" data-selall="'+rec.id+'">'+t.selAllBtn+'</button>'
+    +'<button type="button" class="secondary" data-selnone="'+rec.id+'">'+t.selNoneBtn+'</button>'
+    +'</div>'
+    +'<div class="candGrid">';
+  info.candidates.forEach(function(c){
+    var checked=!!rec.selected[c.id];
+    var typeLabel=TYPE_LABEL[lang][c.type]||c.type;
+    html+='<div class="candRow"><label>'
+      +'<input type="checkbox" data-file="'+rec.id+'" data-style="'+esc(c.id)+'" '+(checked?"checked":"")+'>'
+      +'<span class="cName">'+esc(c.name)+'</span>'
+      +'<span class="badge type">'+esc(typeLabel)+'</span>'
+      +(c.basedOn?'<span class="cId">'+esc(t.basedOnLabel)+esc(c.basedOn)+'</span>':'')
+      +'</label></div>';
+  });
+  html+='</div>'
+    +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+((rec.building||!selCount)?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:t.buildBtn)+'</button>'
+    +(!selCount?' <span class="hint">'+esc(t.needSelect)+'</span>':'')
+    +'</p>'
+    +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
+    +'</div>';
+  return html;
+}
+
+function render(){
+  var t=T[lang];
+  document.documentElement.lang=lang;
+  $("listSec").style.display=files.length?"block":"none";
+  $("fileList").innerHTML=files.map(fileCardHtml).join("");
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i"); if(t[k]!==undefined && typeof t[k]==="string") el.textContent=t[k];
+  });
+}
+
+document.addEventListener("click",function(e){
+  var rm=e.target.getAttribute && e.target.getAttribute("data-remove");
+  if(rm){ removeFile(parseInt(rm,10)); return; }
+  var bd=e.target.getAttribute && e.target.getAttribute("data-build");
+  if(bd){ var rec=files.filter(function(r){return r.id===parseInt(bd,10)})[0]; if(rec) buildOne(rec); return; }
+  var sa=e.target.getAttribute && e.target.getAttribute("data-selall");
+  if(sa){ var rec2=files.filter(function(r){return r.id===parseInt(sa,10)})[0]; if(rec2){ rec2.info.candidates.forEach(function(c){rec2.selected[c.id]=true;}); render(); } return; }
+  var sn=e.target.getAttribute && e.target.getAttribute("data-selnone");
+  if(sn){ var rec3=files.filter(function(r){return r.id===parseInt(sn,10)})[0]; if(rec3){ rec3.selected={}; render(); } return; }
+});
+document.addEventListener("change",function(e){
+  var fid=e.target.getAttribute && e.target.getAttribute("data-file");
+  var sid=e.target.getAttribute && e.target.getAttribute("data-style");
+  if(fid!==null && sid!==null){
+    var rec=files.filter(function(r){return r.id===parseInt(fid,10)})[0];
+    if(rec){ rec.selected[sid]=e.target.checked; render(); }
+  }
+});
+
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){ fi.click(); });
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fi.click(); } });
+fi.addEventListener("change",function(){ if(fi.files.length) addFiles(fi.files); fi.value=""; });
+["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop",function(e){ if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+document.querySelectorAll(".lang button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    lang=btn.getAttribute("data-lang");
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn?"true":"false"); });
+    render();
+  });
+});
+
+render();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

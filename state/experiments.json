@@ -5679,6 +5679,35 @@
      "note": "本番点検で、2日付モードの開始・終了列が認識率順に選ばれ「受付日・完了日」が逆になりマイナス日数が出ていたため、見出し名（受付・開始/完了・期限など）優先・無ければ左を開始に修正。"
     }
    ]
+  },
+  {
+   "slug": "docx-style",
+   "title": "Wordの未使用スタイルを一覧化・一括削除",
+   "url": "https://tenohira-tools.github.io/docx-style/",
+   "published": "2026-12-26",
+   "status": "継続",
+   "lang": [
+    "ja",
+    "en"
+   ],
+   "source": "backlog2番（週次レビューで選定、xlsx-styleのWord版）",
+   "why": "確認検索2件で、docxの未使用スタイルを検出するチェッカー（Convurter）はあるが削除まで行うブラウザ完結の無料ツールは見当たらず、VBAマクロ以外に一括削除手段が無いことを確認。基準スタイル・リンク・次の段落スタイルの連鎖を解析して安全に未使用分だけ除外できる点で差別化。",
+   "metrics": [
+    {
+     "date": "2026-12-26T20:30:00Z",
+     "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+    }
+   ],
+   "notes": "word/styles.xmlのw:customStyle=\"1\"スタイルのみ候補にし、本文・ヘッダー・フッター・脚注・文末脚注・コメント・numbering.xmlでのw:pStyle/w:rStyle/w:tblStyle/w:numStyleLink/w:styleLink参照とw:default=\"1\"を「使用中」とし、basedOn/link/nextを連鎖的に除外。Node単体テストでpython-docx製テストファイル（used/unused段落・文字・表スタイル、basedOnチェーン、文字⇔段落リンク）の判定・削除・他パーツのバイト不変を確認。Playwrightで複数ファイル一括読込・チェック選択・書き出しを確認し、書き出し結果をpython-docxとLibreOfficeで再読込・PDF変換して壊れていないことを確認。xlsx-styleと双方向リンク。",
+   "reviews": [
+    {
+     "date": "2026-12-26",
+     "views_this_week": 0,
+     "views_total": 0,
+     "class": "閲覧0（公開直後・判定前）",
+     "note": "30日判定（2027-01-25頃）まで継続。"
+    }
+   ]
   }
  ],
  "review_summary_2026-10-24": {

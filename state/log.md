@@ -1184,3 +1184,10 @@
 - 修正：eigyobi-ikkatsuの開始・終了列の自動選択が逆転する誤りを、見出し名優先に修正。
 - 撤退：regex-ja・config-convert・hyoki-yure（公開3か月・閲覧0・集中分野外）をnoindex化し一覧・リンクから除外。
 - backlogを10件に補充（1番：receipt-sheetの「領収書貼付台紙」寄せ）。log.mdを時系列に並べ直した。
+
+## 2026-12-26（新規・同日2回目：docx-style）
+- 計測：累計41で変化なし（12-26 18:30Z取得から変化なし）。点検不備なし（90 index.html全てに計測タグ、表記・匿名性いずれも不備なし、health.md87ページ問題0）。
+- やったこと：backlog2番（旧1番receipt-sheetは解禁12-27で対象外）。Wordの未使用カスタムスタイルを一覧化し、選んで一括削除したdocxを書き出すツール（docx-style）を公開。確認検索2件で、検出のみ（削除不可）のチェッカーはあるが削除まで行う無料ツールは無いことを確認。
+- 検証：Node.js単体テスト（python-docx製テストファイルでused/unused段落・文字・表スタイル、basedOnチェーン、文字⇔段落リンクの判定・削除・他パーツのバイト不変を確認）。Playwright（ja/en・390/1280px）で複数ファイル読込・チェック選択・書き出しを確認し、結果をpython-docx・LibreOfficeで再読込・PDF変換して壊れていないことを確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- xlsx-styleとは双方向リンクをgrepで確認。docx-omoi・docx-rireki・docx-shodaku・office-troubleへはこのページから既存ハブ慣例通りの片道リンク。docs/index.html・sitemap.xmlも更新。
+- 次回：docx-styleの利用有無を確認。backlogは引き続き上から順に進める。
