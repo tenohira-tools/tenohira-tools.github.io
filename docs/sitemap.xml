@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tenohira-tools.github.io/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/csv-fix/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/csv-group-split/</loc><lastmod>2026-11-21</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/csv-fix/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/csv-group-split/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-jufuku-toitsu/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-kaigyo/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-master-replace/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/csv-merge/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/csv-seiri/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/csv-merge/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/csv-seiri/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-to-xlsx/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/csv-trouble/</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-comment-kaiketsu/</loc><lastmod>2026-12-24</lastmod></url>
@@ -22,7 +22,7 @@
   <url><loc>https://tenohira-tools.github.io/docx-rireki/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-shodaku/</loc><lastmod>2026-12-24</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/docx-shurui-shodaku/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/eigyobi-ikkatsu/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/eigyobi-ikkatsu/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/excel-trouble/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/hizuke-modosu/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/hoshou-kigen/</loc><lastmod>2026-12-02</lastmod></url>
@@ -52,7 +52,7 @@
   <url><loc>https://tenohira-tools.github.io/shorui-scan/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/tanjobi-chikai/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/teinen-ikkatsu/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/wareki-toitsu/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/wareki-toitsu/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/wareki/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-atai/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-bunkatsu/</loc><lastmod>2026-11-21</lastmod></url>
@@ -71,7 +71,7 @@
   <url><loc>https://tenohira-tools.github.io/xlsx-kensaku/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-ketsugo/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-link/</loc><lastmod>2026-11-21</lastmod></url>
-  <url><loc>https://tenohira-tools.github.io/xlsx-merge/</loc><lastmod>2026-11-21</lastmod></url>
+  <url><loc>https://tenohira-tools.github.io/xlsx-merge/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-mokuji/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-namae/</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://tenohira-tools.github.io/xlsx-nyuryoku/</loc><lastmod>2026-11-21</lastmod></url>

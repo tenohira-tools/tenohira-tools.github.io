@@ -11,7 +11,6 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 ## ツール一覧 / Tools
 
 <!-- tools:start -->
-- [JSON・YAML・TOML 相互変換エディタ（3形式をリアルタイム同期）](https://tenohira-tools.github.io/config-convert/)
 - [ExcelでCSVが文字化けする：文字コード変換ツール（Shift_JIS⇔UTF-8変換・機種依存文字チェック・複数ファイルZIP一括）](https://tenohira-tools.github.io/csv-fix/)
 - [CSVを列の値ごとに自動分割（グループ分割）](https://tenohira-tools.github.io/csv-group-split/)
 - [名簿CSVに同じ人が複数行ある（重複）：キー列で検出し1行に統合するツール](https://tenohira-tools.github.io/csv-jufuku-toitsu/)
@@ -37,7 +36,6 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [エクセルが重い・保存できない・エラーが出るときの対策まとめ｜症状から探すツール一覧](https://tenohira-tools.github.io/excel-trouble/)
 - [CSV・Excelの日付が45123や20240102になった時の一括修正ツール](https://tenohira-tools.github.io/hizuke-modosu/)
 - [保証書・契約の期限一覧｜写真つきでブラウザに保存](https://tenohira-tools.github.io/hoshou-kigen/)
-- [表記ゆれ・全角半角チェッカー（サーバ/サーバーなどを検出して統一）](https://tenohira-tools.github.io/hyoki-yure/)
 - [はんこ・サインの写真を透明なPNGにする｜背景を消して朱色・黒に統一](https://tenohira-tools.github.io/insho-toka/)
 - [領収書のファイル名・まとめ方・経費精算で困ったときの対策まとめ｜症状から探す4ツール](https://tenohira-tools.github.io/keihi-trouble/)
 - [名簿CSVの期限・更新日を一括でカレンダー(.ics)に変換](https://tenohira-tools.github.io/kigen-ics/)
@@ -58,7 +56,6 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [社外に渡す前に：PowerPointのノート（発表者メモ）・非表示スライド・コメントを一覧化、ノートはまとめて削除](https://tenohira-tools.github.io/pptx-kakure/)
 - [「パワーポイントが重い」原因を診断：ファイル内訳チェッカー](https://tenohira-tools.github.io/pptx-omoi/)
 - [レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに自動配置｜領収書まとめ台紙メーカー](https://tenohira-tools.github.io/receipt-sheet/)
-- [正規表現テスター（日本語で自動解説）](https://tenohira-tools.github.io/regex-ja/)
 - [社外に渡す前に、Excel・Word・PowerPointの「作成者・最終更新者・コメントの投稿者名」を消す](https://tenohira-tools.github.io/sakusha-kesu/)
 - [書類・名刺・身分証の写真で困ったときの対策まとめ｜症状から探す8ツール](https://tenohira-tools.github.io/shashin-trouble/)
 - [証憑ファイル名整理ツール｜領収書・請求書のファイル名を一括作成](https://tenohira-tools.github.io/shohyo-rename/)
