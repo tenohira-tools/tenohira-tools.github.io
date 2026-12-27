@@ -59,7 +59,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [領収書貼付台紙（補助金の実績報告・経費精算）：レシート写真をまとめてPDFに自動配置](https://tenohira-tools.github.io/receipt-sheet/)
 - [社外に渡す前に、Excel・Word・PowerPointの「作成者・最終更新者・コメントの投稿者名」を消す](https://tenohira-tools.github.io/sakusha-kesu/)
 - [書類・名刺・身分証の写真で困ったときの対策まとめ｜症状から探す8ツール](https://tenohira-tools.github.io/shashin-trouble/)
-- [証憑ファイル名整理ツール｜領収書・請求書のファイル名を一括作成](https://tenohira-tools.github.io/shohyo-rename/)
+- [電子帳簿保存法 ファイル名 一括変更（日付_金額_取引先）｜証憑ファイル名整理ツール](https://tenohira-tools.github.io/shohyo-rename/)
 - [書類写真のスキャン風補正｜四隅をドラッグして台形補正・影を消して白く・白黒くっきり化](https://tenohira-tools.github.io/shorui-scan/)
 - [名簿CSVの生年月日から誕生日が近い人を一括抽出：還暦・古希などの節目も表示](https://tenohira-tools.github.io/tanjobi-chikai/)
 - [名簿の生年月日から定年退職予定日をまとめて計算：CSVに一括で列を追加](https://tenohira-tools.github.io/teinen-ikkatsu/)
