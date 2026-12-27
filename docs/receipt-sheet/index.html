@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに自動配置｜領収書まとめ台紙メーカー | てのひらツール</title>
-<meta name="description" content="レシート・領収書を台紙にまとめて印刷したいときに。スマホで撮った複数枚の写真の余白・背景を自動で切り抜き、並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置し、そのまま印刷や経費精算の添付に使えます。日付・金額・用途を書き込む手書き欄付きのPDFも作成できます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
+<title>領収書貼付台紙（補助金の実績報告・経費精算）：レシート写真をまとめてPDFに自動配置 | てのひらツール</title>
+<meta name="description" content="補助金の実績報告や経費精算で求められる「領収書貼付台紙」をブラウザだけで作成。スマホで撮った複数枚のレシート・領収書写真の余白・背景を自動で切り抜き、並べ方（2×2〜3×4）を選ぶだけでA4のPDFに自動配置します。台紙上部に事業名・提出者・対象期間を印字する欄や、日付・金額・用途を書き込む手書き欄付きのPDFも作成できます。写真はこの端末の中だけで処理され、外部には送信されません。Arrange multiple receipt photos into a printable A4 PDF sheet, entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/receipt-sheet/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--bad:#a4353a;--bad-bg:#fbe9ea}
@@ -69,6 +69,7 @@ h2{font-size:1.05rem;margin:0 0 12px}
 .pagecard canvas{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
 .pagecard p{margin:4px 0 0;color:var(--muted);font-size:.82rem}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.headerInput{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);color:var(--fg);flex:1 1 160px;min-width:0}
 button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
 button.primary:disabled{opacity:.4;cursor:not-allowed}
 button.secondary{font:inherit;font-weight:600;color:var(--accent);background:var(--accent-bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:36px}
@@ -92,8 +93,8 @@ html[lang=en] .en-only{display:block}
 <p class="top"><a href="../">← てのひらツール</a></p>
 <header>
   <div>
-    <h1 data-i="title">レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに｜領収書まとめ台紙メーカー</h1>
-    <p class="sub" data-i="sub">領収書をまとめてPDFに。レシート・領収書の写真を並べ方を選ぶだけでA4のPDFにまとめて整列します。処理はすべてこの端末の中だけで行われます。</p>
+    <h1 data-i="title">領収書貼付台紙（補助金の実績報告・経費精算）：レシート写真を1枚のPDFにまとめて印刷</h1>
+    <p class="sub" data-i="sub">補助金の実績報告・経費精算で使う領収書貼付台紙を作成。レシート・領収書の写真の余白・背景を自動で切り抜き、並べ方を選ぶだけでA4のPDFにまとめて整列します。事業名・提出者・期間を台紙上部に印字する欄も追加できます。処理はすべてこの端末の中だけで行われます。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -111,6 +112,12 @@ html[lang=en] .en-only{display:block}
   <label class="chk"><input type="checkbox" id="captionChk" checked><span data-i="captionChkLabel">各写真の下に通し番号を印字する</span></label>
   <label class="chk"><input type="checkbox" id="pageNumChk"><span data-i="pageNumChkLabel">各ページの下部にページ番号（1 / 3）を印字する</span></label>
   <label class="chk"><input type="checkbox" id="writeFieldChk"><span data-i="writeFieldChkLabel">各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する（通し番号も一緒に印字）</span></label>
+  <p class="optlabel" data-i="headerLabel">台紙の上部に印字する情報（任意・補助金の実績報告などに）</p>
+  <div class="row" id="headerRow">
+    <input type="text" id="headerProject" class="headerInput">
+    <input type="text" id="headerSubmitter" class="headerInput">
+    <input type="text" id="headerPeriod" class="headerInput">
+  </div>
 </section>
 
 <section class="card">
@@ -200,6 +207,8 @@ html[lang=en] .en-only{display:block}
     <p>A. はい。「並べ方の設定」の「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。複数ページになったPDFを提出・保管する際に、順序やページ数の確認に使えます（数字のみのため日本語フォントの埋め込みは不要です）。</p>
     <h3>Q. 印刷してから手書きで日付・金額・用途を書き込みたい。</h3>
     <p>A. 「並べ方の設定」の「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と「日付」「金額」「用途」を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告などで、台紙に手書きで記入してから提出する様式に合わせられます（この欄は画像として生成しているため、PDF内の文字が英数字に限られる通し番号・ページ番号と違い、日本語のラベルも問題なく印字できます）。デジタル入力した日付・支払先・費目・金額（上の「各写真に日付・支払先・費目・金額を入力する」）とは別の機能で、両方を同時に使うこともできます。</p>
+    <h3>Q. 補助金の実績報告で求められる「事業名」「提出者」「対象期間」を台紙に印字できますか？</h3>
+    <p>A. はい。「並べ方の設定」の「台紙の上部に印字する情報（任意）」に事業名・提出者・期間を入力すると、PDFの各ページ上部にその内容が印字されます（空欄の項目は印字されません）。自治体・補助金事務局によって様式が異なるため、必要な項目だけを入力してお使いください。入力内容はこの端末の中だけで扱われ、外部には送信されません。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -233,6 +242,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Yes. Turn on "Add a page number to the bottom of each page" in the layout settings before creating the PDF, and each page gets a "1 / 3"-style current page / total pages printed at the bottom-right. Handy for checking order and page count when submitting or filing a multi-page PDF (digits only, so no Japanese font needs to be embedded).</p>
     <h3>Q. Can I write the date, amount and purpose by hand after printing?</h3>
     <p>A. Yes. Turn on "Add blank date/amount/purpose fields to write by hand under each photo" in the layout settings before creating the PDF, and each photo gets its running number plus ruled fields for date, amount and purpose to fill in by hand after printing — handy for expense or subsidy-report sheets that require a handwritten form. This label area is generated as an image, so Japanese text renders correctly there (unlike the running number and page number, which are built-in PDF text limited to digits). It's independent of the digital date/payee/category/amount fields above the preview, and you can use both at once.</p>
+    <h3>Q. Can I print a project name, submitter and reporting period at the top of the sheet, as often required for subsidy reports?</h3>
+    <p>A. Yes. Fill in "Information to print at the top of the sheet (optional)" in the layout settings — project, submitted by, and period — and whichever fields you fill in are printed at the top of every PDF page (blank fields are skipped). Requirements vary by municipality or program, so fill in only what's needed. Everything stays on this device.</p>
   </div>
 </section>
 
@@ -282,7 +293,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"入力した日付・支払先・費目・金額は、画面を閉じると消えてしまいますか？","acceptedAnswer":{"@type":"Answer","text":"消えません。入力内容はこの端末のブラウザ内に自動保存され、ファイル名・サイズ・更新日時が同じ写真を後で選び直すと自動的に復元されます。写真の画像データ自体は保存されず、外部にも送信されません。"}},
     {"@type":"Question","name":"日付の古い順に並べ替えたい（スマホで撮った順）。","acceptedAnswer":{"@type":"Answer","text":"「撮影日時順に並べ替え」ボタンで、写真のEXIF撮影日時の古い順に自動で並べ替えます。EXIFが無い写真はファイルの更新日時を代わりに使い、必要なら↑↓ボタンで手動調整できます。"}},
     {"@type":"Question","name":"ページ番号（ノンブル）を入れられますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「各ページの下部にページ番号を印字する」にチェックを入れてPDFを作成すると、各ページの右下に「1 / 3」のような現在のページ番号と全体のページ数が印字されます。"}},
-    {"@type":"Question","name":"印刷してから手書きで日付・金額・用途を書き込みたい。","acceptedAnswer":{"@type":"Answer","text":"「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と日付・金額・用途を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告で、台紙に手書きで記入してから提出する様式に合わせられます。"}}
+    {"@type":"Question","name":"印刷してから手書きで日付・金額・用途を書き込みたい。","acceptedAnswer":{"@type":"Answer","text":"「各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する」にチェックを入れてPDFを作成すると、各写真の下に通し番号と日付・金額・用途を書き込む罫線付きの欄が印字されます。経費精算や補助金の実績報告で、台紙に手書きで記入してから提出する様式に合わせられます。"}},
+    {"@type":"Question","name":"補助金の実績報告で求められる「事業名」「提出者」「対象期間」を台紙に印字できますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「台紙の上部に印字する情報（任意）」に事業名・提出者・期間を入力すると、PDFの各ページ上部に印字されます（空欄の項目は印字されません）。入力内容はこの端末の中だけで扱われ、外部には送信されません。"}}
   ]
 }
 </script>
@@ -528,11 +540,12 @@ function pageSizePt(orientation){
   if(orientation==="landscape") return {width:h, height:w};
   return {width:w, height:h};
 }
-function computeCells(pageW,pageH,margin,gutter,cols,rows,captionH){
+function computeCells(pageW,pageH,margin,gutter,cols,rows,captionH,topExtra){
   cols=Math.max(1,cols|0); rows=Math.max(1,rows|0);
   captionH = captionH||0;
+  topExtra = topExtra||0;
   var innerW = pageW - margin*2 - gutter*(cols-1);
-  var innerH = pageH - margin*2 - gutter*(rows-1);
+  var innerH = pageH - margin*2 - gutter*(rows-1) - topExtra;
   var cellW = innerW/cols;
   var cellH = innerH/rows;
   if(cellW<=0 || cellH<=0) throw new Error("cell-too-small");
@@ -540,7 +553,7 @@ function computeCells(pageW,pageH,margin,gutter,cols,rows,captionH){
   for(var r=0;r<rows;r++){
     for(var c=0;c<cols;c++){
       var x = margin + c*(cellW+gutter);
-      var yTop = pageH - margin - r*(cellH+gutter);
+      var yTop = pageH - margin - topExtra - r*(cellH+gutter);
       var yBottom = yTop - cellH;
       cells.push({
         x:x, y:yBottom, w:cellW, h:cellH,
@@ -676,7 +689,7 @@ function buildPdf(pages){
 /* =========================================================
    状態・UI
    ========================================================= */
-var MARGIN=24, GUTTER=8, CAPTION_H=16, WRITE_FIELD_H=56;
+var MARGIN=24, GUTTER=8, CAPTION_H=16, WRITE_FIELD_H=56, HEADER_H=26;
 var GRID_PRESETS=[
   {cols:2,rows:2,ja:"4枚 (2×2)",en:"4 (2×2)"},
   {cols:2,rows:3,ja:"6枚 (2×3)",en:"6 (2×3)"},
@@ -691,7 +704,14 @@ var ORIENT_OPTS=[
 
 var lang="ja";
 var uid=1;
-var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, writeFieldOn:false, files:[] };
+var state={ orientation:"portrait", gridIdx:1, captionOn:true, detailOn:false, writeFieldOn:false, files:[], headerProject:"", headerSubmitter:"", headerPeriod:"" };
+function headerText(){
+  var parts=[];
+  if(state.headerProject) parts.push(T[lang].headerProjectLabel+"："+state.headerProject);
+  if(state.headerSubmitter) parts.push(T[lang].headerSubmitterLabel+"："+state.headerSubmitter);
+  if(state.headerPeriod) parts.push(T[lang].headerPeriodLabel+"："+state.headerPeriod);
+  return parts.join("　");
+}
 
 /* ---------- 明細入力（日付・支払先・費目・金額）の自動保存：同じ写真ファイルを後で読み込み直すと復元される ---------- */
 var DETAIL_STORE_KEY="receiptSheetDetailV1";
@@ -726,12 +746,15 @@ function clearDetailStore(){
 
 var T={
   ja:{
-    title:"レシート・領収書を台紙にまとめて印刷：複数枚を1枚のPDFに｜領収書まとめ台紙メーカー",
-    sub:"領収書をまとめてPDFに。レシート・領収書の写真の余白・背景を自動で切り抜き、並べ方を選ぶだけでA4のPDFにまとめて整列します。処理はすべてこの端末の中だけで行われます。",
+    title:"領収書貼付台紙（補助金の実績報告・経費精算）：レシート写真を1枚のPDFにまとめて印刷",
+    sub:"補助金の実績報告・経費精算で使う領収書貼付台紙を作成。レシート・領収書の写真の余白・背景を自動で切り抜き、並べ方を選ぶだけでA4のPDFにまとめて整列します。事業名・提出者・期間を台紙上部に印字する欄も追加できます。処理はすべてこの端末の中だけで行われます。",
     h_layout:"並べ方の設定", orientLabel:"用紙の向き", gridLabel:"1ページの枚数",
     captionLabel:"番号の表示", captionChkLabel:"各写真の下に通し番号を印字する",
     pageNumChkLabel:"各ページの下部にページ番号（1 / 3）を印字する",
     writeFieldChkLabel:"各写真の台紙に、日付・金額・用途を書き込む手書き欄を追加する（通し番号も一緒に印字）",
+    headerLabel:"台紙の上部に印字する情報（任意・補助金の実績報告などに）",
+    headerProjectLabel:"事業名", headerSubmitterLabel:"提出者", headerPeriodLabel:"期間",
+    headerProjectPh:"事業名（例：○○補助金 令和7年度）", headerSubmitterPh:"提出者（例：○○株式会社）", headerPeriodPh:"期間（例：2026年4月〜2026年6月）",
     h_source:"写真を追加", dropText:"ここに写真をドラッグ＆ドロップ、またはクリックして選択（複数可）",
     formatNote:"JPEG・PNG・WebPに対応。HEIC（iPhoneの写真形式）はブラウザによって読み込めない場合があります。うまく読み込めない場合はFAQをご覧ください。",
     cropChkLabel:"余白・背景の自動切り抜きを使う（検出できた写真のみ）",
@@ -770,6 +793,9 @@ var T={
     captionLabel:"Numbering", captionChkLabel:"Print a running number under each photo",
     pageNumChkLabel:"Add a page number (1 / 3) to the bottom of each page",
     writeFieldChkLabel:"Add blank date/amount/purpose fields to write by hand under each photo (includes the running number)",
+    headerLabel:"Information to print at the top of the sheet (optional, e.g. for a subsidy report)",
+    headerProjectLabel:"Project", headerSubmitterLabel:"Submitted by", headerPeriodLabel:"Period",
+    headerProjectPh:"Project name", headerSubmitterPh:"Submitted by", headerPeriodPh:"Period (e.g. Apr–Jun 2026)",
     h_source:"Add photos", dropText:"Drag and drop photos here, or click to choose (multiple allowed)",
     formatNote:"JPEG, PNG and WebP are supported. HEIC (iPhone) may not load in every browser — see the FAQ if it fails.",
     cropChkLabel:"Auto-crop margins/background (only when detected)",
@@ -1046,13 +1072,51 @@ async function makeWriteFieldJpeg(num, boxWpt, boxHpt){
   return { bytes:new Uint8Array(buf), w:c.width, h:c.height };
 }
 
+/* ---------- 台紙上部の見出し（事業名・提出者・期間）の画像を生成 ----------
+   日本語を含む自由記述のため、手書き欄と同じ仕組み（canvasで描いてJPEG化）で印字する。 */
+function fitHeaderFontSize(ctx, text, maxW, baseSize, minSize){
+  var size=baseSize;
+  ctx.font=size+"px 'Hiragino Sans','Noto Sans JP',sans-serif";
+  while(size>minSize && ctx.measureText(text).width>maxW){
+    size-=1;
+    ctx.font=size+"px 'Hiragino Sans','Noto Sans JP',sans-serif";
+  }
+  return size;
+}
+function drawHeaderContent(ctx, w, h, text, scale){
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+  var padX=6*scale;
+  ctx.textBaseline="middle"; ctx.textAlign="left"; ctx.fillStyle="#333333";
+  var size=fitHeaderFontSize(ctx, text, w-padX*2, h*0.5, h*0.22);
+  ctx.font=size+"px 'Hiragino Sans','Noto Sans JP',sans-serif";
+  ctx.fillText(text, padX, h*0.42);
+  ctx.strokeStyle="#b7b7b0"; ctx.lineWidth=Math.max(1,scale*0.6);
+  ctx.beginPath(); ctx.moveTo(0,h-scale*0.6); ctx.lineTo(w,h-scale*0.6); ctx.stroke();
+}
+function makeHeaderCanvas(text, boxWpt, boxHpt){
+  var SCALE=4;
+  var w=Math.max(20,Math.round(boxWpt*SCALE)), h=Math.max(20,Math.round(boxHpt*SCALE));
+  var c=document.createElement("canvas"); c.width=w; c.height=h;
+  drawHeaderContent(c.getContext("2d"), w, h, text, SCALE);
+  return c;
+}
+async function makeHeaderJpeg(text, boxWpt, boxHpt){
+  var c=makeHeaderCanvas(text, boxWpt, boxHpt);
+  var blob=await canvasToBlob(c, "image/jpeg", 0.85);
+  var buf=await blob.arrayBuffer();
+  return { bytes:new Uint8Array(buf), w:c.width, h:c.height };
+}
+
 /* ---------- レイアウト取得 ---------- */
 function currentGrid(){ return GRID_PRESETS[state.gridIdx]; }
 function currentCells(){
   var ps=pageSizePt(state.orientation);
   var g=currentGrid();
   var footH = state.writeFieldOn ? WRITE_FIELD_H : (state.captionOn?CAPTION_H:0);
-  return { pageSize:ps, cells: computeCells(ps.width, ps.height, MARGIN, GUTTER, g.cols, g.rows, footH) };
+  var hTxt = headerText();
+  var topExtra = hTxt ? HEADER_H : 0;
+  var headerBox = topExtra>0 ? {x:MARGIN, y:ps.height-MARGIN-topExtra, w:ps.width-MARGIN*2, h:topExtra} : null;
+  return { pageSize:ps, cells: computeCells(ps.width, ps.height, MARGIN, GUTTER, g.cols, g.rows, footH, topExtra), headerBox:headerBox, headerTxt:hTxt };
 }
 function validFiles(){ return state.files.filter(function(f){return !f.error && f.bitmap}); }
 
@@ -1242,6 +1306,15 @@ function renderPreview(){
     ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.strokeStyle="#cfcfc8"; ctx.lineWidth=1;
 
+    if(layout.headerBox){
+      var hb=layout.headerBox;
+      var hbx=hb.x*s, hby=canvas.height-(hb.y+hb.h)*s, hbw=hb.w*s, hbh=hb.h*s;
+      ctx.save();
+      ctx.translate(hbx,hby);
+      drawHeaderContent(ctx, hbw, hbh, layout.headerTxt, s);
+      ctx.restore();
+    }
+
     var startIdx=pi*perPage;
     for(var ci=0; ci<perPage; ci++){
       var cell=layout.cells[ci];
@@ -1316,6 +1389,11 @@ async function makeAndDownloadPdf(){
           var label=String(gi+1);
           texts.push({x:cell.captionBox.x+cell.captionBox.w/2-3*label.length, y:cell.captionBox.y+cell.captionBox.h/2-3, size:9, str:label});
         }
+      }
+      if(layout.headerBox){
+        var hb=layout.headerBox;
+        var hj=await makeHeaderJpeg(layout.headerTxt, hb.w, hb.h);
+        images.push({jpeg:hj.bytes, w:hj.w, h:hj.h, drawW:hb.w, drawH:hb.h, x:hb.x, y:hb.y});
       }
       if($("pageNumChk").checked){
         var pnLabel=(pi+1)+" / "+totalPages, pnSize=9;
@@ -1508,6 +1586,9 @@ $("writeFieldChk").addEventListener("change",function(){
   $("captionChk").disabled=state.writeFieldOn;
   renderAll();
 });
+$("headerProject").addEventListener("input",function(){ state.headerProject=$("headerProject").value; renderAll(); });
+$("headerSubmitter").addEventListener("input",function(){ state.headerSubmitter=$("headerSubmitter").value; renderAll(); });
+$("headerPeriod").addEventListener("input",function(){ state.headerPeriod=$("headerPeriod").value; renderAll(); });
 $("printListBtn").addEventListener("click",function(){ printItemizedList(); });
 $("csvBtn").addEventListener("click",function(){ downloadItemizedCsv(); });
 $("sortDateBtn").addEventListener("click",function(){ sortFilesByDate(); });
@@ -1526,6 +1607,9 @@ function applyLang(){
   for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
   var bs=document.querySelectorAll(".lang button");
   for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  $("headerProject").placeholder=T[lang].headerProjectPh;
+  $("headerSubmitter").placeholder=T[lang].headerSubmitterPh;
+  $("headerPeriod").placeholder=T[lang].headerPeriodPh;
   populateCategoryList();
   renderAll();
 }

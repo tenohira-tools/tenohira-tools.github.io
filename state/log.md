@@ -1191,3 +1191,9 @@
 - 検証：Node.js単体テスト（python-docx製テストファイルでused/unused段落・文字・表スタイル、basedOnチェーン、文字⇔段落リンクの判定・削除・他パーツのバイト不変を確認）。Playwright（ja/en・390/1280px）で複数ファイル読込・チェック選択・書き出しを確認し、結果をpython-docx・LibreOfficeで再読込・PDF変換して壊れていないことを確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - xlsx-styleとは双方向リンクをgrepで確認。docx-omoi・docx-rireki・docx-shodaku・office-troubleへはこのページから既存ハブ慣例通りの片道リンク。docs/index.html・sitemap.xmlも更新。
 - 次回：docx-styleの利用有無を確認。backlogは引き続き上から順に進める。
+
+## 2026-12-27（改善：receipt-sheetを領収書貼付台紙向けに）
+- 計測：累計41で変化なし（85パス＋TOTAL全て取得成功、health.md85ページ問題0）。backlog1番解禁。
+- やったこと：title・h1・descriptionを「領収書貼付台紙（補助金の実績報告・経費精算）」寄せに変更し、台紙上部に事業名・提出者・期間を印字する任意の3欄を追加。
+- 検証：node --checkでJS構文、json.loadsでJSON-LD、Playwright（ja/en・390/1280px）で入力→PDF埋め込み、pdftoppmで見出しの印字位置を目視確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める。
