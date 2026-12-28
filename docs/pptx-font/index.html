@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>別のPCで文字化け・レイアウト崩れする原因を確認：PowerPointの使用フォント一覧（スライド・マスター別、テーマフォント解決） | てのひらツール</title>
-<meta name="description" content="PowerPointファイルが別のPCで文字化けしたりレイアウトが崩れたりする原因を、ファイルを開かずに確認。各スライド・各スライドマスターで実際に指定されているフォントを、「テーマのフォント（+mn-lt等）」か「直接指定（上書き）」かを区別して一覧化し、「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も表示。フォントの埋め込み状況も確認できます。ブラウザ内だけで処理し、ファイルは送信されません。Find out why a PowerPoint file looks different or garbled on another PC — lists every font actually specified per slide and per slide master, resolving theme font placeholders to real names, entirely in your browser.">
+<meta name="description" content="PowerPointファイルが別のPCで文字化けしたりレイアウトが崩れたりする原因を、ファイルを開かずに確認。各スライド・各スライドマスターで実際に指定されているフォントを、「テーマのフォント（+mn-lt等）」か「直接指定（上書き）」かを区別して一覧化し、「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も表示。フォントの埋め込み状況も確認でき、選んだフォントを別のフォントに一括置換したpptxファイルの書き出しにも対応（マスター・表内の指定も対象）。ブラウザ内だけで処理し、ファイルは送信されません。Find out why a PowerPoint file looks different or garbled on another PC — lists every font actually specified per slide and per slide master, resolving theme font placeholders to real names, and can export a copy with a chosen font bulk-replaced (covering masters and tables too), entirely in your browser.">
 <link rel="canonical" href="https://tenohira-tools.github.io/pptx-font/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -67,7 +67,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">別のPCで文字化け・レイアウト崩れする原因を確認：使用フォント一覧</h1>
-    <p class="sub" data-i="sub">PowerPoint(.pptx)ファイルの各スライド・各スライドマスターで実際に指定されているフォントを一覧化します。「テーマのフォント」への参照（+mn-lt等）は実際のフォント名に解決し、スライド側で直接指定（上書き）されたフォントとは区別して表示します。標準の「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も確認できます。フォントの埋め込み状況も表示します。ファイルを開かず、ブラウザの中だけで診断します。</p>
+    <p class="sub" data-i="sub">PowerPoint(.pptx)ファイルの各スライド・各スライドマスターで実際に指定されているフォントを一覧化します。「テーマのフォント」への参照（+mn-lt等）は実際のフォント名に解決し、スライド側で直接指定（上書き）されたフォントとは区別して表示します。標準の「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も確認できます。フォントの埋め込み状況も表示するほか、選んだフォントを別のフォントに一括置換したファイルの書き出しにも対応しています（マスターや表内の指定も対象。グラフ内のテキストは対象外）。ファイルを開かず、ブラウザの中だけで処理します。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -105,6 +105,13 @@ html[lang=en] .en-only{display:block}
   <p style="margin-top:12px"><button type="button" class="secondary" id="csvBtn" data-i="csvBtn">一覧をCSVでダウンロード</button></p>
 </section>
 
+<section class="card" id="replaceCard" style="display:none">
+  <h2 data-i="replaceHeading">選んだフォントを一括置換して書き出す</h2>
+  <p class="hint" data-i="replaceHint">上の一覧の行ごとに「置換後のフォント名」を入力すると、そのフォントだけを新しいフォント名に一括置換したファイルを書き出せます（空欄の行は変更しません）。「テーマ参照」の行を置換すると、そのテーマ（マスター）を使う全スライドに影響します。グラフ内のテキストは対象外です。元のファイルは書き換えず、新しいファイルとしてダウンロードされます。</p>
+  <p><button type="button" class="primary" id="replaceBtn" data-i="replaceBtn">入力した置換を適用してダウンロード</button></p>
+  <p class="hint" id="replaceStatus" style="display:none"></p>
+</section>
+
 <section class="card about">
   <div class="ja-only">
     <h2>使い方とよくある質問</h2>
@@ -112,7 +119,7 @@ html[lang=en] .en-only{display:block}
       <li>上の枠にPowerPoint（.pptx）ファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
       <li>「マスターごとのテーマフォント」で、そのファイルのテーマが本来使うはずのフォント（見出し用・本文用、欧文・日本語）を確認します。「（未設定）」があれば、PC環境によって表示フォントが変わりうる箇所です。</li>
       <li>「フォント使用一覧」で、実際にスライド・マスターに記録されているフォント指定を、どのスライドで使われているか（使用箇所）付きで確認します。「直接指定」で「未埋め込み」のフォントが、別のPCで文字化け・崩れる最も可能性の高い原因です。</li>
-      <li>必要ならCSVでダウンロードして記録に残せます。</li>
+      <li>必要ならCSVでダウンロードして記録に残せます。原因のフォントを別のフォントに直したい場合は、「選んだフォントを一括置換して書き出す」の行に新しいフォント名を入力し、ボタンを押すとそのフォントだけを置換した新しいファイルをダウンロードできます。</li>
     </ol>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込みが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。ファイルの内容を書き換えたり保存したりすることもありません。</p>
@@ -129,7 +136,9 @@ html[lang=en] .en-only{display:block}
     <h3>Q. 対応しているファイル形式は？ファイルサイズの上限はありますか？</h3>
     <p>A. PowerPoint 2007以降の.pptx形式に対応しています。古い.ppt形式や、パスワードで保護されたファイルは読み込めません。ファイルはブラウザのメモリ上で処理するため、非常に大きいファイル（数百MB以上）では診断に時間がかかることがあります。</p>
     <h3>Q. 結果の通りに直せば文字化けは必ず直りますか？</h3>
-    <p>A. このツールは診断のみで、ファイルを書き換えることはしません。また、スライドの文字の中でフォントを個別指定も直接指定もしていない（上の一覧に出てこない）文字は、テーマの既定フォントがそのまま使われています。実際に直すには、PowerPoint側でフォントの置換や埋め込みを行う必要があります。</p>
+    <p>A. 一覧の行に新しいフォント名を入力して書き出せば、そのフォントの指定箇所を一括で置換したファイルを作れます。ただし、スライドの文字の中でフォントを個別指定も直接指定もしていない（上の一覧に出てこない）文字は、テーマの既定フォントがそのまま使われているので変わりません。また、このツールでの置換はスライド・マスター（表内の指定も含む）が対象で、グラフ内のテキストやSmartArtなど一覧に出てこない箇所は対象外です。それ以外を直すには、PowerPoint側でフォントの置換や埋め込みを行う必要があります。</p>
+    <h3>Q. 一括置換のボタンを押すと、元のファイルは書き換わりますか？</h3>
+    <p>A. いいえ。アップロードした元のファイルはブラウザ内で読み込んだだけで変更されず、置換後の内容は新しいファイルとしてダウンロードされます。「テーマ参照」の行を置換すると、そのテーマ（マスター）を使っている全スライドに影響する点に注意してください（標準の「フォントの置換」ダイアログは、マスター単体や表のセル内の指定まで一括では置き換えられず、グラフ内のテキストにも対応していません）。</p>
   </div>
   <div class="en-only">
     <h2>How to use &amp; FAQ</h2>
@@ -137,7 +146,7 @@ html[lang=en] .en-only{display:block}
       <li>Drag and drop a PowerPoint (.pptx) file into the box above, or click it to choose one.</li>
       <li>Check "Theme fonts per master" to see the fonts the file's theme is actually supposed to use (heading/body, Latin/East Asian). A "(not set)" entry means the rendered font can vary by PC.</li>
       <li>Check "Font usage" to see exactly which font is recorded where (which slide), and whether it's a theme reference or a direct override. A directly-specified, non-embedded font is the most likely cause of a file looking different on another PC.</li>
-      <li>Download the list as CSV if you need a record.</li>
+      <li>Download the list as CSV if you need a record. To fix the culprit font, type a replacement name into the "Bulk-replace a font and export" row and click the button to download a new file with just that font swapped.</li>
     </ol>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter). The file's contents are never modified or saved anywhere.</p>
@@ -154,7 +163,9 @@ html[lang=en] .en-only{display:block}
     <h3>Q. Which formats and sizes are supported?</h3>
     <p>A. PowerPoint 2007+ .pptx files. The older .ppt format and password-protected files are not supported. Everything runs in your browser's memory, so very large files (several hundred MB) may take a while to diagnose.</p>
     <h3>Q. If I act on the results, is the garbling guaranteed to be fixed?</h3>
-    <p>A. This tool only diagnoses — it never modifies your file. Also, any text that has no explicit or direct font setting (and so doesn't appear in the list above) simply uses the theme's default font as-is. Actually fixing things requires replacing fonts or embedding them in PowerPoint itself.</p>
+    <p>A. Typing a replacement name into a row and exporting replaces every occurrence of that font at once. That said, text with no explicit or direct font setting (and so doesn't appear in the list above) still uses the theme's default font and is unaffected, and this tool's replacement covers slides and masters (including table cells) only — chart text, SmartArt and similar locations that don't appear in the list are out of scope. Fixing those still requires PowerPoint itself.</p>
+    <h3>Q. Does clicking the replace button change my original file?</h3>
+    <p>A. No. The file you uploaded is only read in your browser and is never altered — the replaced result is downloaded as a new file. Note that replacing a "theme reference" row affects every slide that uses that theme (master), since PowerPoint's own Replace Fonts dialog can't bulk-replace fonts inside a single master or inside table cells either, and doesn't touch chart text at all.</p>
   </div>
 </section>
 
@@ -196,7 +207,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで読み込みが行われます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}},
     {"@type":"Question","name":"標準の「フォントの置換」ダイアログと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"標準のダイアログはファイル全体で使われているフォント名の一覧は出せますが、どのスライドで使われているか、テーマ経由か直接指定かは分かりません。このツールは使用箇所とテーマ参照／直接指定の区別を併せて表示します。"}},
     {"@type":"Question","name":"「テーマ参照」と「直接指定」の違いは何ですか？","acceptedAnswer":{"@type":"Answer","text":"テーマで選んだフォントはファイル内部で「+mn-lt」等の記号で記録され、実名はテーマ側にあります。このツールはこの記号を実際のフォント名に解決して表示します。直接指定はその場所だけフォント名がそのまま書き込まれているもので、他のPCにそのフォントが無いと表示が変わりやすい原因になります。"}},
-    {"@type":"Question","name":"「埋め込み」とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"PowerPointにはフォント自体をファイルに保存する「フォントの埋め込み」機能があります（ファイル→オプション→保存）。埋め込まれていれば別のPCでも見た目が変わりません。このツールは埋め込み状況を一覧に表示します。"}}
+    {"@type":"Question","name":"「埋め込み」とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"PowerPointにはフォント自体をファイルに保存する「フォントの埋め込み」機能があります（ファイル→オプション→保存）。埋め込まれていれば別のPCでも見た目が変わりません。このツールは埋め込み状況を一覧に表示します。"}},
+    {"@type":"Question","name":"フォントを一括置換したファイルを書き出せますか？","acceptedAnswer":{"@type":"Answer","text":"はい。一覧の行に新しいフォント名を入力してボタンを押すと、そのフォントの指定箇所（スライド・マスター・表内を含む）を一括置換した新しいファイルをダウンロードできます。元のファイルは変更されません。グラフ内のテキストは対象外です。"}}
   ]
 }
 </script>
@@ -351,11 +363,12 @@ function readFontScheme(themeXml){
 
 function resolveThemeFont(typeface,theme){
   var m=/^\+(mj|mn)-(lt|ea|cs)$/.exec(typeface||"");
-  if(!m) return {name:typeface,isThemeRef:false,unresolved:false};
-  if(!theme) return {name:typeface,isThemeRef:true,unresolved:true};
+  if(!m) return {name:typeface,isThemeRef:false,unresolved:false,fam:null};
+  var famName=(m[1]==="mj")?"major":"minor";
+  if(!theme) return {name:typeface,isThemeRef:true,unresolved:true,fam:famName};
   var fam=(m[1]==="mj")?theme.major:theme.minor;
   var val=fam[m[2]]||"";
-  return {name:val||typeface,isThemeRef:true,unresolved:!val};
+  return {name:val||typeface,isThemeRef:true,unresolved:!val,fam:famName};
 }
 
 function scanFonts(xml){
@@ -415,7 +428,7 @@ async function analyzePptx(bytes){
     var themePath=themeRel?resolveRelPath(dirName(mp),themeRel.target):null;
     var themeXml=themePath?await readEntryText(bytes,entries,themePath):null;
     var scheme=readFontScheme(themeXml);
-    var info={idx:mi+1,path:mp,themeName:(scheme&&scheme.name)||"",
+    var info={idx:mi+1,path:mp,themePath:themePath,themeName:(scheme&&scheme.name)||"",
       major:(scheme&&scheme.major)||{lt:"",ea:"",cs:""},
       minor:(scheme&&scheme.minor)||{lt:"",ea:"",cs:""}};
     masterInfo.push(info);
@@ -445,13 +458,18 @@ async function analyzePptx(bytes){
     var entry=occKey2entry[key];
     if(!entry){
       entry={name:resolved.name,script:f.script,isThemeRef:resolved.isThemeRef,
-        embedded:!!embeddedNames[resolved.name],locs:[]};
+        embedded:!!embeddedNames[resolved.name],locs:[],themeTargets:[]};
       occKey2entry[key]=entry;
       occurrences.push(entry);
     }
     var locKey=loc.type+loc.idx;
-    if(entry.locs.some(function(l){return (l.type+l.idx)===locKey})) return;
-    entry.locs.push(loc);
+    if(!entry.locs.some(function(l){return (l.type+l.idx)===locKey})) entry.locs.push(loc);
+    if(resolved.isThemeRef && theme && theme.idx){
+      var ttKey=theme.idx+"|"+resolved.fam;
+      if(!entry.themeTargets.some(function(t){return (t.masterIdx+"|"+t.fam)===ttKey})){
+        entry.themeTargets.push({masterIdx:theme.idx,fam:resolved.fam});
+      }
+    }
   }
 
   for(var si=0;si<slidePaths.length;si++){
@@ -487,6 +505,7 @@ async function analyzePptx(bytes){
 
   return {
     slideCount:slidePaths.length,
+    slidePaths:slidePaths,
     masterInfo:masterInfo,
     occurrences:occurrences,
     hasCsUsage:hasCsUsage,
@@ -495,11 +514,150 @@ async function analyzePptx(bytes){
 }
 
 /* =====================================================================
+   フォント一括置換 → ZIP書き出し（direct指定はスライド/マスターXML、
+   theme参照はマスターのテーマXMLのa:majorFont/a:minorFontを書き換える）。
+   ===================================================================== */
+function xmlAttrEscape(s){
+  return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});
+}
+function replaceTypefaceTag(xml,tagName,oldVal,newValEsc){
+  var re=new RegExp("<"+tagName+"\\b[^>]*>","g");
+  return xml.replace(re,function(tagText){
+    var m=/typeface="([^"]*)"/.exec(tagText);
+    if(!m) return tagText;
+    if(decodeXmlEntities(m[1])!==oldVal) return tagText;
+    return tagText.replace(/typeface="[^"]*"/,'typeface="'+newValEsc+'"');
+  });
+}
+function replaceThemeFamilyFont(xml,fam,script,newValEsc){
+  var famTag=fam==="major"?"a:majorFont":"a:minorFont";
+  var blockRe=new RegExp("(<"+famTag+"\\b[^>]*>)([\\s\\S]*?)(</"+famTag+">)");
+  return xml.replace(blockRe,function(whole,open,inner,close){
+    var tag=script==="lt"?"a:latin":(script==="ea"?"a:ea":"a:cs");
+    var tagRe=new RegExp("<"+tag+"\\b[^>]*/?>");
+    return open+inner.replace(tagRe,function(tagText){
+      if(!/typeface="[^"]*"/.test(tagText)) return tagText;
+      return tagText.replace(/typeface="[^"]*"/,'typeface="'+newValEsc+'"');
+    })+close;
+  });
+}
+async function buildReplacedPptx(bytes,data,replacements){
+  var tagForScript={lt:"a:latin",ea:"a:ea",cs:"a:cs"};
+  var entries=zipCentralDirectory(bytes);
+  var xmlCache={};
+  async function loadXml(path){
+    if(!xmlCache.hasOwnProperty(path)) xmlCache[path]=await readEntryText(bytes,entries,path);
+    return xmlCache[path];
+  }
+  for(var r=0;r<replacements.length;r++){
+    var o=replacements[r].occurrence, newVal=replacements[r].newName;
+    var newValEsc=xmlAttrEscape(newVal);
+    if(!o.isThemeRef){
+      for(var li=0;li<o.locs.length;li++){
+        var loc=o.locs[li];
+        var path=loc.type==="slide"?data.slidePaths[loc.idx-1]:data.masterInfo[loc.idx-1].path;
+        if(!path) continue;
+        var xml=await loadXml(path);
+        xmlCache[path]=replaceTypefaceTag(xml,tagForScript[o.script],o.name,newValEsc);
+      }
+    }else{
+      for(var ti=0;ti<o.themeTargets.length;ti++){
+        var tt=o.themeTargets[ti];
+        var master=data.masterInfo[tt.masterIdx-1];
+        var themePath=master&&master.themePath;
+        if(!themePath) continue;
+        var txml=await loadXml(themePath);
+        xmlCache[themePath]=replaceThemeFamilyFont(txml,tt.fam,o.script,newValEsc);
+      }
+    }
+  }
+  var enc=new TextEncoder(), outFiles=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    if(xmlCache.hasOwnProperty(en.name)) outFiles.push({name:en.name,bytes:enc.encode(xmlCache[en.name])});
+    else outFiles.push({name:en.name,bytes:await zipReadEntry(bytes,en)});
+  }
+  return await buildZip(outFiles);
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
    UI
    ===================================================================== */
 var T={
  ja:{title:"別のPCで文字化け・レイアウト崩れする原因を確認：使用フォント一覧",
-  sub:"PowerPoint(.pptx)ファイルの各スライド・各スライドマスターで実際に指定されているフォントを一覧化します。「テーマのフォント」への参照（+mn-lt等）は実際のフォント名に解決し、スライド側で直接指定（上書き）されたフォントとは区別して表示します。標準の「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も確認できます。フォントの埋め込み状況も表示します。ファイルを開かず、ブラウザの中だけで診断します。",
+  sub:"PowerPoint(.pptx)ファイルの各スライド・各スライドマスターで実際に指定されているフォントを一覧化します。「テーマのフォント」への参照（+mn-lt等）は実際のフォント名に解決し、スライド側で直接指定（上書き）されたフォントとは区別して表示します。標準の「フォントの置換」ダイアログでは分からない使用箇所（スライド番号）も確認できます。フォントの埋め込み状況も表示するほか、選んだフォントを別のフォントに一括置換したファイルの書き出しにも対応しています（マスターや表内の指定も対象。グラフ内のテキストは対象外）。ファイルを開かず、ブラウザの中だけで処理します。",
   dropzoneText:"ここにPowerPoint(.pptx)ファイルをドラッグ＆ドロップ、またはクリックして選択",
   dropzoneHint:"1回に1ファイル。.pptxのみ対応（.ppt・パスワード保護は読み込めません）。ファイルは選択した端末の中だけで処理されます。",
   overviewHeading:"全体の概要",
@@ -512,16 +670,25 @@ var T={
   usageHeading:"フォント使用一覧（スライド・マスター別）",
   usageHint:"各スライド・マスターのXMLに実際に記録されているフォント指定を集計しています。「直接指定」はテーマと無関係にその場所だけで上書きされたフォントで、別のPCに同じフォントが入っていないと表示が変わりやすい項目です。",
   colFont:"フォント名", colScript:"用途", colKind:"指定方法", colEmbedded:"埋め込み", colLocs:"使用箇所", colCount:"件数",
+  colReplace:"置換後のフォント名",
   scriptLt:"欧文（半角英数字）", scriptEa:"日本語（全角）", scriptCs:"複合文字用",
   kindDirect:"直接指定", kindTheme:"テーマ参照",
   embYes:"済", embNo:"未埋め込み",
   locSlide:"スライド", locMaster:"マスター",
   csvBtn:"一覧をCSVでダウンロード",
+  replaceHeading:"選んだフォントを一括置換して書き出す",
+  replaceHint:"上の一覧の行ごとに「置換後のフォント名」を入力すると、そのフォントだけを新しいフォント名に一括置換したファイルを書き出せます（空欄の行は変更しません）。「テーマ参照」の行を置換すると、そのテーマ（マスター）を使う全スライドに影響します。グラフ内のテキストは対象外です。元のファイルは書き換えず、新しいファイルとしてダウンロードされます。",
+  replaceBtn:"入力した置換を適用してダウンロード",
+  replacePlaceholder:"変更しない",
+  replaceWorking:"書き出し中…",
+  replaceNoneSelected:"少なくとも1つの行に、置換後のフォント名を入力してください。",
+  replaceDone:"置換したファイルをダウンロードしました。",
+  replaceError:"書き出しに失敗しました。ファイルが壊れていないか確認し、もう一度お試しください。",
   removeBtn:"削除",loadingLabel:"読み込み中…",
   errBad:"読み込めませんでした（.pptx以外の形式か、パスワード保護の可能性があります）",
   feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
  en:{title:"Why does this PowerPoint look different on another PC? Font usage list",
-  sub:"Lists every font actually specified in each slide and each slide master of a PowerPoint (.pptx) file. References to the theme's fonts (placeholders like +mn-lt) are resolved to their real names, and shown separately from fonts directly overridden on a specific slide. Also shows the location (slide number) that PowerPoint's own \"Replace Fonts\" dialog doesn't, plus whether each font is embedded. Diagnosed entirely in your browser, without opening the file.",
+  sub:"Lists every font actually specified in each slide and each slide master of a PowerPoint (.pptx) file. References to the theme's fonts (placeholders like +mn-lt) are resolved to their real names, and shown separately from fonts directly overridden on a specific slide. Also shows the location (slide number) that PowerPoint's own \"Replace Fonts\" dialog doesn't, plus whether each font is embedded — and can export a copy with a chosen font bulk-replaced (covering masters and table cells too; chart text is out of scope). Processed entirely in your browser, without opening the file.",
   dropzoneText:"Drag and drop a PowerPoint (.pptx) file here, or click to choose",
   dropzoneHint:"One file at a time. .pptx only (.ppt and password-protected files aren't supported). Everything happens on this device.",
   overviewHeading:"Overview",
@@ -534,11 +701,20 @@ var T={
   usageHeading:"Font usage (by slide / master)",
   usageHint:"Aggregated from the font settings actually recorded in each slide's and master's XML. \"Direct override\" means the font was set at that one spot regardless of the theme — the most likely culprit if the recipient's PC lacks that font.",
   colFont:"Font", colScript:"Used for", colKind:"How it's set", colEmbedded:"Embedded", colLocs:"Location", colCount:"Count",
+  colReplace:"Replace with",
   scriptLt:"Latin", scriptEa:"East Asian", scriptCs:"Complex script",
   kindDirect:"Direct override", kindTheme:"Theme reference",
   embYes:"Yes", embNo:"No",
   locSlide:"Slide", locMaster:"Master",
   csvBtn:"Download this list as CSV",
+  replaceHeading:"Bulk-replace a font and export",
+  replaceHint:"Type a replacement name into the \"Replace with\" box on any row in the list above, and this exports a copy with only that font swapped out everywhere (rows left blank are unchanged). Replacing a \"theme reference\" row affects every slide that uses that theme (master). Chart text is out of scope. Your original file is never modified — the result downloads as a new file.",
+  replaceBtn:"Apply replacements and download",
+  replacePlaceholder:"No change",
+  replaceWorking:"Building file…",
+  replaceNoneSelected:"Enter a replacement font name in at least one row first.",
+  replaceDone:"Downloaded the replaced file.",
+  replaceError:"Couldn't build the file. Please check it isn't corrupted and try again.",
   removeBtn:"Remove",loadingLabel:"Loading…",
   errBad:"Could not read this file (it may not be .pptx, or it's password-protected)",
   feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
@@ -546,14 +722,18 @@ var T={
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={fileName:"",loading:false,error:"",data:null};
+var state={fileName:"",loading:false,error:"",data:null,bytes:null,replacing:false};
 
-function resetFile(){ state={fileName:"",loading:false,error:"",data:null}; render(); }
+function resetFile(){ state={fileName:"",loading:false,error:"",data:null,bytes:null,replacing:false}; render(); }
 
 function addFile(file){
-  state={fileName:file.name,loading:true,error:"",data:null};
+  state={fileName:file.name,loading:true,error:"",data:null,bytes:null,replacing:false};
   render();
-  file.arrayBuffer().then(function(buf){ return analyzePptx(new Uint8Array(buf)); })
+  file.arrayBuffer().then(function(buf){
+    var bytes=new Uint8Array(buf);
+    state.bytes=bytes;
+    return analyzePptx(bytes);
+  })
     .then(function(d){ state.loading=false; state.data=d; render(); })
     .catch(function(){ state.loading=false; state.error=T[lang].errBad; render(); });
 }
@@ -597,11 +777,12 @@ function formatLocs(locs){
 
 function renderUsage(data){
   var t=T[lang];
-  var h="<thead><tr><th>"+esc(t.colFont)+"</th><th>"+esc(t.colScript)+"</th><th>"+esc(t.colKind)+"</th><th>"+esc(t.colEmbedded)+"</th><th>"+esc(t.colLocs)+"</th><th>"+esc(t.colCount)+"</th></tr></thead><tbody>";
-  data.occurrences.forEach(function(o){
+  var h="<thead><tr><th>"+esc(t.colFont)+"</th><th>"+esc(t.colScript)+"</th><th>"+esc(t.colKind)+"</th><th>"+esc(t.colEmbedded)+"</th><th>"+esc(t.colLocs)+"</th><th>"+esc(t.colCount)+"</th><th>"+esc(t.colReplace)+"</th></tr></thead><tbody>";
+  data.occurrences.forEach(function(o,i){
     var kindBadge="<span class='badge "+(o.isThemeRef?"theme":"direct")+"'>"+esc(o.isThemeRef?t.kindTheme:t.kindDirect)+"</span>";
     var embBadge="<span class='badge "+(o.embedded?"emb":"noemb")+"'>"+esc(o.embedded?t.embYes:t.embNo)+"</span>";
-    h+="<tr><td>"+esc(o.name)+"</td><td>"+esc(scriptLabel(o.script))+"</td><td>"+kindBadge+"</td><td>"+embBadge+"</td><td class='detail'>"+esc(formatLocs(o.locs))+"</td><td>"+o.count+"</td></tr>";
+    h+="<tr><td>"+esc(o.name)+"</td><td>"+esc(scriptLabel(o.script))+"</td><td>"+kindBadge+"</td><td>"+embBadge+"</td><td class='detail'>"+esc(formatLocs(o.locs))+"</td><td>"+o.count+"</td>"+
+      "<td><input type='text' class='replaceInput' data-occ-idx='"+i+"' placeholder='"+esc(t.replacePlaceholder)+"' style='width:100%;min-width:140px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)'></td></tr>";
   });
   h+="</tbody>";
   $("usageTable").innerHTML=h;
@@ -623,11 +804,12 @@ function renderFileCard(){
 function render(){
   renderFileCard();
   if(!state.fileName || state.loading || state.error || !state.data){
-    $("overviewCard").style.display="none"; $("themeCard").style.display="none"; $("usageCard").style.display="none";
+    $("overviewCard").style.display="none"; $("themeCard").style.display="none"; $("usageCard").style.display="none"; $("replaceCard").style.display="none";
     return;
   }
   var d=state.data, t=T[lang];
-  $("overviewCard").style.display=""; $("themeCard").style.display=""; $("usageCard").style.display="";
+  $("overviewCard").style.display=""; $("themeCard").style.display=""; $("usageCard").style.display=""; $("replaceCard").style.display="";
+  $("replaceStatus").style.display="none";
   var items=[
     [d.slideCount, t.statSlides],
     [d.masterInfo.length, t.statMasters],
@@ -669,6 +851,41 @@ $("csvBtn").addEventListener("click",function(){
   var a=document.createElement("a"); a.href=url; a.download=(state.fileName||"pptx")+"_フォント一覧.csv";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url)},2000);
+});
+
+function outBaseName(name){
+  var i=(name||"pptx").lastIndexOf(".");
+  return i>0?name.slice(0,i):(name||"pptx");
+}
+
+$("replaceBtn").addEventListener("click",function(){
+  if(!state.data || !state.bytes || state.replacing) return;
+  var t=T[lang];
+  var inputs=document.querySelectorAll("#usageTable .replaceInput");
+  var replacements=[];
+  for(var i=0;i<inputs.length;i++){
+    var v=inputs[i].value.trim();
+    if(!v) continue;
+    var idx=parseInt(inputs[i].getAttribute("data-occ-idx"),10);
+    var occ=state.data.occurrences[idx];
+    if(occ && v!==occ.name) replacements.push({occurrence:occ,newName:v});
+  }
+  var statusEl=$("replaceStatus");
+  statusEl.style.display="";
+  if(!replacements.length){ statusEl.textContent=t.replaceNoneSelected; return; }
+  state.replacing=true;
+  statusEl.textContent=t.replaceWorking;
+  buildReplacedPptx(state.bytes,state.data,replacements)
+    .then(function(outBytes){
+      var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a"); a.href=url; a.download=outBaseName(state.fileName)+"_フォント置換.pptx";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url)},2000);
+      state.replacing=false;
+      statusEl.textContent=t.replaceDone;
+    })
+    .catch(function(){ state.replacing=false; statusEl.textContent=t.replaceError; });
 });
 
 function applyLang(){
