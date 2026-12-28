@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
 <title>印刷範囲・印刷タイトル・改ページがシートごとにバラバラ：全シート一覧・一括解除 | てのひらツール</title>
-<meta name="description" content="シートを増やしていくうちに、印刷範囲・印刷タイトル（行/列の固定表示）・手動の改ページ位置がシートごとにバラバラに設定され、どこに何が設定されているか分からなくなっていませんか。Excelの「ページレイアウト」タブはシートを選んでから1枚ずつ操作するしかなく、全シートを一度に確認・解除する方法がありません。Excel(.xlsx/.xlsm)の全シートを解析し、印刷範囲・印刷タイトル・改ページの設定状況を一覧表示。選んだシート・項目だけをまとめて解除した新しいファイルをその場で書き出します。ブラウザ内だけで処理し、ファイルは送信されません。When print areas, print titles and manual page breaks are scattered across dozens of sheets, this lists every sheet's settings at once and clears only the ones you choose, entirely in your browser.">
+<meta name="description" content="シートを増やしていくうちに、印刷範囲・印刷タイトル（行/列の固定表示）・手動の改ページ位置がシートごとにバラバラに設定され、どこに何が設定されているか分からなくなっていませんか。Excelの「ページレイアウト」タブはシートを選んでから1枚ずつ操作するしかなく、全シートを一度に確認・解除する方法がありません。Excel(.xlsx/.xlsm)の全シートを解析し、印刷範囲・印刷タイトル・改ページの設定状況を一覧表示。選んだシート・項目だけをまとめて解除した新しいファイルをその場で書き出します。複数ファイルを一度に追加して、結果をまとめてZIPでダウンロードすることもできます。ブラウザ内だけで処理し、ファイルは送信されません。When print areas, print titles and manual page breaks are scattered across dozens of sheets, this lists every sheet's settings at once and clears only the ones you choose, entirely in your browser. Add several files at once and download every result together as one ZIP.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-insatsu/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -26,12 +26,14 @@ h2{font-size:1.1rem;margin:0 0 12px}
 #dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
 #dropzone strong{color:var(--fg)}
 .hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
-.fileCard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
-.fileCard .fName{font-weight:700;word-break:break-all;min-width:140px}
-.fileCard .fMeta{color:var(--muted);font-size:.85rem}
-.fileCard .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
-.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
-.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.fileHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.fileHead .fName{font-weight:700;word-break:break-all;min-width:140px}
+.fileHead .fMeta{color:var(--muted);font-size:.85rem}
+.fileHead .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+.fileHead button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileHead button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.zipRow{margin-top:0}
 .statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
 .statBox .n{font-size:1.4rem;font-weight:700}
@@ -83,36 +85,17 @@ html[lang=en] .en-only{display:block}
 <section class="card">
   <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
     <p data-i="dropzoneText"><strong>ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
-    <p class="hint" data-i="dropzoneHint">1回に1ファイル。全シートの印刷範囲・印刷タイトル・改ページを解析します。ファイルは選択した端末の中だけで処理されます。</p>
+    <p class="hint" data-i="dropzoneHint">複数ファイルを一度に追加できます。それぞれ全シートの印刷範囲・印刷タイトル・改ページを解析します。ファイルは選択した端末の中だけで処理されます。</p>
   </div>
-  <input type="file" id="fileInput" accept=".xlsx,.xlsm" style="display:none">
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" multiple style="display:none">
 </section>
 
-<section class="card" id="fileCardSec" style="display:none">
-  <div class="fileCard" id="fileCard"></div>
-</section>
+<p class="row zipRow" id="zipRow" style="display:none">
+  <button type="button" class="primary" id="zipBtn" data-i="zipBtn">まとめてZIPでダウンロード</button>
+  <span class="hint" id="zipMsg"></span>
+</p>
 
-<section class="card" id="statsCard" style="display:none">
-  <h2 data-i="statsHeading">シートごとの印刷設定</h2>
-  <div class="statGrid" id="statGrid"></div>
-  <div class="quickRow">
-    <button type="button" class="quick" id="selAllBtn" data-i="selAllBtn">設定がある項目を全て選択</button>
-    <button type="button" class="quick" id="selNoneBtn" data-i="selNoneBtn">選択解除</button>
-  </div>
-  <p id="resultMsgOk" class="okBox" style="display:none" data-i="resultMsgOk">チェックした項目を解除した新しいファイルを書き出せます。</p>
-  <p id="resultMsgNone" class="warnBox" style="display:none" data-i="resultMsgNone">印刷範囲・印刷タイトル・改ページは、どのシートにも設定されていませんでした。</p>
-  <p style="margin-top:4px">
-    <button type="button" class="primary" id="buildBtn" disabled data-i="buildBtn">選んだ項目を解除したファイルを書き出す</button>
-    <button type="button" class="secondary" id="csvBtn" disabled data-i="csvBtn">一覧をCSVで書き出す</button>
-  </p>
-  <p class="hint" id="buildMsg"></p>
-</section>
-
-<section class="card" id="listCard" style="display:none">
-  <h2 data-i="listHeading">シート別の一覧</h2>
-  <p class="hint" data-i="listHint">チェックを入れた項目だけが解除されます。設定が無い項目のチェックボックスは操作できません。</p>
-  <div id="listBox"></div>
-</section>
+<div id="filesBox"></div>
 
 <section class="card about">
   <div class="ja-only">
@@ -132,6 +115,8 @@ html[lang=en] .en-only{display:block}
     <p>A. 印刷範囲を明示的に指定していない状態と同じになり、Excelは各シートの使用範囲（データが入っている範囲）をもとに自動で印刷対象を判定します。使用範囲自体が実データより広がっている場合は、白紙ページが出ることがあります（この症状には「使用範囲」リセットツールが対応します）。</p>
     <h3>Q. 一部のシートだけ解除することはできますか？</h3>
     <p>A. できます。一覧のチェックボックスはシート・項目ごとに独立しています。あるシートは印刷範囲だけ解除し、別のシートは改ページだけ解除する、といった選び方も可能です。</p>
+    <h3>Q. 複数のファイルをまとめてダウンロードできますか？</h3>
+    <p>A. できます。ファイルは一度に何件でも追加でき、それぞれ個別に結果をダウンロードできるほか、2件以上を追加すると「まとめてZIPでダウンロード」ボタンが表示され、各ファイルでチェックした項目を解除した結果をまとめて1つのZIPとして保存できます。</p>
     <h3>Q. 対応しているファイル形式は？</h3>
     <p>A. Excel 2007以降の.xlsx・.xlsm形式に対応しています。古い.xls形式や、パスワードで保護されたファイルは読み込めません。</p>
     <h3>Q. 元のファイルは変更されますか？</h3>
@@ -156,6 +141,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Same as if no print area had ever been set: Excel falls back to each sheet's used range to decide what to print. If that used range itself extends past your real data, you may still see blank pages — our used-range reset tool handles that specific case.</p>
     <h3>Q. Can I clear just some sheets, or just one setting?</h3>
     <p>A. Yes. Every checkbox is independent per sheet and per item — you could clear only the print area on one sheet and only the page breaks on another.</p>
+    <h3>Q. Can I download several files together?</h3>
+    <p>A. Yes. Add as many files as you like; each can be downloaded on its own, and once you've added two or more, a "Download all as ZIP" button appears that bundles every file's checked-and-cleared result into a single ZIP.</p>
     <h3>Q. Which file formats are supported?</h3>
     <p>A. Excel 2007+ .xlsx and .xlsm files. The older .xls format and password-protected files are not supported.</p>
     <h3>Q. Is my original file modified?</h3>
@@ -241,7 +228,8 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"「印刷範囲」「印刷タイトル」「改ページ」とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"印刷範囲はページレイアウトタブで設定する印刷対象のセル範囲（_xlnm.Print_Area）、印刷タイトルは全ページに繰り返す行・列の指定（_xlnm.Print_Titles）、改ページは手動で挿入した改ページ位置です。いずれもシートごとに個別設定するしかなく、全シート一括で確認・解除する画面はありません。"}},
     {"@type":"Question","name":"「すべての改ページを解除」コマンドと何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"Excel本体のコマンドは今開いている1枚のシートの手動改ページしか解除しません。このツールは印刷範囲・印刷タイトルも含めた3項目を全シート分まとめて一覧化し、選んだシートだけ一度に解除します。"}},
     {"@type":"Question","name":"印刷の向き・用紙サイズ・拡大縮小・余白・ヘッダーフッターは変わりますか？","acceptedAnswer":{"@type":"Answer","text":"変わりません。変更するのは印刷範囲・印刷タイトル・手動の改ページ位置の3項目だけです。"}},
-    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は新しいファイルとしてダウンロードされます。元のファイルは変更されません。"}}
+    {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。読み込んだファイルはブラウザのメモリ上でのみ扱われ、結果は新しいファイルとしてダウンロードされます。元のファイルは変更されません。"}},
+    {"@type":"Question","name":"複数のファイルをまとめてダウンロードできますか？","acceptedAnswer":{"@type":"Answer","text":"できます。2件以上のファイルを追加すると「まとめてZIPでダウンロード」ボタンが表示され、各ファイルでチェックした項目を解除した結果を1つのZIPファイルとしてまとめてダウンロードできます。"}}
   ]
 }
 </script>
@@ -583,7 +571,8 @@ var T={
  ja:{title:"シートごとに印刷範囲・印刷タイトル・改ページがバラバラなときの一覧・一括解除",
   sub:"Excelでシートを増やしていくと、印刷範囲・印刷タイトル（繰り返す行/列）・手動の改ページ位置がシートごとに別々に設定され、どのシートに何が設定されているか分からなくなります。「ページレイアウト」タブの各機能はシートを選んでから1枚ずつ操作するしかなく、全シートを一度に確認・解除する手段はありません。このツールはExcel(.xlsx/.xlsm)の全シートを解析し、印刷範囲・印刷タイトル・改ページの設定状況を一覧表示したうえで、選んだシート・項目だけをまとめて解除した新しいファイルを書き出します。印刷の向き・用紙サイズ・拡大縮小・余白は変更しません。元のファイルも変更しません。",
   dropzoneText:"ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ、またはクリックして選択",
-  dropzoneHint:"1回に1ファイル。全シートの印刷範囲・印刷タイトル・改ページを解析します。ファイルは選択した端末の中だけで処理されます。",
+  dropzoneHint:"複数ファイルを一度に追加できます。それぞれ全シートの印刷範囲・印刷タイトル・改ページを解析します。ファイルは選択した端末の中だけで処理されます。",
+  zipBtn:"まとめてZIPでダウンロード",zipBtnBusy:"ZIP作成中…",zipDone:"ダウンロードしました：",zipErr:"ZIPの作成に失敗しました。",
   statsHeading:"シートごとの印刷設定",
   statSheets:"シート数",statArea:"印刷範囲ありのシート",statTitles:"印刷タイトルありのシート",statBreaks:"改ページありのシート",
   selAllBtn:"設定がある項目を全て選択",selNoneBtn:"選択解除",
@@ -603,7 +592,8 @@ var T={
  en:{title:"List every sheet's print area, print titles and page breaks — and clear the ones you choose",
   sub:"As a workbook grows, the print area, print titles (repeating rows/columns) and manual page breaks end up set separately on each sheet, until it's hard to tell what's set where. Excel's Page Layout tab only lets you review or clear these one sheet at a time — there's no screen that covers every sheet at once. This tool analyzes every sheet in an Excel (.xlsx/.xlsm) workbook, lists the print area, print titles and page-break status for each, and builds a copy with only the sheets and items you select cleared. Orientation, paper size, scaling and margins are left untouched. Your original file is untouched too.",
   dropzoneText:"Drag and drop an Excel (.xlsx/.xlsm) file here, or click to choose",
-  dropzoneHint:"One file at a time. Every sheet's print area, print titles and page breaks are analyzed. Everything happens on this device.",
+  dropzoneHint:"Add several files at once. Every sheet's print area, print titles and page breaks are analyzed for each. Everything happens on this device.",
+  zipBtn:"Download all as ZIP",zipBtnBusy:"Building ZIP…",zipDone:"Downloaded: ",zipErr:"Couldn't build the ZIP.",
   statsHeading:"Print settings per sheet",
   statSheets:"Sheets",statArea:"Sheets with a print area",statTitles:"Sheets with print titles",statBreaks:"Sheets with page breaks",
   selAllBtn:"Select everything that's set",selNoneBtn:"Clear selection",
@@ -624,44 +614,71 @@ var T={
 var lang="ja";
 try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
 
-var state={fileName:"",fileSize:0,loading:false,error:"",parsed:null,selected:{},building:false,buildMsg:""};
+var files=[], nextId=1, zipBuilding=false;
 
-function resetFile(){ state={fileName:"",fileSize:0,loading:false,error:"",parsed:null,selected:{},building:false,buildMsg:""}; render(); }
+function findFile(id){ return files.filter(function(f){return f.id===id})[0]; }
+
+function selectAllForFile(f){
+  if(!f.parsed) return;
+  f.selected={};
+  f.parsed.rows.forEach(function(r){
+    if(r.areaValue) f.selected[r.index+":area"]=true;
+    if(r.titleValue) f.selected[r.index+":titles"]=true;
+    if(r.hasBreaks) f.selected[r.index+":breaks"]=true;
+  });
+}
 
 function addFile(file){
-  state={fileName:file.name,fileSize:file.size,loading:true,error:"",parsed:null,selected:{},building:false,buildMsg:""};
+  var f={id:nextId++,name:file.name,size:file.size,loading:true,error:"",parsed:null,selected:{},building:false,buildMsg:""};
+  files.push(f);
   render();
   (async function(){
     try{
       var buf=await file.arrayBuffer();
       var parsed=await parseXlsxForInsatsu(new Uint8Array(buf));
-      state.loading=false; state.parsed=parsed; render();
+      f.loading=false; f.parsed=parsed;
+      selectAllForFile(f);
     }catch(e){
-      state.loading=false; state.error=T[lang].errBad; render();
+      f.loading=false; f.error=T[lang].errBad;
     }
+    render();
   })();
 }
+function removeFile(id){ files=files.filter(function(f){return f.id!==id}); render(); }
 
-function renderFileCard(){
-  var box=$("fileCard");
-  if(!state.fileName){ $("fileCardSec").style.display="none"; return; }
-  $("fileCardSec").style.display="";
-  var h="<span class='fName'>"+esc(state.fileName)+"</span>";
-  if(state.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
-  else if(state.error){ h+="<span class='fWarn'>"+esc(state.error)+"</span>"; }
-  else if(state.parsed){ h+="<span class='fMeta'>"+fmtBytes(state.fileSize)+"</span>"; }
-  h+="<button type='button' class='remove' id='removeFileBtn'>"+esc(T[lang].removeBtn)+"</button>";
-  box.innerHTML=h;
-  $("removeFileBtn").addEventListener("click",resetFile);
+function anySettable(f){
+  if(!f.parsed) return false;
+  return f.parsed.rows.some(function(r){ return r.areaValue || r.titleValue || r.hasBreaks; });
+}
+function selectedCount(f){ return Object.keys(f.selected).filter(function(k){return f.selected[k]}).length; }
+
+function suggestOutName(name){
+  var m=/^(.*)\.(xlsx|xlsm)$/i.exec(name);
+  if(!m) return name+"_印刷設定クリア.xlsx";
+  return m[1]+"_印刷設定クリア."+m[2].toLowerCase();
+}
+function downloadBlob(bytes,type,name){
+  var blob=new Blob([bytes],{type:type});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+function dedupeNames(outFiles){
+  var used={};
+  outFiles.forEach(function(o){
+    var name=o.name, i=2;
+    while(used[name]){
+      var m=/^(.*)(\.[^.]+)$/.exec(o.name);
+      name=m?(m[1]+"("+i+")"+m[2]):(o.name+"("+i+")");
+      i++;
+    }
+    used[name]=true; o.name=name;
+  });
 }
 
-function anySettable(){
-  if(!state.parsed) return false;
-  return state.parsed.rows.some(function(r){ return r.areaValue || r.titleValue || r.hasBreaks; });
-}
-
-function renderStats(){
-  var rows=state.parsed.rows;
+function renderStatGrid(f){
+  var rows=f.parsed.rows;
   var areaCount=rows.filter(function(r){return r.areaValue}).length;
   var titlesCount=rows.filter(function(r){return r.titleValue}).length;
   var breaksCount=rows.filter(function(r){return r.hasBreaks}).length;
@@ -671,35 +688,25 @@ function renderStats(){
     [titlesCount,T[lang].statTitles,titlesCount?"ok":""],
     [breaksCount,T[lang].statBreaks,breaksCount?"ok":""]
   ];
-  var h="";
+  var h="<div class='statGrid'>";
   items.forEach(function(it){ h+="<div class='statBox "+it[2]+"'><div class='n'>"+it[0]+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
-  $("statGrid").innerHTML=h;
-
-  var has=anySettable();
-  $("resultMsgOk").style.display=has?"":"none";
-  $("resultMsgNone").style.display=has?"none":"";
-  $("csvBtn").disabled=rows.length===0;
-  updateBuildState();
+  h+="</div>";
+  return h;
 }
 
-function selectedCount(){ return Object.keys(state.selected).filter(function(k){return state.selected[k]}).length; }
-function updateBuildState(){
-  $("buildBtn").disabled = selectedCount()===0 || state.building;
-}
-
-function renderList(){
-  var rows=state.parsed.rows;
-  if(!rows.length){ $("listCard").style.display="none"; return; }
-  $("listCard").style.display="";
-  var h="<div class='scroll'><table><thead><tr><th>"+esc(T[lang].colSheet)+"</th>"+
+function renderFileList(f){
+  var rows=f.parsed.rows;
+  if(!rows.length) return "";
+  var h="<h2>"+esc(T[lang].listHeading)+"</h2><p class='hint'>"+esc(T[lang].listHint)+"</p>";
+  h+="<div class='scroll'><table><thead><tr><th>"+esc(T[lang].colSheet)+"</th>"+
     "<th>"+esc(T[lang].colArea)+"</th><th class='center'>"+esc(T[lang].colClearArea)+"</th>"+
     "<th>"+esc(T[lang].colTitles)+"</th><th class='center'>"+esc(T[lang].colClearTitles)+"</th>"+
     "<th>"+esc(T[lang].colBreaks)+"</th><th class='center'>"+esc(T[lang].colClearBreaks)+"</th>"+
     "</tr></thead><tbody>";
   rows.forEach(function(r){
-    var areaCb = r.areaValue ? "<input type='checkbox' class='sel' data-key='"+r.index+":area' "+(state.selected[r.index+":area"]?"checked":"")+">" : "<input type='checkbox' disabled>";
-    var titlesCb = r.titleValue ? "<input type='checkbox' class='sel' data-key='"+r.index+":titles' "+(state.selected[r.index+":titles"]?"checked":"")+">" : "<input type='checkbox' disabled>";
-    var breaksCb = r.hasBreaks ? "<input type='checkbox' class='sel' data-key='"+r.index+":breaks' "+(state.selected[r.index+":breaks"]?"checked":"")+">" : "<input type='checkbox' disabled>";
+    var areaCb = r.areaValue ? "<input type='checkbox' class='sel' data-file-id='"+f.id+"' data-key='"+r.index+":area' "+(f.selected[r.index+":area"]?"checked":"")+">" : "<input type='checkbox' disabled>";
+    var titlesCb = r.titleValue ? "<input type='checkbox' class='sel' data-file-id='"+f.id+"' data-key='"+r.index+":titles' "+(f.selected[r.index+":titles"]?"checked":"")+">" : "<input type='checkbox' disabled>";
+    var breaksCb = r.hasBreaks ? "<input type='checkbox' class='sel' data-file-id='"+f.id+"' data-key='"+r.index+":breaks' "+(f.selected[r.index+":breaks"]?"checked":"")+">" : "<input type='checkbox' disabled>";
     var breaksText = r.hasBreaks ? (r.rowBreakCount+" / "+r.colBreakCount) : T[lang].none;
     h+="<tr><td>"+esc(r.name)+"</td>"+
       "<td class='mono'>"+esc(r.areaValue||T[lang].none)+"</td><td class='center'>"+areaCb+"</td>"+
@@ -708,81 +715,80 @@ function renderList(){
       "</tr>";
   });
   h+="</tbody></table></div>";
-  $("listBox").innerHTML=h;
-  var boxes=$("listBox").querySelectorAll("input.sel");
-  for(var i=0;i<boxes.length;i++){
-    boxes[i].addEventListener("change",function(){
-      var key=this.getAttribute("data-key");
-      if(this.checked) state.selected[key]=true; else delete state.selected[key];
-      updateBuildState();
-    });
+  return h;
+}
+
+function renderFileCard(f){
+  var h="<section class='card'><div class='fileHead'>";
+  h+="<span class='fName'>"+esc(f.name)+"</span>";
+  if(f.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+  else if(f.error){ h+="<span class='fWarn'>"+esc(f.error)+"</span>"; }
+  else if(f.parsed){ h+="<span class='fMeta'>"+fmtBytes(f.size)+"</span>"; }
+  h+="<button type='button' class='remove' data-act='remove' data-id='"+f.id+"'>"+esc(T[lang].removeBtn)+"</button>";
+  h+="</div>";
+  if(!f.loading && !f.error && f.parsed){
+    h+="<h2>"+esc(T[lang].statsHeading)+"</h2>";
+    h+=renderStatGrid(f);
+    h+="<div class='quickRow'>";
+    h+="<button type='button' class='quick' data-act='selAll' data-id='"+f.id+"'>"+esc(T[lang].selAllBtn)+"</button>";
+    h+="<button type='button' class='quick' data-act='selNone' data-id='"+f.id+"'>"+esc(T[lang].selNoneBtn)+"</button>";
+    h+="</div>";
+    var has=anySettable(f);
+    h+= has ? ("<p class='okBox'>"+esc(T[lang].resultMsgOk)+"</p>") : ("<p class='warnBox'>"+esc(T[lang].resultMsgNone)+"</p>");
+    h+="<p style='margin-top:4px'>";
+    h+="<button type='button' class='primary' data-act='build' data-id='"+f.id+"' "+((selectedCount(f)===0||f.building)?"disabled":"")+">"+esc(f.building?T[lang].buildBtnBusy:T[lang].buildBtn)+"</button> ";
+    h+="<button type='button' class='secondary' data-act='csv' data-id='"+f.id+"' "+(f.parsed.rows.length?"":"disabled")+">"+esc(T[lang].csvBtn)+"</button>";
+    h+="</p>";
+    if(f.buildMsg) h+="<p class='hint'>"+esc(f.buildMsg)+"</p>";
+    h+=renderFileList(f);
   }
+  h+="</section>";
+  return h;
+}
+
+function zipTargets(){ return files.filter(function(f){ return !f.loading && !f.error && f.parsed && selectedCount(f)>0; }); }
+
+function renderZipRow(){
+  var row=$("zipRow"), btn=$("zipBtn");
+  var targets=zipTargets();
+  if(files.length<2 || targets.length<2){ row.style.display="none"; return; }
+  row.style.display="";
+  btn.disabled=zipBuilding;
+  btn.textContent = zipBuilding ? T[lang].zipBtnBusy : T[lang].zipBtn+"（"+targets.length+(lang==="en"?" files":"件")+"）";
 }
 
 function render(){
-  renderFileCard();
-  $("buildMsg").textContent=state.buildMsg;
-  if(!state.fileName || state.loading || state.error || !state.parsed){
-    $("statsCard").style.display="none"; $("listCard").style.display="none";
-    return;
-  }
-  $("statsCard").style.display="";
-  renderStats();
-  renderList();
-}
-
-function suggestOutName(name){
-  var m=/^(.*)\.(xlsx|xlsm)$/i.exec(name);
-  if(!m) return name+"_印刷設定クリア.xlsx";
-  return m[1]+"_印刷設定クリア."+m[2].toLowerCase();
+  $("filesBox").innerHTML = files.map(renderFileCard).join("");
+  renderZipRow();
 }
 
 var dz=$("dropzone");
 ["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
 ["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
-dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addFile(fs[0]); });
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); });
 dz.addEventListener("click",function(){$("fileInput").click()});
 dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
-$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addFile(fs[0]); e.target.value=""; });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
 
-$("selAllBtn").addEventListener("click",function(){
-  if(!state.parsed) return;
-  state.parsed.rows.forEach(function(r){
-    if(r.areaValue) state.selected[r.index+":area"]=true;
-    if(r.titleValue) state.selected[r.index+":titles"]=true;
-    if(r.hasBreaks) state.selected[r.index+":breaks"]=true;
-  });
-  renderList(); updateBuildState();
-});
-$("selNoneBtn").addEventListener("click",function(){
-  state.selected={};
-  renderList(); updateBuildState();
-});
-
-$("buildBtn").addEventListener("click",function(){
-  if(!state.parsed || selectedCount()===0) return;
-  state.building=true; state.buildMsg=""; $("buildBtn").textContent=T[lang].buildBtnBusy; updateBuildState();
+function buildAndDownload(f){
+  if(!f.parsed || selectedCount(f)===0 || f.building) return;
+  f.building=true; f.buildMsg=""; render();
   (async function(){
     try{
-      var outBytes=await buildCleanedXlsx(state.parsed, state.selected);
-      var outName=suggestOutName(state.fileName);
-      var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement("a"); a.href=url; a.download=outName;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(url)},2000);
-      state.buildMsg=T[lang].buildDone+outName;
+      var outBytes=await buildCleanedXlsx(f.parsed, f.selected);
+      var outName=suggestOutName(f.name);
+      downloadBlob(outBytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",outName);
+      f.buildMsg=T[lang].buildDone+outName;
     }catch(err){
-      state.buildMsg=T[lang].errBad;
+      f.buildMsg=T[lang].errBad;
     }
-    state.building=false; $("buildBtn").textContent=T[lang].buildBtn; updateBuildState();
-    $("buildMsg").textContent=state.buildMsg;
+    f.building=false; render();
   })();
-});
+}
 
-$("csvBtn").addEventListener("click",function(){
-  if(!state.parsed) return;
-  var rows=state.parsed.rows;
+function downloadCsvForFile(f){
+  if(!f.parsed) return;
+  var rows=f.parsed.rows;
   if(!rows.length) return;
   var out=[[T[lang].csvHeaderSheet,T[lang].csvHeaderArea,T[lang].csvHeaderTitles,T[lang].csvHeaderRowBreaks,T[lang].csvHeaderColBreaks]];
   rows.forEach(function(r){
@@ -792,12 +798,61 @@ $("csvBtn").addEventListener("click",function(){
   var encoded=new TextEncoder().encode(csvText);
   var bytes=new Uint8Array(encoded.length+3);
   bytes[0]=0xEF;bytes[1]=0xBB;bytes[2]=0xBF; bytes.set(encoded,3);
-  var blob=new Blob([bytes],{type:"text/csv;charset=utf-8"});
-  var url=URL.createObjectURL(blob);
-  var base=(state.fileName||"print-settings").replace(/\.[^.]+$/,"");
-  var a=document.createElement("a"); a.href=url; a.download=base+"_印刷設定一覧.csv";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  var base=(f.name||"print-settings").replace(/\.[^.]+$/,"");
+  downloadBlob(bytes,"text/csv;charset=utf-8",base+"_印刷設定一覧.csv");
+}
+
+$("filesBox").addEventListener("click",function(e){
+  var btn=e.target.closest("[data-act]");
+  if(!btn) return;
+  var id=parseInt(btn.getAttribute("data-id"),10);
+  var f=findFile(id);
+  if(!f) return;
+  var act=btn.getAttribute("data-act");
+  if(act==="remove") removeFile(id);
+  else if(act==="selAll"){ selectAllForFile(f); render(); }
+  else if(act==="selNone"){ f.selected={}; render(); }
+  else if(act==="build") buildAndDownload(f);
+  else if(act==="csv") downloadCsvForFile(f);
+});
+$("filesBox").addEventListener("change",function(e){
+  var cb=e.target.closest("input.sel");
+  if(!cb) return;
+  var fid=parseInt(cb.getAttribute("data-file-id"),10);
+  var f=findFile(fid);
+  if(!f) return;
+  var key=cb.getAttribute("data-key");
+  if(cb.checked) f.selected[key]=true; else delete f.selected[key];
+  var buildBtn=$("filesBox").querySelector("[data-act='build'][data-id='"+fid+"']");
+  if(buildBtn) buildBtn.disabled = selectedCount(f)===0 || f.building;
+  renderZipRow();
+});
+
+$("zipBtn").addEventListener("click",function(){
+  if(zipBuilding) return;
+  var targets=zipTargets();
+  if(targets.length<2) return;
+  zipBuilding=true; $("zipMsg").textContent=""; renderZipRow();
+  Promise.all(targets.map(function(f){
+    return buildCleanedXlsx(f.parsed, f.selected).then(function(bytes){
+      return {name:suggestOutName(f.name), bytes:bytes};
+    }).catch(function(){ return null; });
+  })).then(function(results){
+    var outFiles=results.filter(function(r){return r;});
+    var skipped=results.length-outFiles.length;
+    if(!outFiles.length){ $("zipMsg").textContent=T[lang].zipErr; return; }
+    dedupeNames(outFiles);
+    return buildZip(outFiles).then(function(zipBytes){
+      var zipName="印刷設定クリア済み一式.zip";
+      downloadBlob(zipBytes,"application/zip",zipName);
+      var skipNote = skipped>0 ? (lang==="en" ? (" ("+skipped+" skipped)") : ("（"+skipped+"件は書き出し失敗のため除外）")) : "";
+      $("zipMsg").textContent=T[lang].zipDone+zipName+skipNote;
+    });
+  }).catch(function(){
+    $("zipMsg").textContent=T[lang].zipErr;
+  }).then(function(){
+    zipBuilding=false; renderZipRow();
+  });
 });
 
 function applyLang(){
@@ -806,7 +861,6 @@ function applyLang(){
   for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(typeof T[lang][k]==="string")els[i].textContent=T[lang][k]}
   var bs=document.querySelectorAll(".lang button");
   for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
-  $("buildBtn").textContent=state.building?T[lang].buildBtnBusy:T[lang].buildBtn;
   render();
 }
 var langBtns=document.querySelectorAll(".lang button");
