@@ -73,6 +73,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [セルのふりがな（読み）情報を一覧チェック・一括削除：Excelふりがなクリーナー](https://tenohira-tools.github.io/xlsx-furigana/)
 - [非表示の行・列が全シートに散らばっている：まとめて「再表示」または内容だけ削除](https://tenohira-tools.github.io/xlsx-gyoretsu/)
 - [Ctrl+Endで遠くへ飛ぶ・印刷で白紙ページが大量に出る原因「使用範囲」をリセット](https://tenohira-tools.github.io/xlsx-hani/)
+- [Excelのシート保護・ブック保護を一覧化：ロック解除セルの範囲・許可されている操作を確認](https://tenohira-tools.github.io/xlsx-hogo/)
 - [エクセルのハイパーリンクが開けない・大量にあって消せないときの一覧・削除ツール](https://tenohira-tools.github.io/xlsx-hyperlink/)
 - [「無効なデータ」の丸印は1シートずつ：入力規則に違反した値を全シート一括で一覧化](https://tenohira-tools.github.io/xlsx-ihan/)
 - [印刷範囲・印刷タイトル・改ページがシートごとにバラバラ：全シート一覧・一括解除](https://tenohira-tools.github.io/xlsx-insatsu/)
