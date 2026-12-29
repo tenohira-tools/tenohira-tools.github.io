@@ -5724,6 +5724,35 @@
      "note": "30日判定（2027-01-25頃）まで継続。"
     }
    ]
+  },
+  {
+   "slug": "xlsx-hogo",
+   "title": "Excelのシート保護・ブック保護を一覧化（ロック解除セル範囲・許可操作を確認）",
+   "url": "https://tenohira-tools.github.io/xlsx-hogo/",
+   "published": "2026-12-29",
+   "status": "継続",
+   "lang": [
+    "ja",
+    "en"
+   ],
+   "source": "backlog1番（新規xlsx-hogo）",
+   "why": "確認検索2件で、Excelのシート保護・ブック保護の状態やロック解除セル範囲を全シート横断で一覧化できる無料ツールは見当たらず（ヒットしたのはパスワード解析・解除サービスのみ）。シート保護はファイルの暗号化ではなく読み取るだけなら誰でも可能なため、パスワードを一切解析・解除しない読み取り専用ツールとして差別化。",
+   "metrics": [
+    {
+     "date": "2026-12-29T17:10:00Z",
+     "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+    }
+   ],
+   "notes": "sheetProtection/workbookProtectionの各属性はECMA-376の既定値（formatCells等は既定で制限、selectLockedCells・selectUnlockedCells・objects・scenariosは既定で許可。openpyxlの実装で裏取り）で解釈。ロック解除セル範囲はstyles.xmlのcellXfs/protection locked=0のセルをrow方向に走査し矩形範囲へ圧縮して表示（行・列単位の既定書式のみで解除された範囲は対象外と明記）。ファイルを開くパスワード（暗号化）とシート/ブック保護のパスワードは別物であることをFAQで明記。openpyxlで保護設定・ロック解除範囲・ブック保護を組み合わせたテストファイルを作成し、属性省略時の既定値・複数ファイル・CSVダウンロード・ja/enをPlaywrightで確認。excel-troubleと双方向リンク、xlsx-kakure・xlsx-ihan・xlsx-nyuryoku・xlsx-saihyoujiへ片道リンク。",
+   "reviews": [
+    {
+     "date": "2026-12-29",
+     "views_this_week": 0,
+     "views_total": 0,
+     "class": "閲覧0（公開直後・判定前）",
+     "note": "30日判定（2027-01-28頃）まで継続。"
+    }
+   ]
   }
  ],
  "review_summary_2026-10-24": {

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>Excelのシート保護・ブック保護を一覧化：ロック解除セルの範囲・許可されている操作を確認 | てのひらツール</title>
+<meta name="description" content="どのシートが保護されているか、ロック解除されているセル範囲はどこか、保護中でも許可されている操作（並べ替え・オートフィルターなど）は何かが、Excelを開いて1シートずつ確認しないと分かりにくいときに。Excel(.xlsx/.xlsm)の全シート・複数ファイルを横断して、シート保護・ブック保護の有無とパスワード設定の有無、許可されている操作、ロック解除されているセルの範囲を一覧表示します。パスワードそのものの解析・解除は一切行いません（シート保護はファイルの暗号化ではなく、読み取るだけなら誰でも行える編集制限機能です）。読み取り専用で、ファイルはサーバーに送信されません。Checking which sheets are protected, which cell ranges are left unlocked, and which operations remain allowed while protected normally means opening Excel and checking one sheet at a time — this tool lists it all across every sheet and file at once, without ever attempting to crack or recover any password.">
+<link rel="canonical" href="https://tenohira-tools.github.io/xlsx-hogo/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3.small{font-size:1rem;margin:18px 0 8px}
+#dropzone{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.fileHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.fileHead .fName{font-weight:700;word-break:break-all;min-width:140px}
+.fileHead .fMeta{color:var(--muted);font-size:.85rem}
+.fileHead .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+.fileHead button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileHead button.remove:hover{color:var(--diff);border-color:var(--diff)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:120px}
+.statBox .n{font-size:1.4rem;font-weight:700}
+.statBox .l{color:var(--muted);font-size:.82rem}
+.statBox.ok .n{color:var(--accent)}
+.wbBox{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.9rem}
+.wbBox .badge{margin-right:6px}
+.scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card);white-space:nowrap}
+td.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;max-width:300px;word-break:break-all}
+td.center{text-align:center;white-space:nowrap}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;margin-bottom:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.badge.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.badge.diff{color:var(--diff);border-color:var(--diff);background:var(--diff-bg)}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px;margin-right:10px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul,.about ol{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">Excelのシート保護・ブック保護を一覧化：ロック解除セルの範囲・許可されている操作を確認</h1>
+    <p class="sub" data-i="sub">どのシートが保護されているか、ロック解除されているセル範囲はどこか、保護中でも許可されている操作（並べ替え・オートフィルターなど）は何かは、Excelを開いて1シートずつ「校閲」タブで確認しないと分かりにくいものです。このツールはExcel(.xlsx/.xlsm)の全シート・複数ファイルを横断して、シート保護・ブック保護の有無とパスワード設定の有無、許可されている操作、ロック解除されているセルの範囲を一覧表示します。パスワードそのものの解析・解除は一切行いません（シート保護はファイルの暗号化ではなく、読み取るだけなら誰でも行える編集制限機能です）。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <div id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択">
+    <p data-i="dropzoneText"><strong>ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzoneHint">複数ファイルを一度に追加できます。全シートの保護設定とブック保護を解析して一覧表示します（読み取り専用。ファイルは書き換えません）。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="fileInput" accept=".xlsx,.xlsm" multiple style="display:none">
+</section>
+
+<div id="filesBox"></div>
+<p class="row" id="csvRow" style="display:none"><button type="button" class="primary" id="csvBtn" data-i="csvBtn">この一覧をCSVでダウンロード</button></p>
+<p class="hint" id="csvMsg"></p>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>上の枠にExcel（.xlsx/.xlsm）ファイルをドラッグ＆ドロップするか、クリックして選びます。</li>
+      <li>自動で解析され、ブック全体の保護設定と、シートごとの保護・パスワード設定の有無・保護中でも許可されている操作・ロック解除されているセル範囲が一覧表示されます。</li>
+      <li>複数ファイルを確認したい場合は続けて追加できます。一覧は「この一覧をCSVでダウンロード」でまとめて保存できます。</li>
+    </ol>
+    <h3>Q. このツールは何をしますか？パスワードを解析・解除しますか？</h3>
+    <p>A. いいえ、パスワードの解析・解除・推測は一切行いません。このツールが読み取るのは、ファイルの内部に記録されている「どの保護機能がオンになっているか」「保護中に何が許可されているか」「パスワードが設定されているかどうか（中身は読みません）」「どのセルが明示的にロック解除されているか」だけです。シート保護・ブック保護は、Excelファイル自体を暗号化する機能ではなく、Excelの画面上での編集操作を制限するだけの機能なので、これらの設定情報はパスワードを解かなくても誰でも読み取ることができます。</p>
+    <h3>Q. 「ロック解除セル範囲」とは何ですか？</h3>
+    <p>A. Excelのシートを保護すると、既定ではすべてのセルがロックされ編集できなくなります。あらかじめ特定のセルだけ「セルの書式設定」→「保護」タブで「ロック」のチェックを外しておくと、シート保護後もそのセルだけは入力できるようになります。この「ロックを外してあるセル」の範囲を、全シート横断で一覧表示します。なお、個々のセルに記録された設定を対象としており、行・列単位の既定の書式だけでロック解除扱いになっている場合は範囲として現れないことがあります。</p>
+    <h3>Q. シート保護中でも「許可されている操作」とは何ですか？</h3>
+    <p>A. Excelのシート保護では、「並べ替え」「オートフィルターの使用」「ロックされたセルの選択」など、保護中でも例外的に許可する操作を個別に選べます（Excelの「シートの保護」ダイアログのチェックボックスに対応）。このツールは各シートについて、保護されたまま行える操作だけを一覧表示します。何も表示されない場合は、既定どおり最低限の操作（セルの選択など）しか許可されていないことを意味します。</p>
+    <h3>Q. 「ブックの保護」とシートの保護は違うのですか？</h3>
+    <p>A. はい、別の設定です。「ブックの保護」（ブック構成の保護）は、シートの追加・削除・名前変更・並べ替え・表示/非表示の切り替えなど、ブック全体の構成を変更できないようにする設定で、個々のセルの編集可否には関係しません。このツールはシートごとの保護とは別に、ブック全体のこの設定も一覧の上部に表示します。</p>
+    <h3>Q. ブックのパスワードと、ファイルを開くためのパスワードは違いますか？</h3>
+    <p>A. はい、まったく別の仕組みです。ここで検出する「パスワード」は、シート保護やブック構成保護を解除する際に求められるパスワードで、ファイル自体は暗号化されていません。一方、「ファイルを開く際のパスワード」（読み取りパスワード）が設定されたファイルは、ファイル自体が暗号化されているため、このツールはパスワードを知らない限り読み込むこと自体ができず、エラーが表示されます。</p>
+    <h3>Q. 複数ファイルをまとめて確認できますか？</h3>
+    <p>A. はい。一度に複数のExcelファイルを追加でき、ファイルごとにカードで一覧表示されます。すべてのファイル・シートの一覧をまとめて「CSVでダウンロード」することもできます。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. Excel 2007以降の.xlsx・.xlsm形式に対応しています。古い.xls形式や、ファイルを開くためのパスワードで暗号化されたファイルは読み込めません。</p>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析が行われます（サイト全体の閲覧数をCookieなし・個人を特定しない形で数えるGoatCounterの通信のみ発生します。入力内容は端末の外に送られません）。ファイルの内容を書き換えることも一切ありません。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop an Excel (.xlsx/.xlsm) file into the box above, or click it to choose one.</li>
+      <li>It's analyzed automatically: workbook-level protection plus, per sheet, whether it's protected, whether a password is set, which operations remain allowed while protected, and which cell ranges are explicitly unlocked.</li>
+      <li>Add more files to check several at once. Every file and sheet can be downloaded together as one CSV.</li>
+    </ol>
+    <h3>Q. Does this crack or recover passwords?</h3>
+    <p>A. No, never. This tool only reads what's already recorded inside the file: which protection features are turned on, which operations remain allowed while protected, whether a password is set (its contents are never read), and which cells are explicitly left unlocked. Sheet and workbook protection don't encrypt the file — they only restrict editing in Excel's UI — so this information can be read by anyone without ever needing the password.</p>
+    <h3>Q. What are "unlocked cell ranges"?</h3>
+    <p>A. When a sheet is protected, every cell is locked (uneditable) by default. Cells you first mark as unlocked via Format Cells → Protection stay editable even after protection is turned on. This tool lists every such range across every sheet. It reads the setting recorded on individual cells; a range made editable only through a row- or column-wide default style may not appear.</p>
+    <h3>Q. What does "allowed while protected" mean?</h3>
+    <p>A. Excel's sheet protection lets you selectively permit certain actions even while protected — sorting, using AutoFilter, selecting locked cells, and so on (matching the checkboxes in Excel's "Protect Sheet" dialog). This tool lists only the actions each sheet still permits while protected. An empty list means only the bare minimum (such as selecting cells) is allowed, as by default.</p>
+    <h3>Q. Is "workbook protection" different from sheet protection?</h3>
+    <p>A. Yes. Workbook (structure) protection prevents adding, deleting, renaming, reordering, or hiding/unhiding sheets — it has nothing to do with whether individual cells can be edited. This is shown separately, above the per-sheet table.</p>
+    <h3>Q. Is a workbook password the same as a file-open password?</h3>
+    <p>A. No. The password detected here only unlocks sheet or workbook-structure protection; the file itself is not encrypted. A file with an open ("read") password is actually encrypted, so this tool can't even load it without that password — it shows an error instead.</p>
+    <h3>Q. Can I check several files at once?</h3>
+    <p>A. Yes. Add multiple Excel files at once; each gets its own card. Every file and sheet can also be downloaded together as one CSV.</p>
+    <h3>Q. Which file formats are supported?</h3>
+    <p>A. Excel 2007+ .xlsx and .xlsm files. The older .xls format and files encrypted with an open password are not supported.</p>
+    <h3>Q. Is it safe to use this on my files?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is read and analyzed inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter; nothing you enter ever leaves your device). Nothing is ever rewritten.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../excel-trouble/">エクセルのトラブル解決ガイド</a> — 「重い」「保存できない」「エラー」「リンク」「印刷」「社外に渡す前」など症状から全ツールを探す。</li>
+      <li><a href="../xlsx-kakure/">社外に送る前に確認：Excelの「隠れた情報」一括チェック</a> — 非表示シート・コメント・作成者名・外部リンクなど、保護設定以外の「気づきにくい情報」を1画面で診断（読み取り専用）。</li>
+      <li><a href="../xlsx-ihan/">「無効なデータ」の丸印は1シートずつ：入力規則に違反した値を全シート一括で一覧化</a> — 同じく「Excel自身は1シートずつしか確認できない」設定を全シート横断で一覧化する読み取り専用ツール。</li>
+      <li><a href="../xlsx-nyuryoku/">入力規則（プルダウン）がどこにあるか分からない：全シート一覧化</a> — 保護されたシートと組み合わせて使われることが多い入力規則の設定を一覧化。</li>
+      <li><a href="../xlsx-saihyouji/">シートの「再表示」に出てこないときの対策</a> — 非表示・完全非表示シートの一覧・一括変更。ブック構成が保護されていると表示状態の変更自体ができない点に関連。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../excel-trouble/">Excel Troubleshooting Guide</a> — find the right tool by symptom: heavy files, save errors, error values, links, printing, pre-share checks.</li>
+      <li><a href="../xlsx-kakure/">Check an Excel file for "hidden" information before sending it outside your company</a> — hidden sheets, comments, author metadata, external links and more on one screen (read-only).</li>
+      <li><a href="../xlsx-ihan/">Excel's Circle Invalid Data only works one sheet at a time — list every rule-violating cell across all sheets at once</a> — another read-only tool for a setting Excel itself can only show one sheet at a time.</li>
+      <li><a href="../xlsx-nyuryoku/">List every data-validation (dropdown) rule across all sheets</a> — a setting often paired with protected sheets.</li>
+      <li><a href="../xlsx-saihyouji/">Sheet missing from the Unhide dialog?</a> — list and bulk-change every sheet's visibility; related to workbook structure protection blocking this entirely.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"このツールは何をしますか？パスワードを解析・解除しますか？","acceptedAnswer":{"@type":"Answer","text":"パスワードの解析・解除・推測は一切行いません。シート保護・ブック保護のオンオフ、保護中に許可されている操作、パスワード設定の有無（中身は読みません）、ロック解除されたセル範囲だけを読み取ります。シート保護はファイルの暗号化ではないため、これらはパスワードを解かなくても読み取れます。"}},
+    {"@type":"Question","name":"「ロック解除セル範囲」とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"シート保護時、既定ではすべてのセルがロックされます。あらかじめ「ロック」を外しておいたセルだけ保護後も編集できます。この範囲を全シート横断で一覧表示します。"}},
+    {"@type":"Question","name":"シート保護中でも「許可されている操作」とは何ですか？","acceptedAnswer":{"@type":"Answer","text":"並べ替えやオートフィルターの使用など、保護中でも例外的に許可できる操作があります。各シートで実際に許可されている操作だけを一覧表示します。"}},
+    {"@type":"Question","name":"「ブックの保護」とシートの保護は違うのですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ブックの保護はシートの追加・削除・並べ替えなどブック全体の構成を変更できないようにする設定で、個々のセルの編集可否とは別です。一覧の上部に別途表示します。"}},
+    {"@type":"Question","name":"ブックのパスワードと、ファイルを開くためのパスワードは違いますか？","acceptedAnswer":{"@type":"Answer","text":"別の仕組みです。ここで検出するパスワードは保護の解除用で、ファイル自体は暗号化されていません。ファイルを開くパスワードが設定されたファイルは暗号化されているため、このツールでは読み込めずエラーになります。"}},
+    {"@type":"Question","name":"対応しているファイル形式は？","acceptedAnswer":{"@type":"Answer","text":"Excel 2007以降の.xlsx・.xlsm形式に対応しています。古い.xls形式や、ファイルを開くためのパスワードで暗号化されたファイルは読み込めません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* =====================================================================
+   XLSX ZIP + XML core — same hand-rolled, read-only approach already
+   shipped in xlsx-merge/xlsx-suushiki/xlsx-namae/xlsx-style/xlsx-ihan
+   (no external libraries; only standard browser APIs:
+   DecompressionStream/TextDecoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=decodeXmlEntities(xml.slice(vs,i));
+    i++;
+  }
+}
+function findTags(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null,selfClose:true}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var innerEnd=-1, closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){innerEnd=sm.index;closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(innerEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd),selfClose:false});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+function parseAttrsFromTagText(tagText){
+  var attrs={}, re=/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*"([^"]*)"/g, m;
+  while((m=re.exec(tagText))) attrs[m[1]]=decodeXmlEntities(m[2]);
+  return attrs;
+}
+function parseSheetList(workbookXml,relsXml){
+  var relTarget={};
+  findTags(relsXml,"Relationship").forEach(function(r){ relTarget[r.attrs.Id]=r.attrs.Target; });
+  return findTags(workbookXml,"sheet").map(function(s){
+    var rid=s.attrs["r:id"]||s.attrs.rid;
+    var target=(relTarget[rid]||"").replace(/^\/?xl\//,"").replace(/^\.?\//,"");
+    if(!/^worksheets\//.test(target)) target="worksheets/"+target.replace(/^.*worksheets\//,"");
+    return {name:s.attrs.name, path:"xl/"+target};
+  });
+}
+
+/* =====================================================================
+   Sheet-protection "allowed operations" flags. These mirror the
+   checkboxes in Excel's own "Protect Sheet" dialog and their XML
+   defaults (same defaults openpyxl's SheetProtection class uses):
+   a flag that's "restricted by default" means the attribute's absence
+   is read as the action being blocked while the sheet is protected;
+   selectLockedCells, selectUnlockedCells, objects and scenarios default
+   the other way (allowed unless explicitly turned off).
+   ===================================================================== */
+var PROT_FLAGS=[
+  {key:"selectLockedCells",restrictedByDefault:false,ja:"ロックされたセルの選択",en:"Select locked cells"},
+  {key:"selectUnlockedCells",restrictedByDefault:false,ja:"ロック解除されたセルの選択",en:"Select unlocked cells"},
+  {key:"formatCells",restrictedByDefault:true,ja:"セルの書式設定",en:"Format cells"},
+  {key:"formatColumns",restrictedByDefault:true,ja:"列の書式設定",en:"Format columns"},
+  {key:"formatRows",restrictedByDefault:true,ja:"行の書式設定",en:"Format rows"},
+  {key:"insertColumns",restrictedByDefault:true,ja:"列の挿入",en:"Insert columns"},
+  {key:"insertRows",restrictedByDefault:true,ja:"行の挿入",en:"Insert rows"},
+  {key:"insertHyperlinks",restrictedByDefault:true,ja:"ハイパーリンクの挿入",en:"Insert hyperlinks"},
+  {key:"deleteColumns",restrictedByDefault:true,ja:"列の削除",en:"Delete columns"},
+  {key:"deleteRows",restrictedByDefault:true,ja:"行の削除",en:"Delete rows"},
+  {key:"sort",restrictedByDefault:true,ja:"並べ替え",en:"Sort"},
+  {key:"autoFilter",restrictedByDefault:true,ja:"オートフィルターの使用",en:"Use AutoFilter"},
+  {key:"pivotTables",restrictedByDefault:true,ja:"ピボットテーブル・ピボットグラフの操作",en:"Use PivotTable/PivotChart"},
+  {key:"objects",restrictedByDefault:false,ja:"オブジェクトの編集",en:"Edit objects"},
+  {key:"scenarios",restrictedByDefault:false,ja:"シナリオの編集",en:"Edit scenarios"}
+];
+function boolAttr(v){ return v==="1"||v==="true"; }
+
+function refToColRow(ref){
+  var m=/^([A-Za-z]+)(\d+)$/.exec(ref);
+  if(!m) return null;
+  var letters=m[1].toUpperCase(), col=0;
+  for(var i=0;i<letters.length;i++) col=col*26+(letters.charCodeAt(i)-64);
+  return {col:col, row:parseInt(m[2],10)};
+}
+function colLetter(n){
+  var s="";
+  while(n>0){ var r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); }
+  return s;
+}
+function buildRanges(cells){
+  if(!cells.length) return [];
+  var byRow={};
+  cells.forEach(function(p){ (byRow[p.row]=byRow[p.row]||[]).push(p.col); });
+  var rows=Object.keys(byRow).map(Number).sort(function(a,b){return a-b});
+  rows.forEach(function(r){ byRow[r]=Array.from(new Set(byRow[r])).sort(function(a,b){return a-b}); });
+  function intervalsOf(cols){
+    var out=[], i=0;
+    while(i<cols.length){
+      var start=cols[i], end=cols[i];
+      while(i+1<cols.length && cols[i+1]===end+1){ end=cols[i+1]; i++; }
+      out.push([start,end]); i++;
+    }
+    return out;
+  }
+  function sig(cols){ return intervalsOf(cols).map(function(iv){return iv[0]+"-"+iv[1]}).join(","); }
+  var blocks=[], i=0;
+  while(i<rows.length){
+    var r0=rows[i], s0=sig(byRow[r0]), j=i;
+    while(j+1<rows.length && rows[j+1]===rows[j]+1 && sig(byRow[rows[j+1]])===s0) j++;
+    blocks.push({rowStart:r0, rowEnd:rows[j], intervals: intervalsOf(byRow[r0])});
+    i=j+1;
+  }
+  var ranges=[];
+  blocks.forEach(function(b){
+    b.intervals.forEach(function(iv){
+      var a1=colLetter(iv[0])+b.rowStart, a2=colLetter(iv[1])+b.rowEnd;
+      ranges.push(a1===a2 ? a1 : a1+":"+a2);
+    });
+  });
+  return ranges;
+}
+
+async function parseProtection(bytes){
+  var entries=await unzipAllEntries(bytes);
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var dec=new TextDecoder("utf-8");
+  var wbEntry=byName["xl/workbook.xml"], relsEntry=byName["xl/_rels/workbook.xml.rels"];
+  if(!wbEntry||!relsEntry) throw new Error("NOT_XLSX");
+  var workbookXml=dec.decode(wbEntry.bytes), relsXml=dec.decode(relsEntry.bytes);
+
+  var wbProtTag=findTags(workbookXml,"workbookProtection")[0];
+  var wbProt=null;
+  if(wbProtTag){
+    var wa=wbProtTag.attrs;
+    wbProt={
+      lockStructure: boolAttr(wa.lockStructure),
+      lockWindows: boolAttr(wa.lockWindows),
+      hasPassword: wa.workbookPassword!==undefined || wa.hashValue!==undefined
+    };
+  }
+
+  var sheetList=parseSheetList(workbookXml,relsXml);
+  var stylesEntry=byName["xl/styles.xml"];
+  var cellXfs=[];
+  if(stylesEntry){
+    var stylesXml=dec.decode(stylesEntry.bytes);
+    var cellXfsBlock=findTags(stylesXml,"cellXfs")[0];
+    if(cellXfsBlock && !cellXfsBlock.selfClose) cellXfs=findTags(cellXfsBlock.inner,"xf");
+  }
+  function xfLocked(idx){
+    var xf=cellXfs[idx];
+    if(!xf || xf.selfClose || !xf.inner) return true;
+    var prot=findTags(xf.inner,"protection")[0];
+    if(!prot) return true;
+    var v=prot.attrs.locked;
+    if(v===undefined) return true;
+    return !(v==="0"||v==="false");
+  }
+
+  var sheets=sheetList.map(function(s){
+    var entry=byName[s.path];
+    if(!entry) return {name:s.name, missing:true, protectedSheet:false, hasPassword:false, allowed:[], ranges:[]};
+    var xml=dec.decode(entry.bytes);
+    var spTag=findTags(xml,"sheetProtection")[0];
+    var protectedSheet=false, hasPassword=false, allowed=[];
+    if(spTag){
+      var a=spTag.attrs;
+      protectedSheet = a.sheet===undefined ? true : boolAttr(a.sheet);
+      hasPassword = a.password!==undefined || a.hashValue!==undefined;
+      allowed = PROT_FLAGS.map(function(f){
+        var v=a[f.key];
+        var restricted = v===undefined ? f.restrictedByDefault : boolAttr(v);
+        return {flag:f, allowed: !restricted};
+      });
+    }
+    var unlockedCells=[];
+    var cellRe=/<c\b[^>]*>/g, m;
+    while((m=cellRe.exec(xml))){
+      var attrs=parseAttrsFromTagText(m[0]);
+      if(!attrs.r) continue;
+      var sIdx=attrs.s!==undefined?parseInt(attrs.s,10):0;
+      if(!xfLocked(sIdx)){
+        var pos=refToColRow(attrs.r);
+        if(pos) unlockedCells.push(pos);
+      }
+    }
+    return {name:s.name, missing:false, protectedSheet:protectedSheet, hasPassword:hasPassword,
+      allowed:allowed, ranges:buildRanges(unlockedCells)};
+  });
+
+  return {wbProt:wbProt, sheets:sheets};
+}
+
+var T={
+ ja:{
+  dropzoneText:"ここにExcel(.xlsx/.xlsm)ファイルをドラッグ＆ドロップ",
+  dropzoneHint:"複数ファイルを一度に追加できます。全シートの保護設定とブック保護を解析して一覧表示します（読み取り専用。ファイルは書き換えません）。ファイルは選択した端末の中だけで処理されます。",
+  csvBtn:"この一覧をCSVでダウンロード",csvDone:"ダウンロードしました：",
+  loadingLabel:"読み込み中…",
+  errBad:"読み込めませんでした（.xlsx/.xlsm以外の形式か、ファイルを開くためのパスワードで暗号化されている可能性があります）",
+  wbNone:"ブック全体の保護：なし（シートの追加・削除・並べ替えなどは制限されていません）",
+  wbStructure:"構成の保護",wbWindows:"ウィンドウの保護",wbPassword:"ブックのパスワード",
+  yes:"あり",no:"なし",on:"保護あり",off:"保護なし",
+  colSheet:"シート名",colProtected:"保護",colPassword:"パスワード",colAllowed:"保護中でも許可されている操作",colRanges:"ロック解除セル範囲",
+  allowedNone:"（最低限のみ：セルの選択など）",rangesNone:"なし",
+  statFiles:"ファイル数",statSheets:"シート数",statProtected:"保護されているシート",statRanges:"ロック解除範囲のあるシート",
+  removeBtn:"削除",
+  csvHeaderFile:"ファイル名",csvHeaderSheet:"シート名",csvHeaderProtected:"シート保護",csvHeaderPassword:"パスワード",
+  csvHeaderAllowed:"保護中でも許可されている操作",csvHeaderRanges:"ロック解除セル範囲",
+  csvHeaderWbStructure:"ブック構成の保護",csvHeaderWbWindows:"ブックウィンドウの保護",csvHeaderWbPassword:"ブックのパスワード",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"},
+ en:{
+  dropzoneText:"Drag and drop an Excel (.xlsx/.xlsm) file here, or click to choose",
+  dropzoneHint:"Add multiple files at once. Every sheet's protection and the workbook's own protection are analyzed and listed (read-only — nothing is rewritten). Everything happens on this device.",
+  csvBtn:"Download the list as CSV",csvDone:"Downloaded: ",
+  loadingLabel:"Loading…",
+  errBad:"Could not read this file (it may not be .xlsx/.xlsm, or it may be encrypted with a file-open password)",
+  wbNone:"Workbook protection: none (adding, deleting or reordering sheets is not restricted)",
+  wbStructure:"Structure protection",wbWindows:"Windows protection",wbPassword:"Workbook password",
+  yes:"yes",no:"no",on:"protected",off:"not protected",
+  colSheet:"Sheet",colProtected:"Protected",colPassword:"Password",colAllowed:"Allowed while protected",colRanges:"Unlocked cell ranges",
+  allowedNone:"(bare minimum only — e.g. selecting cells)",rangesNone:"none",
+  statFiles:"Files",statSheets:"Sheets",statProtected:"Protected sheets",statRanges:"Sheets with unlocked ranges",
+  removeBtn:"Remove",
+  csvHeaderFile:"File",csvHeaderSheet:"Sheet",csvHeaderProtected:"Sheet protected",csvHeaderPassword:"Password",
+  csvHeaderAllowed:"Allowed while protected",csvHeaderRanges:"Unlocked cell ranges",
+  csvHeaderWbStructure:"Workbook structure protection",csvHeaderWbWindows:"Workbook windows protection",csvHeaderWbPassword:"Workbook password",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."}
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var files=[], nextId=1;
+
+function findFile(id){ return files.filter(function(f){return f.id===id})[0]; }
+
+function addFile(file){
+  var f={id:nextId++,fileName:file.name,fileSize:file.size,loading:true,error:"",parsed:null};
+  files.push(f);
+  renderAll();
+  (async function(){
+    try{
+      var buf=await file.arrayBuffer();
+      f.parsed=await parseProtection(new Uint8Array(buf));
+      f.loading=false;
+    }catch(e){
+      f.loading=false; f.error=T[lang].errBad;
+    }
+    renderAll();
+  })();
+}
+function removeFile(id){ files=files.filter(function(f){return f.id!==id}); renderAll(); }
+
+function fmtBytes(n){
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  return (n/1024/1024).toFixed(2)+" MB";
+}
+function escTrunc(s,max){ s=String(s); max=max||220; var t=s.length>max?s.slice(0,max)+"…":s; return esc(t); }
+
+function allowedSummary(allowed){
+  var on=allowed.filter(function(a){return a.allowed});
+  if(!on.length) return T[lang].allowedNone;
+  return on.map(function(a){return a.flag[lang]}).join("、".indexOf(",")>=0?", ":(lang==="ja"?"、":", "));
+}
+function rangesSummary(ranges){
+  if(!ranges.length) return T[lang].rangesNone;
+  return ranges.join(lang==="ja"?"、":", ");
+}
+
+function wbBoxHtml(wbProt){
+  if(!wbProt) return "<p class='hint'>"+esc(T[lang].wbNone)+"</p>";
+  var h="<div class='wbBox'>";
+  h+="<span class='badge "+(wbProt.lockStructure?"warn":"")+"'>"+esc(T[lang].wbStructure)+": "+esc(wbProt.lockStructure?T[lang].on:T[lang].off)+"</span>";
+  h+="<span class='badge "+(wbProt.lockWindows?"warn":"")+"'>"+esc(T[lang].wbWindows)+": "+esc(wbProt.lockWindows?T[lang].on:T[lang].off)+"</span>";
+  h+="<span class='badge "+(wbProt.hasPassword?"warn":"")+"'>"+esc(T[lang].wbPassword)+": "+esc(wbProt.hasPassword?T[lang].yes:T[lang].no)+"</span>";
+  h+="</div>";
+  return h;
+}
+
+function renderFileCard(f){
+  var h="<section class='card'><div class='fileHead'>";
+  h+="<span class='fName'>"+esc(f.fileName)+"</span>";
+  if(f.loading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+  else if(f.error){ h+="<span class='fWarn'>"+esc(f.error)+"</span>"; }
+  else if(f.parsed){ h+="<span class='fMeta'>"+fmtBytes(f.fileSize)+"</span>"; }
+  h+="<button type='button' class='remove' data-act='remove' data-id='"+f.id+"'>"+esc(T[lang].removeBtn)+"</button>";
+  h+="</div>";
+  if(!f.loading && !f.error && f.parsed){
+    var p=f.parsed, sheets=p.sheets;
+    var protectedCount=sheets.filter(function(s){return s.protectedSheet}).length;
+    var rangesCount=sheets.filter(function(s){return s.ranges.length}).length;
+    h+="<div class='statGrid'>";
+    h+="<div class='statBox'><div class='n'>"+sheets.length+"</div><div class='l'>"+esc(T[lang].statSheets)+"</div></div>";
+    h+="<div class='statBox "+(protectedCount?"ok":"")+"'><div class='n'>"+protectedCount+"</div><div class='l'>"+esc(T[lang].statProtected)+"</div></div>";
+    h+="<div class='statBox "+(rangesCount?"ok":"")+"'><div class='n'>"+rangesCount+"</div><div class='l'>"+esc(T[lang].statRanges)+"</div></div>";
+    h+="</div>";
+    h+=wbBoxHtml(p.wbProt);
+    h+="<div class='scroll'><table><thead><tr>";
+    ["colSheet","colProtected","colPassword","colAllowed","colRanges"].forEach(function(k){ h+="<th>"+esc(T[lang][k])+"</th>"; });
+    h+="</tr></thead><tbody>";
+    sheets.forEach(function(s){
+      h+="<tr>";
+      h+="<td class='mono'>"+escTrunc(s.name,60)+"</td>";
+      h+="<td class='center'><span class='badge "+(s.protectedSheet?"warn":"")+"'>"+esc(s.protectedSheet?T[lang].on:T[lang].off)+"</span></td>";
+      h+="<td class='center'>"+(s.protectedSheet?esc(s.hasPassword?T[lang].yes:T[lang].no):"—")+"</td>";
+      h+="<td class='mono'>"+(s.protectedSheet?escTrunc(allowedSummary(s.allowed),200):"—")+"</td>";
+      h+="<td class='mono'>"+escTrunc(rangesSummary(s.ranges),200)+"</td>";
+      h+="</tr>";
+    });
+    h+="</tbody></table></div>";
+  }
+  h+="</section>";
+  return h;
+}
+
+function csvRows(){
+  var rows=[[T[lang].csvHeaderFile,T[lang].csvHeaderSheet,T[lang].csvHeaderProtected,T[lang].csvHeaderPassword,
+    T[lang].csvHeaderAllowed,T[lang].csvHeaderRanges,T[lang].csvHeaderWbStructure,T[lang].csvHeaderWbWindows,T[lang].csvHeaderWbPassword]];
+  files.forEach(function(f){
+    if(f.loading||f.error||!f.parsed) return;
+    var wb=f.parsed.wbProt;
+    var wbS=wb?(wb.lockStructure?T[lang].yes:T[lang].no):T[lang].no;
+    var wbW=wb?(wb.lockWindows?T[lang].yes:T[lang].no):T[lang].no;
+    var wbP=wb?(wb.hasPassword?T[lang].yes:T[lang].no):T[lang].no;
+    f.parsed.sheets.forEach(function(s){
+      rows.push([f.fileName, s.name, s.protectedSheet?T[lang].yes:T[lang].no,
+        s.protectedSheet?(s.hasPassword?T[lang].yes:T[lang].no):"", 
+        s.protectedSheet?allowedSummary(s.allowed):"", rangesSummary(s.ranges), wbS, wbW, wbP]);
+    });
+  });
+  return rows;
+}
+function csvField(v){ v=String(v); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function serializeCSV(rows){ return rows.map(function(r){return r.map(csvField).join(",")}).join("\r\n"); }
+
+function renderCsvRow(){
+  var row=$("csvRow");
+  var any=files.some(function(f){return !f.loading && !f.error && f.parsed});
+  row.style.display = any ? "" : "none";
+}
+
+function renderAll(){
+  $("filesBox").innerHTML = files.map(renderFileCard).join("");
+  renderCsvRow();
+}
+
+function downloadBlob(bytes,type,name){
+  var blob=new Blob([bytes],{type:type});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+
+var dz=$("dropzone");
+["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); });
+dz.addEventListener("click",function(){$("fileInput").click()});
+dz.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()} });
+$("fileInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs) for(var i=0;i<fs.length;i++) addFile(fs[i]); e.target.value=""; });
+$("filesBox").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-act]");
+  if(!btn) return;
+  var id=parseInt(btn.getAttribute("data-id"),10);
+  if(btn.getAttribute("data-act")==="remove") removeFile(id);
+});
+$("csvBtn").addEventListener("click",function(){
+  var csv="\ufeff"+serializeCSV(csvRows());
+  var name="シート保護一覧.csv";
+  downloadBlob(new TextEncoder().encode(csv),"text/csv;charset=utf-8",name);
+  $("csvMsg").textContent=T[lang].csvDone+name;
+});
+
+var langBtns=document.querySelectorAll("[data-lang]");
+function applyLang(){
+  document.documentElement.setAttribute("lang",lang);
+  for(var i=0;i<langBtns.length;i++) langBtns[i].setAttribute("aria-pressed", langBtns[i].getAttribute("data-lang")===lang?"true":"false");
+  document.querySelectorAll("[data-i]").forEach(function(el){
+    var k=el.getAttribute("data-i");
+    if(T[lang][k]!==undefined) el.textContent=T[lang][k];
+  });
+  $("dropzone").setAttribute("aria-label", lang==="ja"?"ファイルを選択":"Choose a file");
+  renderAll();
+}
+for(var i=0;i<langBtns.length;i++) langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
