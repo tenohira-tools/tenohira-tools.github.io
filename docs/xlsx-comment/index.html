@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
-<title>シートのあちこちに散らばったコメント・メモを全部一覧に：Excelコメント一覧化ツール | てのひらツール</title>
-<meta name="description" content="Excel（.xlsx/.xlsm）ファイルのどのシート・どのセルにコメントやメモが付いているか分からないときに。従来の「メモ」も最近の「スレッド形式」コメント（返信・解決済みの状態を含む）も、全シート・複数ファイルを横断して一覧表示し、CSVダウンロードや印刷用の一覧にも対応。ファイルはどこにも送信されません。List every cell comment and legacy note across every sheet and file at once, including threaded-comment replies and resolved status — entirely in your browser, with CSV export and a print-friendly list.">
+<title>シートのあちこちに散らばったコメント・メモを全部一覧に・まとめて削除：Excelコメント一覧化ツール | てのひらツール</title>
+<meta name="description" content="Excel（.xlsx/.xlsm）ファイルのどのシート・どのセルにコメントやメモが付いているか分からないときに。従来の「メモ」も最近の「スレッド形式」コメント（返信・解決済みの状態を含む）も、全シート・複数ファイルを横断して一覧表示し、CSVダウンロードや印刷用の一覧にも対応。投稿者やシートで絞り込んで選んだコメント・メモだけを削除した新しいExcelファイルも書き出せます（Excel本体には投稿者別の一括削除機能がありません）。ファイルはどこにも送信されません。List every cell comment and legacy note across every sheet and file at once, including threaded-comment replies and resolved status, and build a copy with just the ones you select — by author or sheet — removed. Entirely in your browser; nothing is uploaded.">
 <link rel="canonical" href="https://tenohira-tools.github.io/xlsx-comment/">
 <style>
 :root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
@@ -53,6 +53,8 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card);white-space:nowrap}
 td.body{max-width:360px;white-space:pre-wrap;word-break:break-word}
+td.selCell{text-align:center;white-space:nowrap}
+td input[type=checkbox]{width:auto;min-height:auto}
 td.date{white-space:nowrap;color:var(--muted);font-size:.82rem}
 tr.reply td.body{color:var(--fg)}
 tr.reply td.cell{color:var(--muted)}
@@ -90,7 +92,7 @@ html[lang=en] .en-only{display:block}
 <header>
   <div>
     <h1 data-i="title">シートのあちこちに散らばったコメント・メモを全部一覧に</h1>
-    <p class="sub" data-i="sub">Excelファイルのどのシート・どのセルにコメントやメモが付いているか分からないときに。従来の「メモ」も最近の「スレッド形式」コメント（返信・解決済みの状態を含む）も、全シート・複数ファイルを横断して一覧表示します。CSVダウンロード、印刷用の一覧表示にも対応。ファイルはどこにも送信されません。</p>
+    <p class="sub" data-i="sub">Excelファイルのどのシート・どのセルにコメントやメモが付いているか分からないときに。従来の「メモ」も最近の「スレッド形式」コメント（返信・解決済みの状態を含む）も、全シート・複数ファイルを横断して一覧表示します。CSVダウンロード、印刷用の一覧表示に加えて、投稿者やシートで絞り込んで選んだものだけを削除した新しいファイルも書き出せます。ファイルはどこにも送信されません。</p>
   </div>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
@@ -142,10 +144,18 @@ html[lang=en] .en-only{display:block}
 <section class="card" id="resultCard" style="display:none">
   <h2 data-i="resultHeading">コメント・メモの一覧</h2>
   <p class="hint" id="resultCount"></p>
+  <div class="btnRow">
+    <button type="button" class="secondary" id="selAllBtn" data-i="selAllBtn">表示中を全て選択</button>
+    <button type="button" class="secondary" id="selNoneBtn" data-i="selNoneBtn">選択を解除</button>
+  </div>
   <div id="resultBox"></div>
   <div class="btnRow">
     <button type="button" class="primary" id="downloadBtn" disabled data-i="downloadBtn">この一覧をCSVでダウンロード</button>
     <button type="button" class="secondary" id="printBtn" disabled data-i="printBtn">この一覧を印刷</button>
+  </div>
+  <div class="btnRow" id="deleteRow" style="display:none">
+    <button type="button" class="primary" id="deleteBuildBtn" disabled></button>
+    <span class="hint" id="deleteMsg"></span>
   </div>
 </section>
 
@@ -169,7 +179,7 @@ html[lang=en] .en-only{display:block}
     <h3>Q. 投稿者名や日時が空欄になることがあります</h3>
     <p>A. 投稿者情報が本来あるはずの場所（スレッド形式コメントの場合は社内のユーザー情報）に見つからない場合や、ファイルの保存元のアプリによって日時が記録されていない場合に空欄になります。本文はそのまま表示されます。</p>
     <h3>Q. コメント・メモを削除したい場合は？</h3>
-    <p>A. このツールは一覧表示とCSV出力・印刷専用で、ファイルの書き換えは行いません。投稿者の絞り込みで誰のコメント・メモが残っているか確認したうえで、社外にファイルを渡す前に投稿者名だけを消したい場合は、<a href="../sakusha-kesu/">作成者・最終更新者・コメント投稿者名を消すツール</a>をお使いください（コメント本文自体は残ります）。</p>
+    <p>A. できます。一覧の各行（返信を除く、コメント・メモ単位）にチェックボックスがあり、絞り込みと組み合わせて「この投稿者の分だけ」「このシートの分だけ」をまとめて選べます（「表示中を全て選択」ボタンも使えます）。選んだ件数が決まったら「選択した○件を削除したファイルを書き出す」でチェックした分だけを取り除いた新しいExcelファイルをダウンロードできます。選んだコメント・メモが2ファイル以上にまたがる場合は、結果をまとめてZIPでダウンロードします。元のファイルは変更されません。なお、投稿者名だけを残したまま消したい場合は<a href="../sakusha-kesu/">作成者・最終更新者・コメント投稿者名を消すツール</a>（コメント本文は残ります）もあわせてご利用ください。</p>
     <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
     <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで読み込み・解析されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。</p>
     <h3>Q. 対応しているファイル形式は？</h3>
@@ -198,7 +208,7 @@ html[lang=en] .en-only{display:block}
     <h3>Q. Why are some author names or dates blank?</h3>
     <p>A. This happens when the author information that should be stored for a threaded comment isn't found, or when the application that saved the file didn't record a timestamp. The comment text itself is still shown.</p>
     <h3>Q. I want to delete comments or notes — can this tool do that?</h3>
-    <p>A. No — this tool only lists, exports and prints; it never rewrites your file. Filter by author first to see who is still named in the file, then, to strip just the author names before sending a file outside your company, see the <a href="../sakusha-kesu/">creator/author name remover</a> (the comment text itself stays).</p>
+    <p>A. Yes. Every row (except replies — they travel with their parent comment) has a checkbox, so combined with the filters you can select "just this author's" or "just this sheet's" comments and notes at once (a "select everything currently shown" button helps too). Once you've picked what to remove, click "Build a file with the N selected removed" to download a new Excel file with just the checked ones gone; if your selection spans two or more files, the results are bundled into one ZIP. Your original file is never changed. To strip just the author names instead while keeping the comment text, see the <a href="../sakusha-kesu/">creator/author name remover</a>.</p>
     <h3>Q. Is it safe to use this on my files?</h3>
     <p>A. Yes. Files are never uploaded to a server — everything is read and analyzed inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter).</p>
     <h3>Q. Which file formats are supported?</h3>
@@ -234,7 +244,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"投稿者別・日付別の集計は何ができますか？","acceptedAnswer":{"@type":"Answer","text":"投稿者ごとの件数（多い順）と日付ごとの件数（時刻を除いた日付の古い順）を自動で一覧表示します。誰が多く書き込んだか、どの時期に集中しているかをひと目で確認できます。絞り込みの設定に関わらず常に全ファイルの全件を対象に集計します。"}},
     {"@type":"Question","name":"「メモ」と「コメント」は何が違いますか？","acceptedAnswer":{"@type":"Answer","text":"「メモ」は昔からあるコメント機能（新しいExcelではこの名前）で1人の投稿者の注記、「コメント」はスレッド形式で複数人のやり取り・返信・解決済み状態を保存できます。"}},
     {"@type":"Question","name":"返信（スレッドのやり取り）はどう表示されますか？","acceptedAnswer":{"@type":"Answer","text":"元のコメントの直後にインデントして表示し、返信のバッジを付けます。"}},
-    {"@type":"Question","name":"コメント・メモを削除したい場合は？","acceptedAnswer":{"@type":"Answer","text":"このツールは一覧表示・CSV出力・印刷専用でファイルは書き換えません。投稿者名だけを消したい場合は別の「作成者・最終更新者・コメント投稿者名を消すツール」をお使いください。"}},
+    {"@type":"Question","name":"コメント・メモを削除したい場合は？","acceptedAnswer":{"@type":"Answer","text":"できます。投稿者やシートで絞り込んで選んだコメント・メモ（返信を除く単位）だけを削除した新しいExcelファイルを書き出せます。複数ファイルにまたがる場合はZIPでまとめてダウンロードします。元のファイルは変更されません。"}},
     {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで読み込み・解析されます（サイト全体の閲覧数をCookieなし・匿名で数えるGoatCounterの通信のみ発生します）。"}}
   ]
 }
@@ -288,11 +298,84 @@ async function zipReadEntry(bytes,entry){
   var buf=await new Response(stream).arrayBuffer();
   return new Uint8Array(buf);
 }
-async function unzipToMap(bytes){
-  var entries=zipCentralDirectory(bytes), map={};
-  for(var i=0;i<entries.length;i++){ var en=entries[i]; if(en.name.charAt(en.name.length-1)!=="/") map[en.name]=en; }
-  var out={};
-  for(var name in map){ out[name]=new TextDecoder("utf-8").decode(await zipReadEntry(bytes,map[name])); }
+async function unzipAllEntries(bytes){
+  var entries=zipCentralDirectory(bytes), out=[];
+  for(var i=0;i<entries.length;i++){
+    var en=entries[i];
+    if(en.name.charAt(en.name.length-1)==="/") continue;
+    out.push({name:en.name, bytes:await zipReadEntry(bytes,en)});
+  }
+  return out;
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
   return out;
 }
 
@@ -334,7 +417,7 @@ function findTags(xml,tagName){
   var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
   while((m=re.exec(xml))){
     var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
-    if(open.selfClose){ results.push({attrs:open.attrs,inner:null}); re.lastIndex=open.end; continue }
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null,start:tagStart,end:open.end,selfClose:true}); re.lastIndex=open.end; continue }
     var depth=1, innerStart=open.end;
     var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
     scanRe.lastIndex=innerStart;
@@ -344,10 +427,16 @@ function findTags(xml,tagName){
       else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
     }
     if(innerEnd===-1){ re.lastIndex=open.end; continue }
-    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd)});
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd),start:tagStart,end:closeEnd,selfClose:false});
     re.lastIndex=closeEnd;
   }
   return results;
+}
+function removeTagsBySpans(xml,tags){
+  var sorted=tags.slice().sort(function(a,b){return b.start-a.start});
+  var out=xml;
+  sorted.forEach(function(t){ out=out.slice(0,t.start)+out.slice(t.end); });
+  return out;
 }
 
 function parseSheetList(workbookXml,relsXml){
@@ -456,36 +545,176 @@ function extractThreadedComments(xml,sheetName,personMap){
 }
 
 async function parseXlsxComments(bytes){
-  var files=await unzipToMap(bytes);
-  var workbookXml=files["xl/workbook.xml"], workbookRels=files["xl/_rels/workbook.xml.rels"];
-  if(!workbookXml || !workbookRels) throw new Error("NOT_XLSX");
+  var entries=await unzipAllEntries(bytes);
+  var byName={}; entries.forEach(function(e){byName[e.name]=e});
+  var dec=new TextDecoder("utf-8");
+  var wbEntry=byName["xl/workbook.xml"], wbRelsEntry=byName["xl/_rels/workbook.xml.rels"];
+  if(!wbEntry || !wbRelsEntry) throw new Error("NOT_XLSX");
+  var workbookXml=dec.decode(wbEntry.bytes), workbookRels=dec.decode(wbRelsEntry.bytes);
   var sheetList=parseSheetList(workbookXml,workbookRels);
+  if(!sheetList.length) throw new Error("NOT_XLSX");
 
   var personMap={};
-  if(files["xl/persons/person.xml"]){
-    findTags(files["xl/persons/person.xml"],"person").forEach(function(p){
+  if(byName["xl/persons/person.xml"]){
+    findTags(dec.decode(byName["xl/persons/person.xml"].bytes),"person").forEach(function(p){
       personMap[p.attrs.id]=p.attrs.displayName||"";
     });
   }
 
-  var rows=[];
-  sheetList.forEach(function(s){
-    var relsXml=files[relsPathFor(s.path)]||"";
-    var commentsPath=null, threadedPath=null;
+  var ctEntry=byName["[Content_Types].xml"];
+  var contentTypesXml=ctEntry?dec.decode(ctEntry.bytes):"";
+
+  var sheets=sheetList.map(function(s){
+    var sheetEntry=byName[s.path];
+    var sheetXml=sheetEntry?dec.decode(sheetEntry.bytes):"";
+    var relsPath=relsPathFor(s.path);
+    var relsEntry=byName[relsPath];
+    var relsXml=relsEntry?dec.decode(relsEntry.bytes):"";
+    var legacyDrawingRid=null;
+    var ldTag=findTags(sheetXml,"legacyDrawing")[0];
+    if(ldTag) legacyDrawingRid=ldTag.attrs["r:id"]||ldTag.attrs.rid||null;
+    var commentsPath=null, threadedPath=null, vmlPath=null;
     findTags(relsXml,"Relationship").forEach(function(r){
       var type=r.attrs.Type||"", target=r.attrs.Target||"";
       var resolved=resolveRelPath(s.path,target);
       if(!resolved) return;
       if(/\/comments$/.test(type)) commentsPath=resolved;
       if(/\/threadedComment$/.test(type)) threadedPath=resolved;
+      if(/\/vmlDrawing$/.test(type) && legacyDrawingRid && r.attrs.Id===legacyDrawingRid) vmlPath=resolved;
     });
-    if(threadedPath && files[threadedPath]){
-      rows=rows.concat(extractThreadedComments(files[threadedPath],s.name,personMap));
-    } else if(commentsPath && files[commentsPath]){
-      rows=rows.concat(extractLegacyComments(files[commentsPath],s.name));
+    var commentsXml = (commentsPath && byName[commentsPath]) ? dec.decode(byName[commentsPath].bytes) : null;
+    var threadedXml = (threadedPath && byName[threadedPath]) ? dec.decode(byName[threadedPath].bytes) : null;
+    var vmlXml = (vmlPath && byName[vmlPath]) ? dec.decode(byName[vmlPath].bytes) : null;
+
+    var rows=[];
+    if(threadedPath && threadedXml){
+      rows=rows.concat(extractThreadedComments(threadedXml,s.name,personMap));
+    } else if(commentsPath && commentsXml){
+      rows=rows.concat(extractLegacyComments(commentsXml,s.name));
+    }
+    return {name:s.name, path:s.path, sheetXml:sheetXml, relsPath:relsPath, relsXml:relsXml,
+      legacyDrawingRid:legacyDrawingRid,
+      commentsPath:commentsPath, commentsXml:commentsXml,
+      threadedPath:threadedPath, threadedXml:threadedXml,
+      vmlPath:vmlPath, vmlXml:vmlXml,
+      rows:rows};
+  });
+
+  return {entries:entries, sheets:sheets, contentTypesXml:contentTypesXml,
+    sheetNames:sheets.map(function(s){return s.name})};
+}
+
+/* =====================================================================
+   Selective deletion: remove chosen comments/notes (grouped by
+   sheet+ref — a group is one legacy note, or one threaded comment
+   together with all its replies) and rebuild the xlsx. Keeps
+   comments.xml / threadedComment{n}.xml / vmlDrawing{n}.vml and their
+   rels/[Content_Types].xml entries in sync, and removes them only when
+   nothing is left in them. Shapes in the VML drawing that aren't a
+   comment/note (e.g. form controls) are never touched.
+   ===================================================================== */
+function removeContentTypeOverrides(ctXml,partNames){
+  if(!ctXml || !partNames.length) return ctXml;
+  var tags=findTags(ctXml,"Override").filter(function(o){ return partNames.indexOf(o.attrs.PartName)!==-1; });
+  if(!tags.length) return ctXml;
+  return removeTagsBySpans(ctXml,tags);
+}
+function sheetDeletedRefs(sheetName,deletedKeys){
+  var out=[];
+  deletedKeys.forEach(function(k){
+    var idx=k.indexOf("\u0001");
+    if(k.slice(0,idx)===sheetName) out.push(k.slice(idx+1));
+  });
+  return out;
+}
+async function buildCleanedXlsx(parsed,deletedKeys){
+  var byPath={};
+  var ctRemovePartNames=[];
+  parsed.sheets.forEach(function(sheet){
+    var refs=sheetDeletedRefs(sheet.name,deletedKeys);
+    if(!refs.length) return;
+    var refSet={}; refs.forEach(function(r){refSet[r]=true});
+    var newSheetXml=sheet.sheetXml, newRelsXml=sheet.relsXml;
+    var relIdsToRemove=[];
+
+    if(sheet.commentsPath && sheet.commentsXml){
+      var cTags=findTags(sheet.commentsXml,"comment").filter(function(c){return refSet[c.attrs.ref]});
+      if(cTags.length){
+        var newCommentsXml=removeTagsBySpans(sheet.commentsXml,cTags);
+        if(findTags(newCommentsXml,"comment").length===0){
+          byPath[sheet.commentsPath]=null;
+          var cRel=findTags(sheet.relsXml,"Relationship").filter(function(r){return resolveRelPath(sheet.path,r.attrs.Target||"")===sheet.commentsPath})[0];
+          if(cRel) relIdsToRemove.push(cRel.attrs.Id);
+          ctRemovePartNames.push("/"+sheet.commentsPath);
+        } else {
+          byPath[sheet.commentsPath]=newCommentsXml;
+        }
+      }
+    }
+    if(sheet.threadedPath && sheet.threadedXml){
+      var tTags=findTags(sheet.threadedXml,"threadedComment").filter(function(t){return refSet[t.attrs.ref]});
+      if(tTags.length){
+        var newThreadedXml=removeTagsBySpans(sheet.threadedXml,tTags);
+        if(findTags(newThreadedXml,"threadedComment").length===0){
+          byPath[sheet.threadedPath]=null;
+          var tRel=findTags(sheet.relsXml,"Relationship").filter(function(r){return resolveRelPath(sheet.path,r.attrs.Target||"")===sheet.threadedPath})[0];
+          if(tRel) relIdsToRemove.push(tRel.attrs.Id);
+          ctRemovePartNames.push("/"+sheet.threadedPath);
+        } else {
+          byPath[sheet.threadedPath]=newThreadedXml;
+        }
+      }
+    }
+    var vmlFullyRemoved=false;
+    if(sheet.vmlPath && sheet.vmlXml){
+      var rcTargets=refs.map(refToRowCol).filter(function(rc){return rc});
+      var shapeTags=findTags(sheet.vmlXml,"v:shape").filter(function(sh){
+        if(sh.inner===null) return false;
+        var cd=findTags(sh.inner,"x:ClientData")[0];
+        if(!cd || (cd.attrs.ObjectType||"")!=="Note") return false;
+        var rowT=findTags(cd.inner||"","x:Row")[0], colT=findTags(cd.inner||"","x:Column")[0];
+        if(!rowT||!colT||rowT.inner===null||colT.inner===null) return false;
+        var row=parseInt(rowT.inner,10), col=parseInt(colT.inner,10);
+        return rcTargets.some(function(rc){return rc.row===row && rc.col===col});
+      });
+      if(shapeTags.length){
+        var newVmlXml=removeTagsBySpans(sheet.vmlXml,shapeTags);
+        if(findTags(newVmlXml,"v:shape").length===0){
+          byPath[sheet.vmlPath]=null;
+          vmlFullyRemoved=true;
+          if(sheet.legacyDrawingRid) relIdsToRemove.push(sheet.legacyDrawingRid);
+        } else {
+          byPath[sheet.vmlPath]=newVmlXml;
+        }
+      }
+    }
+    if(vmlFullyRemoved){
+      var ldTags=findTags(newSheetXml,"legacyDrawing");
+      if(ldTags.length) newSheetXml=removeTagsBySpans(newSheetXml,ldTags);
+    }
+    if(relIdsToRemove.length){
+      var relTags=findTags(newRelsXml,"Relationship").filter(function(r){return relIdsToRemove.indexOf(r.attrs.Id)!==-1});
+      if(relTags.length) newRelsXml=removeTagsBySpans(newRelsXml,relTags);
+    }
+    if(newSheetXml!==sheet.sheetXml) byPath[sheet.path]=newSheetXml;
+    if(newRelsXml!==sheet.relsXml) byPath[sheet.relsPath]=newRelsXml;
+  });
+
+  var newContentTypesXml=removeContentTypeOverrides(parsed.contentTypesXml,ctRemovePartNames);
+  if(newContentTypesXml!==parsed.contentTypesXml) byPath["[Content_Types].xml"]=newContentTypesXml;
+
+  var enc=new TextEncoder();
+  var outFiles=[];
+  parsed.entries.forEach(function(e){
+    if(Object.prototype.hasOwnProperty.call(byPath,e.name)){
+      var val=byPath[e.name];
+      if(val===null) return;
+      outFiles.push({name:e.name, bytes:enc.encode(val)});
+    } else {
+      outFiles.push({name:e.name, bytes:e.bytes});
     }
   });
-  return {sheetNames:sheetList.map(function(s){return s.name}), rows:rows};
+  return await buildZip(outFiles);
 }
 
 /* Group by sheet+ref, order roots by date then nest their replies. */
@@ -561,7 +790,12 @@ var T={
   printBtn:"この一覧を印刷",
   removeBtn:"削除",
   loadingLabel:"読み込み中…",
-  colFile:"ファイル",colSheet:"シート",colCell:"セル",colType:"種類",colAuthor:"投稿者",colDate:"日時",colBody:"本文",
+  colFile:"ファイル",colSheet:"シート",colCell:"セル",colType:"種類",colAuthor:"投稿者",colDate:"日時",colBody:"本文",colSelect:"削除",
+  selAllBtn:"表示中を全て選択",selNoneBtn:"選択を解除",
+  deleteBuildBtn:"選択した{n}件を削除したファイルを書き出す",
+  deleteBuildBtnZip:"選択した{n}件を削除した結果をまとめてZIPでダウンロード",
+  deleteBuildBtnBusy:"書き出し中…",
+  deleteDoneMsg:"ダウンロードしました：",deleteErrMsg:"書き出しに失敗しました。",
   errBad:"読み込めませんでした（.xlsx以外の形式か、パスワード保護の可能性があります）",
   errNone:"コメント・メモは見つかりませんでした",
   resolvedBadge:"解決済み",
@@ -589,7 +823,12 @@ var T={
   printBtn:"Print this list",
   removeBtn:"Remove",
   loadingLabel:"Loading…",
-  colFile:"File",colSheet:"Sheet",colCell:"Cell",colType:"Type",colAuthor:"Author",colDate:"Date",colBody:"Text",
+  colFile:"File",colSheet:"Sheet",colCell:"Cell",colType:"Type",colAuthor:"Author",colDate:"Date",colBody:"Text",colSelect:"Delete",
+  selAllBtn:"Select everything shown",selNoneBtn:"Clear selection",
+  deleteBuildBtn:"Build a file with the {n} selected removed",
+  deleteBuildBtnZip:"Download the {n} selected removed, bundled as ZIP",
+  deleteBuildBtnBusy:"Building…",
+  deleteDoneMsg:"Downloaded: ",deleteErrMsg:"Couldn't build the file.",
   errBad:"Could not read this file (it may not be .xlsx, or it's password-protected)",
   errNone:"No comments or notes found",
   resolvedBadge:"resolved",
@@ -614,24 +853,28 @@ function rowTypeLabel(r){
 }
 
 function addFile(file){
-  var f={id:state.nextId++, name:file.name, loading:true, error:"", rows:[], sheetNames:[]};
+  var f={id:state.nextId++, name:file.name, loading:true, error:"", rows:[], sheetNames:[], parsed:null, deleteSel:{}, building:false};
   state.files.push(f);
   render();
   file.arrayBuffer().then(function(buf){ return parseXlsxComments(new Uint8Array(buf)); })
     .then(function(result){
-      f.rows=orderRows(result.rows); f.sheetNames=result.sheetNames; f.loading=false; render();
+      var flat=[];
+      result.sheets.forEach(function(s){ flat=flat.concat(s.rows); });
+      f.rows=orderRows(flat); f.sheetNames=result.sheetNames; f.parsed=result; f.loading=false; render();
     }).catch(function(){
       f.loading=false; f.error=T[lang].errBad; f.rows=[]; render();
     });
 }
 function removeFile(id){ state.files=state.files.filter(function(f){return f.id!==id}); render(); }
+function findFileById(id){ return state.files.filter(function(f){return f.id===id})[0]; }
 
 function allRows(){
   var out=[];
   state.files.forEach(function(f){
     if(f.loading||f.error) return;
     f.rows.forEach(function(r){ out.push({file:f.name,fileId:f.id,sheet:r.sheet,ref:r.ref,kind:r.kind,
-      author:r.author,date:r.date,text:r.text,isReply:r.isReply,resolved:r.resolved}); });
+      author:r.author,date:r.date,text:r.text,isReply:r.isReply,resolved:r.resolved,
+      groupKey:r.sheet+"\u0001"+r.ref}); });
   });
   return out;
 }
@@ -780,12 +1023,18 @@ function renderResult(rows){
   }
   var shown=rows.slice(0,MAX_RENDER);
   var h="<div class='scroll'><table><thead><tr>";
+  h+="<th>"+esc(T[lang].colSelect)+"</th>";
   if(multiFile) h+="<th>"+esc(T[lang].colFile)+"</th>";
   h+="<th>"+esc(T[lang].colSheet)+"</th><th>"+esc(T[lang].colCell)+"</th><th>"+esc(T[lang].colType)+"</th>"+
      "<th>"+esc(T[lang].colAuthor)+"</th><th>"+esc(T[lang].colDate)+"</th><th>"+esc(T[lang].colBody)+"</th></tr></thead><tbody>";
   shown.forEach(function(r){
     var cls=r.isReply?"reply":"";
     h+="<tr class='"+cls+"'>";
+    if(r.isReply){ h+="<td class='selCell'>—</td>"; }
+    else {
+      var checked=isGroupSelected(r.fileId,r.groupKey)?"checked":"";
+      h+="<td class='selCell'><input type='checkbox' class='delSel' data-file-id='"+r.fileId+"' data-group-key='"+esc(r.groupKey)+"' "+checked+"></td>";
+    }
     if(multiFile) h+="<td>"+escTrunc(r.file,40)+"</td>";
     h+="<td>"+escTrunc(r.sheet,30)+"</td><td class='cell'>"+esc(r.ref)+"</td>";
     var typeBadgeClass=r.isReply?"reply":(r.kind==="memo"?"memo":"thread");
@@ -801,6 +1050,102 @@ function renderResult(rows){
   if(rows.length>MAX_RENDER) h+="<p class='hint'>"+MAX_RENDER+T[lang].moreNote+"</p>";
   $("resultBox").innerHTML=h;
   $("downloadBtn").disabled=false; $("printBtn").disabled=false;
+}
+
+function isGroupSelected(fileId,groupKey){
+  var f=findFileById(fileId);
+  return !!(f && f.deleteSel[groupKey]);
+}
+function selectAllFiltered(){
+  filteredRows().forEach(function(r){
+    if(r.isReply) return;
+    var f=findFileById(r.fileId);
+    if(f) f.deleteSel[r.groupKey]=true;
+  });
+  render();
+}
+function clearAllSelection(){
+  state.files.forEach(function(f){ f.deleteSel={}; });
+  render();
+}
+function deletionSummary(){
+  var count=0, fileIds={};
+  state.files.forEach(function(f){
+    var keys=Object.keys(f.deleteSel).filter(function(k){return f.deleteSel[k]});
+    if(keys.length){ count+=keys.length; fileIds[f.id]=true; }
+  });
+  return {count:count, fileCount:Object.keys(fileIds).length};
+}
+function suggestDeleteOutName(name){
+  var m=/^(.*)\.(xlsx|xlsm)$/i.exec(name);
+  if(!m) return name+"_コメント削除.xlsx";
+  return m[1]+"_コメント削除."+m[2].toLowerCase();
+}
+function downloadBytes(bytes,type,name){
+  var blob=new Blob([bytes],{type:type});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+function dedupeOutNames(outFiles){
+  var used={};
+  outFiles.forEach(function(o){
+    var name=o.name, i=2;
+    while(used[name]){
+      var m=/^(.*)(\.[^.]+)$/.exec(o.name);
+      name=m?(m[1]+"("+i+")"+m[2]):(o.name+"("+i+")");
+      i++;
+    }
+    used[name]=true; o.name=name;
+  });
+}
+function renderDeleteRow(){
+  var row=$("deleteRow"), btn=$("deleteBuildBtn"), msg=$("deleteMsg");
+  var summary=deletionSummary();
+  var building=state.files.some(function(f){return f.building});
+  if(summary.count===0){ row.style.display="none"; msg.textContent=""; return; }
+  row.style.display="";
+  btn.disabled=building;
+  var label = summary.fileCount>1 ? T[lang].deleteBuildBtnZip : T[lang].deleteBuildBtn;
+  label = label.replace("{n}",summary.count);
+  btn.textContent = building ? T[lang].deleteBuildBtnBusy : label;
+}
+function buildAndDownloadSelected(){
+  var targets=state.files.filter(function(f){
+    if(f.loading||f.error||!f.parsed) return false;
+    return Object.keys(f.deleteSel).some(function(k){return f.deleteSel[k]});
+  });
+  if(!targets.length) return;
+  targets.forEach(function(f){ f.building=true; });
+  $("deleteMsg").textContent=""; render();
+  Promise.all(targets.map(function(f){
+    var keys=Object.keys(f.deleteSel).filter(function(k){return f.deleteSel[k]});
+    return buildCleanedXlsx(f.parsed,keys).then(function(bytes){
+      return {name:suggestDeleteOutName(f.name), bytes:bytes};
+    }).catch(function(){ return null; });
+  })).then(function(results){
+    var outFiles=results.filter(function(r){return r;});
+    var skipped=results.length-outFiles.length;
+    if(!outFiles.length){ $("deleteMsg").textContent=T[lang].deleteErrMsg; return; }
+    if(outFiles.length===1){
+      downloadBytes(outFiles[0].bytes,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",outFiles[0].name);
+      $("deleteMsg").textContent=T[lang].deleteDoneMsg+outFiles[0].name;
+      return;
+    }
+    dedupeOutNames(outFiles);
+    return buildZip(outFiles).then(function(zipBytes){
+      var zipName="コメント削除済み一式.zip";
+      downloadBytes(zipBytes,"application/zip",zipName);
+      var skipNote = skipped>0 ? (lang==="en" ? (" ("+skipped+" skipped)") : ("（"+skipped+"件は書き出し失敗のため除外）")) : "";
+      $("deleteMsg").textContent=T[lang].deleteDoneMsg+zipName+skipNote;
+    });
+  }).catch(function(){
+    $("deleteMsg").textContent=T[lang].deleteErrMsg;
+  }).then(function(){
+    targets.forEach(function(f){ f.building=false; });
+    render();
+  });
 }
 
 function render(){
@@ -822,6 +1167,7 @@ function render(){
   renderStats(all);
   renderBreakdown(all);
   renderResult(filteredRows());
+  renderDeleteRow();
 }
 
 var dz=$("dropzone");
@@ -863,6 +1209,20 @@ $("downloadBtn").addEventListener("click",function(){
   setTimeout(function(){URL.revokeObjectURL(url)},2000);
 });
 $("printBtn").addEventListener("click",function(){ window.print(); });
+
+$("selAllBtn").addEventListener("click",selectAllFiltered);
+$("selNoneBtn").addEventListener("click",clearAllSelection);
+$("deleteBuildBtn").addEventListener("click",buildAndDownloadSelected);
+$("resultBox").addEventListener("change",function(e){
+  var cb=e.target.closest("input.delSel");
+  if(!cb) return;
+  var fid=parseInt(cb.getAttribute("data-file-id"),10);
+  var f=findFileById(fid);
+  if(!f) return;
+  var key=cb.getAttribute("data-group-key");
+  if(cb.checked) f.deleteSel[key]=true; else delete f.deleteSel[key];
+  renderDeleteRow();
+});
 
 var RELATED=[
  {href:"../docx-comment/",ja:["散らばったWordのコメントを全部一覧に（返信・解決済みも）","このツールのWord版。返信・解決済みの状態も含めて一覧化し、CSV出力・印刷に対応。"],

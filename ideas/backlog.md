@@ -7,10 +7,11 @@
 
 並べ方の根拠：13〜14週目に伸びたのはreceipt-sheet（2週連続+2、累計8で最多）だけ。他は公開32〜78日後の初閲覧（xlsx-style・pptx-font・xlsx-insatsu・xlsx-comment）。新規は1日1本まで、もう1回は改善。【解禁日】より前の改善項目は飛ばして次へ。
 
-1. 改善 xlsx-comment【解禁12-29】：投稿者・シートを選んでコメント・メモを削除したxlsxを書き出す（Excelは投稿者別に消せない）。comments・threadedComments・vmlDrawing・relsを揃えて消し、openpyxlとExcel製の両方で再読込確認。
+1. 改善 shorui-scan【解禁12-27】：?lang=en のURL指定に対応し、title先頭を「書類 写真 スキャン風 補正（台形補正・影消し）→PDF」に寄せる。
 2. 改善 docx-shodaku【解禁12-31】：確定時に「変更履歴の記録」設定（settings.xmlのtrackRevisions）もオフにするオプション（渡した先で編集が再び履歴になるのを防ぐ）。
 3. 改善 receipt-sheet【解禁01-03】：入力済みの日付・支払先・金額から「支出内訳（領収書一覧表）」ページをPDF先頭に付ける（No.は台紙の通し番号と一致、合計行つき）。
-4. 改善 shorui-scan【解禁12-27】：?lang=en のURL指定に対応し、title先頭を「書類 写真 スキャン風 補正（台形補正・影消し）→PDF」に寄せる。
+
+（2026-12-29実施（同日2回目）：旧1番xlsx-comment。一覧の各行（返信を除く単位）にチェックボックスを追加し、絞り込みと組み合わせて選んだコメント・メモだけを削除したxlsxを書き出す機能を公開（comments・threadedComments・vmlDrawing・rels・[Content_Types].xmlを連動して整理、VML内の他オブジェクトは保護）。詳細はlog.md参照。）
 
 （2026-12-29実施：旧1番xlsx-hogo。全シートの保護・ブック保護の有無、パスワード設定有無、保護中でも許可されている操作、ロック解除セル範囲を一覧化する読み取り専用ツールを公開。パスワードの解析・解除は一切行わない。詳細はlog.md参照。）
 

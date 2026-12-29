@@ -600,3 +600,6 @@
 
 ## 2026-12-29（新規：xlsx-hogo）
 - 気づいた点：sheetProtectionの各属性（objects・scenarios等）の「保護時の既定値」は項目ごとに異なり（多くは既定で制限、objects/scenarios/selectLocked(Unlocked)Cellsは既定で許可）、ECMA-376の規定とopenpyxlの実装を突き合わせて確認しないと思い込みで逆にしやすい。保護・権限系のXML属性を扱うツールは、実装前に属性ごとの既定値を一次情報で裏取りする価値がある。
+
+## 2026-12-29（同日2回目・改善：xlsx-commentに削除機能を追加）
+- 気づいた点：レガシーのvmlDrawingは1シートに1つしか無く、コメント以外にチェックボックス等のフォーム部品の形状も同居しうるため、ファイル単位ではなくShape単位（ClientDataのObjectType="Note"かつRow/Column一致）で消さないと無関係な部品を壊す。他のVML関連ツール（xlsx-zukei等）を触る際も同じ注意が要る。

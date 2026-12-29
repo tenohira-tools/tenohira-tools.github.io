@@ -1222,3 +1222,10 @@
 - 検証：openpyxlで保護設定・ロック解除セル・ブック保護を組み合わせたテストファイルを作成し、属性省略時の既定値（objects/scenariosは既定で許可など、ECMA-376の規定通り）をPlaywrightで突き合わせ確認。複数ファイル・CSVダウンロード・ja/en・390/1280pxで横スクロール無し・JSエラー無しを確認（GoatCounter遮断のみ既知）。
 - excel-troubleと双方向リンク、xlsx-kakure・xlsx-ihan・xlsx-nyuryoku・xlsx-saihyouji・docs/index.htmlにも追加。
 - 次回：xlsx-hogoの利用有無を確認。backlogは引き続き上から順に進める。
+
+## 2026-12-29（同日2回目・改善：xlsx-commentに選んだコメント・メモの削除を追加）
+- 計測：累計43で変化なし（本日1回目の取得から変化なし、86パス＋TOTAL全て取得成功、点検不備なし）。backlog1番（xlsx-comment）解禁。
+- やったこと：一覧の各行（返信を除く単位）にチェックボックスを追加し、絞り込み（投稿者・シート等）と組み合わせて選んだコメント・メモだけを削除したxlsxを書き出す機能を公開（Excel本体には投稿者別の一括削除がない）。2ファイル以上選択時はZIPでまとめてダウンロード。
+- 実装：comments.xml・threadedComments・vmlDrawing（Note形状のみ、他オブジェクトは保護）・rels・[Content_Types].xmlを連動して整理し、空になった部品だけファイルごと除去。
+- 検証：Pythonのzipfileで手組みした3シート構成（レガシーのみ・スレッド混在・Note+フォーム部品混在）のテストxlsxをPlaywrightで操作し、削除結果をopenpyxlで再読込、LibreOfficeでPDF変換できることを確認。Note以外のVML部品（チェックボックス）が削除後も残ることを確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める。
