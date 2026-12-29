@@ -67,7 +67,7 @@ A collection of small, free tools that run entirely in your browser. No sign-up.
 - [2027年(令和9年)の年齢早見表・和暦西暦変換（令和/平成/昭和/大正/明治）入学卒業年](https://tenohira-tools.github.io/wareki/)
 - [Excelの数式を値に変換（複数ファイル一括・ZIP対応）：外部ファイルへのリンクが解除できないときに](https://tenohira-tools.github.io/xlsx-atai/)
 - [Excelのシートを1枚ずつ別ファイルに分けて保存：一括分割ツール](https://tenohira-tools.github.io/xlsx-bunkatsu/)
-- [シートのあちこちに散らばったコメント・メモを全部一覧に：Excelコメント一覧化ツール](https://tenohira-tools.github.io/xlsx-comment/)
+- [シートのあちこちに散らばったコメント・メモを全部一覧に・まとめて削除：Excelコメント一覧化ツール](https://tenohira-tools.github.io/xlsx-comment/)
 - [2つのExcelファイルを比較：変更されたセルだけを全シート一括で色付け表示](https://tenohira-tools.github.io/xlsx-diff/)
 - [#REF!・#N/A・#DIV/0!が残っているセルを全部一覧に：エラー値チェッカー](https://tenohira-tools.github.io/xlsx-error/)
 - [セルのふりがな（読み）情報を一覧チェック・一括削除：Excelふりがなクリーナー](https://tenohira-tools.github.io/xlsx-furigana/)
