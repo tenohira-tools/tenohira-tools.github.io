@@ -1229,3 +1229,9 @@
 - 実装：comments.xml・threadedComments・vmlDrawing（Note形状のみ、他オブジェクトは保護）・rels・[Content_Types].xmlを連動して整理し、空になった部品だけファイルごと除去。
 - 検証：Pythonのzipfileで手組みした3シート構成（レガシーのみ・スレッド混在・Note+フォーム部品混在）のテストxlsxをPlaywrightで操作し、削除結果をopenpyxlで再読込、LibreOfficeでPDF変換できることを確認。Note以外のVML部品（チェックボックス）が削除後も残ることを確認。ja/en・390/1280pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める。
+
+## 2026-12-30（改善：shorui-scanに?lang=enのURL指定対応・title先頭の検索語寄せ）
+- 計測：累計43で変化なし（86パス＋TOTAL全て取得成功、点検不備なし）。backlog1番解禁済み。
+- やったこと：shorui-scanがボタンでしか言語切替できずURLの?lang=enに非対応だった点を修正し、titleの先頭を「書類 写真 スキャン風 補正（台形補正・影消し）→PDF」に変更（h1・description・本文は変更なし）。
+- 検証：node --checkでJS構文、Playwrightで?lang=en・無指定・?lang=jaの3パターンでhtml langと表示文言の切替を確認、390pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める。

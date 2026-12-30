@@ -603,3 +603,6 @@
 
 ## 2026-12-29（同日2回目・改善：xlsx-commentに削除機能を追加）
 - 気づいた点：レガシーのvmlDrawingは1シートに1つしか無く、コメント以外にチェックボックス等のフォーム部品の形状も同居しうるため、ファイル単位ではなくShape単位（ClientDataのObjectType="Note"かつRow/Column一致）で消さないと無関係な部品を壊す。他のVML関連ツール（xlsx-zukei等）を触る際も同じ注意が要る。
+
+## 2026-12-30（改善：shorui-scanに?lang=en対応・title変更）
+- 気づいた点：applyLang()が初期化時に無条件で1回呼ばれる設計のページは、var lang="ja"の直後にURLSearchParamsでの上書きを1行足すだけでURL指定に対応できる（wareki・docx-shodakuと同じパターン）。lang切替をボタンのみで実装したページが他にも無いか、次に触る際に確認する価値がある。
