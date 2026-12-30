@@ -5763,6 +5763,35 @@
      "note": "30日判定（2027-01-28頃）まで継続。"
     }
    ]
+  },
+  {
+   "slug": "pptx-sashikomi",
+   "title": "PowerPointには差し込み印刷がない：名簿CSVから1件ずつスライドを自動生成",
+   "url": "https://tenohira-tools.github.io/pptx-sashikomi/",
+   "published": "2026-12-30",
+   "status": "継続",
+   "lang": [
+    "ja",
+    "en"
+   ],
+   "source": "集中分野『Office文書の一括処理』・backlog改善2項目が解禁日前のため確認検索2件で新規補充",
+   "why": "確認検索2件で、PowerPointにはWordのような差し込み印刷機能が無くCSVから1人1枚スライドを生成する無料のブラウザ完結ツールが見当たらないことを確認（VBAマクロか手作業のみ）。名札・受講票・賞状などOffice一括処理の新角度として着手。",
+   "metrics": [
+    {
+     "date": "2026-12-30T20:10:27Z",
+     "note": "公開直後。新ページはsitemap反映直後のためこの回の計測対象に含まれず、次回から対象に加わる。"
+    }
+   ],
+   "notes": "テンプレートの1スライドをCSV行数ぶん複製し{{列名}}を置換。置換は同一a:tラン内のみ対象とし、別ランに分かれた{{…}}は警告表示のみで見逃す設計。presentation.xmlのp:sldIdLstを生成スライドのみで置き換え、元の他スライドはファイル内に残るが一覧には出ない（rels/[Content_Types].xmlに新規登録のみ追加、既存は不変）。python-pptx製のテンプレート（通常文字列・ラン分割・未使用列混在）とPlaywrightで検出・生成・再読込を確認、LibreOfficeでPDF変換も確認。",
+   "reviews": [
+    {
+     "date": "2026-12-30",
+     "views_this_week": 0,
+     "views_total": 0,
+     "class": "閲覧0（公開直後・判定前）",
+     "note": "30日判定（2027-01-29頃）まで継続。"
+    }
+   ]
   }
  ],
  "review_summary_2026-10-24": {

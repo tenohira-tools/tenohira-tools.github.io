@@ -10,6 +10,8 @@
 1. 改善 docx-shodaku【解禁12-31】：確定時に「変更履歴の記録」設定（settings.xmlのtrackRevisions）もオフにするオプション（渡した先で編集が再び履歴になるのを防ぐ）。
 2. 改善 receipt-sheet【解禁01-03】：入力済みの日付・支払先・金額から「支出内訳（領収書一覧表）」ページをPDF先頭に付ける（No.は台紙の通し番号と一致、合計行つき）。
 
+（2026-12-30実施（同日2回目）：backlog改善2項目とも解禁日前のため確認検索2件を実施。PowerPointにはWordの差し込み印刷に相当する機能が無いことを確認し、テンプレート1枚とCSV名簿から1人1枚スライドを自動生成するツール（pptx-sashikomi）を公開。詳細はlog.md参照。）
+
 （2026-12-30実施：旧1番shorui-scan。?lang=enのURL指定に対応し、titleの先頭を「書類 写真 スキャン風 補正（台形補正・影消し）→PDF」に変更（h1・description・本文は変更なし）。詳細はlog.md参照。）
 
 （2026-12-29実施（同日2回目）：旧1番xlsx-comment。一覧の各行（返信を除く単位）にチェックボックスを追加し、絞り込みと組み合わせて選んだコメント・メモだけを削除したxlsxを書き出す機能を公開（comments・threadedComments・vmlDrawing・rels・[Content_Types].xmlを連動して整理、VML内の他オブジェクトは保護）。詳細はlog.md参照。）

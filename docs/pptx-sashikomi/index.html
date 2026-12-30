@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>PowerPointには差し込み印刷がない：名簿CSVから1件ずつスライドを自動生成（名札・受講票・賞状） | てのひらツール</title>
+<meta name="description" content="PowerPointにはWordのような「差し込み印刷」機能が無く、名簿CSVから1人ずつ名札・受講票・賞状のスライドを作るには手作業かVBAマクロしかありません。1枚のテンプレートスライドに{{氏名}}のようなプレースホルダーを入力しておけば、CSVの行数ぶんスライドを複製してまとめて置き換えた新しいpptxファイルを自動生成します。ファイルはサーバーに送信されず、ブラウザ内だけで処理されます。PowerPoint has no mail-merge feature like Word's — turning a roster CSV into one slide per person (name badges, certificates, attendance cards) normally means manual copy-paste or a VBA macro. Put placeholders like {{name}} on one template slide and this generates a new pptx with one slide per CSV row, entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/pptx-sashikomi/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--diff:#c0392b;--diff-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--diff:#e08a7a;--diff-bg:#3a2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.4rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#dropzone1,#dropzone2{border:2px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--muted)}
+#dropzone1.drag,#dropzone2.drag{border-color:var(--accent);background:var(--accent-bg);color:var(--fg)}
+#dropzone1 strong,#dropzone2 strong{color:var(--fg)}
+.hint{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.fileCard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+.fileCard .fName{font-weight:700;word-break:break-all;min-width:140px}
+.fileCard .fMeta{color:var(--muted);font-size:.85rem}
+.fileCard .fWarn{color:var(--diff);font-size:.85rem;flex-basis:100%}
+.fileCard button.remove{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.fileCard button.remove:hover{color:var(--diff);border-color:var(--diff)}
+label.field{display:block;margin:0 0 14px}
+label.field .l{display:block;font-weight:700;margin-bottom:6px;font-size:.92rem}
+select.sel{font:inherit;font-size:.92rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);max-width:100%;width:100%}
+.statGrid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.statBox{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
+.statBox .n{font-size:1.4rem;font-weight:700}
+.statBox .l{color:var(--muted);font-size:.82rem}
+.scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card);white-space:nowrap}
+td.detail{color:var(--muted);font-size:.82rem}
+.badge{display:inline-block;border-radius:999px;padding:1px 7px;font-size:.74rem;margin-right:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.badge.warn{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.warnBox{border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.88rem;margin:10px 0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{font:inherit;font-size:.88rem;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.secondary:hover{border-color:var(--accent);color:var(--accent)}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+code.tok{background:var(--accent-bg);color:var(--accent);border-radius:4px;padding:1px 6px;font-size:.85em}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">PowerPointには差し込み印刷がない：名簿CSVから1件ずつスライドを自動生成</h1>
+    <p class="sub" data-i="sub">Wordの「差し込み印刷」のような機能はPowerPointには組み込まれていません。1枚のテンプレートスライドに <code class="tok">{{氏名}}</code> のようなプレースホルダーを入力しておき、名簿CSVを読み込ませると、CSVの行数ぶんだけそのスライドを複製し、プレースホルダーを各行の値に置き換えた新しいpptxファイルを作ります。名札・受講票・賞状・来場者カードなど「1人1枚、内容だけ違う」スライドをまとめて作りたいときに。ファイルはサーバーに送信されず、ブラウザの中だけで処理されます。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <h2 data-i="step1Heading">① テンプレートのPowerPoint（.pptx）</h2>
+  <div id="dropzone1" tabindex="0" role="button" aria-label="PowerPointファイルを選択">
+    <p data-i="dropzone1Text"><strong>ここにテンプレートのPowerPoint(.pptx)ファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzone1Hint">1回に1ファイル。.pptxのみ対応。どこか1枚のスライドに {{列名}} の形でプレースホルダーを入力しておいてください（例：{{氏名}}）。ファイルは選択した端末の中だけで処理されます。</p>
+  </div>
+  <input type="file" id="pptxInput" accept=".pptx" style="display:none">
+</section>
+
+<section class="card" id="pptxCardSec" style="display:none">
+  <div class="fileCard" id="pptxCard"></div>
+  <label class="field" id="templateFieldSec" style="display:none">
+    <span class="l" data-i="templateLabel">テンプレートに使うスライド</span>
+    <select class="sel" id="templateSelect"></select>
+  </label>
+</section>
+
+<section class="card">
+  <h2 data-i="step2Heading">② 名簿のCSVファイル</h2>
+  <div id="dropzone2" tabindex="0" role="button" aria-label="CSVファイルを選択">
+    <p data-i="dropzone2Text"><strong>ここに名簿のCSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択</p>
+    <p class="hint" data-i="dropzone2Hint">1行目は見出し（列名）として扱います。文字コード（UTF-8・Shift_JIS等）は自動判定します。</p>
+  </div>
+  <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none">
+</section>
+
+<section class="card" id="csvCardSec" style="display:none">
+  <div class="fileCard" id="csvCard"></div>
+</section>
+
+<section class="card" id="phCard" style="display:none">
+  <h2 data-i="phHeading">③ 検出したプレースホルダー</h2>
+  <p class="hint" data-i="phHint">テンプレートのスライドから見つかった {{列名}} と、CSVの見出しに同じ名前の列があるかを確認してください。見つからない列・書式の区切りをまたいでいて検出できなかった可能性のある箇所は、そのまま「{{…}}」の文字が残ります。</p>
+  <div id="splitWarn" class="warnBox" style="display:none"></div>
+  <div class="scroll"><table id="phTable"></table></div>
+</section>
+
+<section class="card" id="genCard" style="display:none">
+  <h2 data-i="genHeading">④ 生成してダウンロード</h2>
+  <div class="statGrid" id="genGrid"></div>
+  <p id="rowCapWarn" class="warnBox" style="display:none"></p>
+  <p><button type="button" class="primary" id="genBtn" data-i="genBtn">スライドを生成してダウンロード</button></p>
+  <p class="hint" id="genStatus" style="display:none"></p>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>名札・受講票・賞状などのデザインを1枚だけ作ったPowerPoint（.pptx）ファイルを用意します。氏名や部署など、CSVの値に差し替えたい文字の部分に、見出し行の列名を波かっこ2つで囲んだプレースホルダー（例：<code class="tok">{{氏名}}</code>、<code class="tok">{{部署}}</code>）を直接入力しておき、①にアップロードします。</li>
+      <li>テンプレートに使うスライドが複数あるファイルの場合は、①の下に出る「テンプレートに使うスライド」でどのスライドを使うか選びます。</li>
+      <li>1行目に列名（見出し）が入った名簿CSVを②にアップロードします。</li>
+      <li>③で、テンプレートのプレースホルダーとCSVの列名が正しく対応しているか確認します。「CSVに同じ名前の列が見つかりません」と出た場合は、プレースホルダーの文字かCSVの列名のどちらかが一致していません。</li>
+      <li>④の「スライドを生成してダウンロード」を押すと、CSVの行数ぶんだけテンプレートのスライドを複製し、プレースホルダーを各行の値に置き換えた新しいpptxファイルがダウンロードされます。</li>
+    </ol>
+    <h3>Q. このツールにファイルをアップロードしても安全ですか？</h3>
+    <p>A. はい。ファイルはサーバーに送信されず、すべてこのページを開いているブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・個人を特定しない形で数えるGoatCounterの通信のみ発生します。入力内容は端末の外に送られません）。</p>
+    <h3>Q. PowerPointの「差し込み印刷」や「データの結合」ではできないのですか？</h3>
+    <p>A. Word・Outlookには差し込み印刷（名簿から1人ずつ文書を生成する機能）がありますが、PowerPoint自体にはこの機能が組み込まれていません。CSVやExcelの名簿から1人1枚スライドを自動生成するには、通常VBAマクロを書くか、1枚ずつ手作業でコピー＆編集する必要があります。このツールはその代わりに使えます。</p>
+    <h3>Q. プレースホルダーが置き換わらない・「{{…}}」のまま残ります</h3>
+    <p>A. 主な原因は2つあります。1つは、プレースホルダーの文字（{{氏名}}など）とCSVの見出し行の列名が完全には一致していないこと（前後の空白は無視されますが、それ以外の文字のズレ・全角半角の違いは一致しません）。もう1つは、PowerPoint上で文字を打っている途中に自動的に書式の区切り（別々の「ラン」）が入り、1つのプレースホルダーが内部的に2つ以上の部品に分かれてしまっていることです。後者が疑われる場合はこのツールが警告を表示するので、該当のプレースホルダーをすべて選択して一度削除し、オートコレクトの影響を受けにくい状態で入力し直してみてください（コピー＆ペーストで持ち込んだ書式が原因のことが多いです）。</p>
+    <h3>Q. CSVにある列が使われなくても問題ありませんか？</h3>
+    <p>A. 問題ありません。テンプレートのスライドで {{…}} として使われていない列は単に無視されます。氏名・部署など必要な列だけプレースホルダーとして使ってください。</p>
+    <h3>Q. 生成されたスライドに写真や表、箇条書きを入れることはできますか？</h3>
+    <p>A. 表のセルの中の文字も含め、スライド内の文字情報であればプレースホルダーとして置き換え対象になります。ただし、CSVの行ごとに異なる画像（例：各人の顔写真）を自動で差し替える機能はありません。グラフに埋め込まれた表計算データも対象外です。</p>
+    <h3>Q. テンプレートのスライド以外の内容はどうなりますか？</h3>
+    <p>A. ダウンロードされるファイルには、CSVの行数ぶん生成されたスライドだけが表示されます。元のファイルにあった他のスライド（テンプレート本体を含む）は、スライド一覧には表示されなくなります（内部的にファイル容量としては残ります）。スライドマスター・レイアウト・テーマ・既存の画像はそのまま引き継がれます。</p>
+    <h3>Q. 一度に生成できる件数に上限はありますか？</h3>
+    <p>A. 1回につきCSVの先頭から500行までです。それを超える行は切り捨てられ、その旨を表示します。大きな名簿は分割してお使いください。</p>
+    <h3>Q. 元のテンプレートファイルは書き換わりますか？</h3>
+    <p>A. いいえ。アップロードしたファイルはブラウザ内で読み込んだだけで変更されず、生成結果は新しいファイルとしてダウンロードされます。</p>
+    <h3>Q. 対応しているファイル形式は？</h3>
+    <p>A. PowerPoint 2007以降の.pptx形式のテンプレートと、カンマ区切りの.csv名簿に対応しています。古い.ppt形式、パスワード保護されたファイル、Excel(.xlsx)の名簿は読み込めません（Excelの場合は一度CSVとして書き出してください）。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Prepare a PowerPoint (.pptx) file with one slide designed as a name badge, certificate, attendance card, etc. Wherever you want a value from the CSV to appear, type a placeholder made of the column header wrapped in double curly braces (e.g. <code class="tok">{{name}}</code>, <code class="tok">{{department}}</code>) directly into the text, then upload it in ①.</li>
+      <li>If the file has more than one slide, pick which one to use as the template from the "Slide to use as template" dropdown that appears below ①.</li>
+      <li>Upload a roster CSV in ②, with column headers on the first row.</li>
+      <li>In ③, check that the placeholders found on the template match the CSV's column names. "No matching CSV column" means the placeholder text and the CSV header don't line up.</li>
+      <li>Click "Generate slides and download" in ④. This duplicates the template slide once per CSV row, substituting each row's values into the placeholders, and downloads a new pptx file.</li>
+    </ol>
+    <h3>Q. Is it safe to upload files here?</h3>
+    <p>A. Yes. Files are never uploaded to a server — everything is processed inside your browser (only an anonymous, cookie-free page-view count for this site is sent, via GoatCounter; nothing you type or upload ever leaves your device).</p>
+    <h3>Q. Can't PowerPoint's own "Mail Merge" or "Combine Data" do this?</h3>
+    <p>A. Word and Outlook have mail merge (generating one document per person from a list), but PowerPoint itself has no such built-in feature. Turning a CSV or Excel roster into one slide per person normally requires a VBA macro or manual copy-and-edit, one slide at a time. This tool is a substitute for that.</p>
+    <h3>Q. A placeholder isn't being replaced — it still shows "{{...}}"</h3>
+    <p>A. There are two common causes. First, the placeholder text and the CSV's column header don't match exactly (leading/trailing spaces are ignored, but anything else — including full-width vs half-width characters — must match). Second, PowerPoint sometimes silently splits one placeholder into multiple internal text "runs" while you're typing (often from pasted-in formatting), so it's no longer a single contiguous piece of text. This tool warns you when that looks likely — if so, select and delete the whole placeholder and retype it as plain text to avoid the split.</p>
+    <h3>Q. Is it a problem if a CSV column is never used?</h3>
+    <p>A. No. Any column not referenced as {{...}} on the template slide is simply ignored. Only use the columns you actually need as placeholders (name, department, etc.).</p>
+    <h3>Q. Can the generated slides include photos, tables or bullet lists?</h3>
+    <p>A. Any text on the slide — including text inside table cells — can be a placeholder target. However, there's no feature to automatically swap in a different image per CSV row (e.g. individual photos), and data embedded inside a chart's spreadsheet is out of scope too.</p>
+    <h3>Q. What happens to the rest of the template file?</h3>
+    <p>A. The downloaded file shows only the slides generated from your CSV rows. Any other slides from the original file (including the template slide itself) no longer appear in the slide list (though they remain inside the file as unused data, slightly increasing its size). Slide masters, layouts, themes and existing images carry over unchanged.</p>
+    <h3>Q. Is there a limit on how many rows I can generate at once?</h3>
+    <p>A. Up to the first 500 rows of the CSV per run; anything beyond that is dropped, with a notice shown. Split larger rosters into batches.</p>
+    <h3>Q. Does this modify my original template file?</h3>
+    <p>A. No. The file you upload is only read in your browser and never altered — the result downloads as a brand-new file.</p>
+    <h3>Q. What file formats are supported?</h3>
+    <p>A. A PowerPoint 2007+ .pptx template and a comma-separated .csv roster. The older .ppt format, password-protected files, and Excel (.xlsx) rosters aren't supported (export an Excel roster to CSV first).</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../pptx-font/">別のPCで文字化け・レイアウト崩れする原因を確認：使用フォント一覧</a> — スライド・マスターごとのフォント指定を一覧化、一括置換にも対応。</li>
+      <li><a href="../pptx-kakure/">社外に渡す前に：PowerPointのノート・非表示スライド・コメントを一覧化</a> — ノート（発表者メモ）・非表示スライド・コメントをスライドごとに一覧表示。</li>
+      <li><a href="../pptx-omoi/">「パワーポイントが重い」原因を診断：ファイル内訳チェッカー</a> — 画像・動画・埋め込みオブジェクトなどパーツ別の容量を診断。</li>
+      <li><a href="../pptx-chart-kakure/">「グラフのデータを編集」で元の表が丸ごと見える：PowerPointグラフの埋め込みExcel診断</a> — グラフのキャッシュ値と埋め込みシートの範囲を比較して余分なデータの可能性を検出。</li>
+      <li><a href="../sakusha-kesu/">社外に渡す前に、作成者・最終更新者・コメントの投稿者名を消す</a> — Excel・Word・PowerPointの作成者・最終更新者・コメント投稿者名をまとめて消去。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../pptx-font/">Why does this PowerPoint look different on another PC? Font usage list</a> — Lists every font per slide/master, with bulk replace.</li>
+      <li><a href="../pptx-kakure/">Before sharing a PowerPoint file: list notes, hidden slides and comments</a> — List every slide's speaker notes, hidden status and comments at once.</li>
+      <li><a href="../pptx-omoi/">Why is this PowerPoint file heavy? Part-by-part size diagnosis</a> — Breaks down size by images, video, embedded objects, and more.</li>
+      <li><a href="../pptx-chart-kakure/">"Edit Data" reveals the whole source table: diagnose PowerPoint charts' embedded Excel data</a> — Compares a chart's cached values against its embedded sheet's used range to flag possible extra data.</li>
+      <li><a href="../sakusha-kesu/">Strip creator / last-modified-by / comment-author names before sharing</a> — Clean up Excel, Word and PowerPoint files at once before sending them outside your company.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"このツールにファイルをアップロードしても安全ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。ファイルはサーバーに送信されず、すべてブラウザの中だけで処理されます（サイト全体の閲覧数をCookieなし・個人を特定しない形で数えるGoatCounterの通信のみ発生します）。"}},
+    {"@type":"Question","name":"PowerPointの「差し込み印刷」ではできないのですか？","acceptedAnswer":{"@type":"Answer","text":"Word・Outlookには差し込み印刷がありますが、PowerPoint自体にはこの機能が組み込まれていません。CSVの名簿から1人1枚スライドを自動生成するには通常VBAマクロか手作業が必要です。このツールはその代わりに使えます。"}},
+    {"@type":"Question","name":"プレースホルダーが置き換わらない・「{{…}}」のまま残ります","acceptedAnswer":{"@type":"Answer","text":"プレースホルダーの文字とCSVの列名が完全には一致していないか、PowerPoint上で書式の区切りが入り1つのプレースホルダーが内部的に分かれてしまっている可能性があります。後者はこのツールが警告を表示します。"}},
+    {"@type":"Question","name":"一度に生成できる件数に上限はありますか？","acceptedAnswer":{"@type":"Answer","text":"1回につきCSVの先頭から500行までです。それを超える行は切り捨てられ、その旨を表示します。"}},
+    {"@type":"Question","name":"元のテンプレートファイルは書き換わりますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。アップロードしたファイルはブラウザ内で読み込んだだけで変更されず、生成結果は新しいファイルとしてダウンロードされます。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* =====================================================================
+   PPTX ZIP + XML core — same hand-rolled approach already shipped in
+   pptx-omoi/pptx-kakure/pptx-font (no external libraries; only standard
+   browser APIs: DecompressionStream/CompressionStream/TextDecoder).
+   ===================================================================== */
+function readU32(dv,o){return dv.getUint32(o,true)}
+function readU16(dv,o){return dv.getUint16(o,true)}
+
+function zipCentralDirectory(bytes){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  var EOCD=0x06054b50, end=-1;
+  var minPos=Math.max(0,bytes.length-65557);
+  for(var i=bytes.length-22;i>=minPos;i--){ if(readU32(dv,i)===EOCD){end=i;break} }
+  if(end===-1) throw new Error("ZIP_EOCD_NOT_FOUND");
+  var count=readU16(dv,end+10), cdOff=readU32(dv,end+16);
+  var entries=[], p=cdOff, CD=0x02014b50;
+  for(var e=0;e<count;e++){
+    if(readU32(dv,p)!==CD) throw new Error("ZIP_CD_SIG_MISMATCH");
+    var method=readU16(dv,p+10), compSize=readU32(dv,p+20), uncompSize=readU32(dv,p+24);
+    var nameLen=readU16(dv,p+28), extraLen=readU16(dv,p+30), commentLen=readU16(dv,p+32);
+    var localOff=readU32(dv,p+42);
+    var name=new TextDecoder("utf-8").decode(bytes.subarray(p+46,p+46+nameLen));
+    entries.push({name:name,compMethod:method,compSize:compSize,uncompSize:uncompSize,localHeaderOffset:localOff});
+    p+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function zipLocalDataOffset(bytes,localOff){
+  var dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(readU32(dv,localOff)!==0x04034b50) throw new Error("ZIP_LFH_SIG_MISMATCH");
+  var nameLen=readU16(dv,localOff+26), extraLen=readU16(dv,localOff+28);
+  return localOff+30+nameLen+extraLen;
+}
+async function zipReadEntry(bytes,entry){
+  var start=zipLocalDataOffset(bytes,entry.localHeaderOffset);
+  var comp=bytes.subarray(start,start+entry.compSize);
+  if(entry.compMethod===0) return comp;
+  if(entry.compMethod!==8) throw new Error("ZIP_UNSUPPORTED_METHOD");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function readEntryText(bytes,entries,name){
+  var en=entries.find(function(e){return e.name===name});
+  if(!en) return null;
+  var data=await zipReadEntry(bytes,en);
+  return new TextDecoder("utf-8").decode(data);
+}
+
+function decodeXmlEntities(s){
+  if(s.indexOf("&")===-1) return s;
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g,function(m,g){
+    if(g==="amp")return "&"; if(g==="lt")return "<"; if(g==="gt")return ">";
+    if(g==="quot")return '"'; if(g==="apos")return "'";
+    if(g.charAt(0)==="#"){ var code=g.charAt(1)==="x"?parseInt(g.slice(2),16):parseInt(g.slice(1),10);
+      if(isNaN(code))return m; try{return String.fromCodePoint(code)}catch(e){return m} }
+    return m;
+  });
+}
+function xmlAttrEscape(s){
+  return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});
+}
+function xmlTextEscape(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function parseOpenTag(xml,from){
+  var i=from,n=xml.length,attrs={};
+  while(i<n && !/[\s/>]/.test(xml[i])) i++;
+  for(;;){
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]==="/" && xml[i+1]===">") return {attrs:attrs,selfClose:true,end:i+2};
+    if(xml[i]===">") return {attrs:attrs,selfClose:false,end:i+1};
+    if(i>=n) return {attrs:attrs,selfClose:true,end:n};
+    var ns=i;
+    while(i<n && xml[i]!=="=" && !/\s/.test(xml[i]) && xml[i]!==">" && xml[i]!=="/") i++;
+    var attrName=xml.slice(ns,i);
+    while(i<n && /\s/.test(xml[i])) i++;
+    if(xml[i]!=="="){ continue }
+    i++;
+    while(i<n && /\s/.test(xml[i])) i++;
+    var q=xml[i];
+    if(q!=='"' && q!=="'"){ continue }
+    i++;
+    var vs=i;
+    while(i<n && xml[i]!==q) i++;
+    attrs[attrName]=decodeXmlEntities(xml.slice(vs,i));
+    i++;
+  }
+}
+function findTags(xml,tagName){
+  var results=[], re=new RegExp("<"+tagName+"(?=[\\s/>])","g"), m;
+  while((m=re.exec(xml))){
+    var tagStart=m.index, open=parseOpenTag(xml,tagStart+1+tagName.length);
+    if(open.selfClose){ results.push({attrs:open.attrs,inner:null}); re.lastIndex=open.end; continue }
+    var depth=1, innerStart=open.end;
+    var scanRe=new RegExp("<"+tagName+"(?:[\\s/>])|</"+tagName+">","g");
+    scanRe.lastIndex=innerStart;
+    var innerEnd=-1, closeEnd=-1, sm;
+    while((sm=scanRe.exec(xml))){
+      if(sm[0].charAt(1)==="/"){ depth--; if(depth===0){innerEnd=sm.index;closeEnd=scanRe.lastIndex;break} }
+      else{ var sub=parseOpenTag(xml,sm.index+1+tagName.length); if(!sub.selfClose) depth++; scanRe.lastIndex=sub.end; }
+    }
+    if(innerEnd===-1){ re.lastIndex=open.end; continue }
+    results.push({attrs:open.attrs,inner:xml.slice(innerStart,innerEnd)});
+    re.lastIndex=closeEnd;
+  }
+  return results;
+}
+function dirName(path){ var i=path.lastIndexOf("/"); return i===-1?"":path.slice(0,i); }
+function baseName(path){ var i=path.lastIndexOf("/"); return i===-1?path:path.slice(i+1); }
+function relsPathFor(path){ var d=dirName(path); return (d?d+"/":"")+"_rels/"+baseName(path)+".rels"; }
+function resolveRelPath(baseDir,target){
+  if(/^\//.test(target)) return target.replace(/^\/+/,"");
+  var baseParts=baseDir?baseDir.split("/"):[];
+  target.split("/").forEach(function(p){
+    if(p===""||p===".") return;
+    if(p==="..") baseParts.pop(); else baseParts.push(p);
+  });
+  return baseParts.join("/");
+}
+function parseRels(xml){
+  if(!xml) return [];
+  return findTags(xml,"Relationship").map(function(t){
+    return {id:t.attrs.Id,type:t.attrs.Type||"",target:t.attrs.Target||"",targetMode:t.attrs.TargetMode||""};
+  });
+}
+function buildRelsXml(entries){
+  var body=entries.map(function(r){
+    return '<Relationship Id="'+xmlAttrEscape(r.id)+'" Type="'+xmlAttrEscape(r.type)+'" Target="'+xmlAttrEscape(r.target)+'"'+
+      (r.targetMode?' TargetMode="'+xmlAttrEscape(r.targetMode)+'"':"")+'/>';
+  }).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+body+'</Relationships>';
+}
+function appendBeforeClosingTag(xml,closingTag,insertion){
+  var idx=xml.lastIndexOf(closingTag);
+  if(idx===-1) throw new Error("TAG_NOT_FOUND:"+closingTag);
+  return xml.slice(0,idx)+insertion+xml.slice(idx);
+}
+
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){
+    table=crc32.table=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+
+/* =====================================================================
+   CSV parse（csv-fix/csv-master-replace等と同じ方式）
+   ===================================================================== */
+function tryDecode(bytes,label){
+  try{ return new TextDecoder(label,{fatal:true}).decode(bytes); }
+  catch(e){ return null; }
+}
+function detectEncoding(bytes){
+  var order=["utf-8","shift_jis","euc-jp","iso-2022-jp"];
+  for(var i=0;i<order.length;i++){
+    var t=tryDecode(bytes,order[i]);
+    if(t!==null) return {enc:order[i], ok:true};
+  }
+  return {enc:"utf-8", ok:false};
+}
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue;}
+        inQ=false;i++;continue;
+      }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue;}
+    if(c===','){row.push(cur);cur="";i++;continue;}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n') i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  // 末尾の完全な空行は無視
+  while(rows.length && rows[rows.length-1].every(function(c){return c===""})) rows.pop();
+  return rows;
+}
+
+/* =====================================================================
+   PPTX解析：スライド一覧（テンプレート選択用）
+   ===================================================================== */
+function slideText(xml){
+  var out=[], re=/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g, m;
+  while((m=re.exec(xml))){ out.push(decodeXmlEntities(m[1])); }
+  return out.join("");
+}
+
+async function analyzeTemplate(bytes){
+  var entries=zipCentralDirectory(bytes);
+  var byPath={}; entries.forEach(function(e){ byPath[e.name]=e; });
+  if(!byPath["ppt/presentation.xml"]) throw new Error("NOT_PPTX");
+
+  var presXml=await readEntryText(bytes,entries,"ppt/presentation.xml");
+  var presRelsXml=await readEntryText(bytes,entries,relsPathFor("ppt/presentation.xml"))||"";
+  var presRels=parseRels(presRelsXml);
+  var relById={}; presRels.forEach(function(r){ relById[r.id]=r; });
+
+  var slidePaths=findTags(presXml,"p:sldId").map(function(t){
+    var rel=relById[t.attrs["r:id"]];
+    return rel ? resolveRelPath(dirName("ppt/presentation.xml"),rel.target) : null;
+  }).filter(Boolean);
+  if(!slidePaths.length) throw new Error("NO_SLIDES");
+
+  var slides=[];
+  for(var i=0;i<slidePaths.length;i++){
+    var p=slidePaths[i];
+    if(!byPath[p]) continue;
+    var xml=await readEntryText(bytes,entries,p);
+    slides.push({idx:i+1,path:p,xml:xml,preview:slideText(xml).replace(/\s+/g," ").trim()});
+  }
+  if(!slides.length) throw new Error("NO_SLIDES");
+
+  return {entries:entries,byPath:byPath,presXml:presXml,presRelsXml:presRelsXml,slides:slides};
+}
+
+/* =====================================================================
+   プレースホルダー検出（{{列名}}）。同一ラン内のものだけ置換対象とし、
+   書式の区切り（別ラン）をまたぐものは「見逃し」として警告する。
+   ===================================================================== */
+var TOKEN_RE=/\{\{\s*([^{}]+?)\s*\}\}/g;
+function detectPlaceholders(xml){
+  var perRun={}, perPara={}, order=[];
+  function markRun(key){ if(!perRun[key]){perRun[key]=true; order.push(key);} }
+  var paragraphs=findTags(xml,"a:p");
+  if(!paragraphs.length){
+    // テーブルの外側など a:p が見つからない構造は稀だが、保険として全体を1つの「段落」として扱う
+    paragraphs=[{inner:xml}];
+  }
+  paragraphs.forEach(function(p){
+    if(!p.inner) return;
+    var runTexts=[], tre=/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g, tm;
+    while((tm=tre.exec(p.inner))){
+      var txt=decodeXmlEntities(tm[1]);
+      runTexts.push(txt);
+      var rm, re2=new RegExp(TOKEN_RE.source,"g");
+      while((rm=re2.exec(txt))){ markRun(rm[1].trim()); }
+    }
+    var joined=runTexts.join(""), jm, re3=new RegExp(TOKEN_RE.source,"g");
+    while((jm=re3.exec(joined))){
+      var k=jm[1].trim();
+      if(!perPara[k]) perPara[k]=true;
+    }
+  });
+  var splitKeys=Object.keys(perPara).filter(function(k){ return !perRun[k]; });
+  return {keys:order, splitKeys:splitKeys};
+}
+function replaceTokensInSlideXml(xml,valuesMap){
+  return xml.replace(/<a:t(\s[^>]*)?>([\s\S]*?)<\/a:t>/g,function(whole,attrs,inner){
+    var decoded=decodeXmlEntities(inner);
+    if(decoded.indexOf("{{")===-1) return whole;
+    var changed=false;
+    var re=new RegExp(TOKEN_RE.source,"g");
+    var replaced=decoded.replace(re,function(m,key){
+      key=key.trim();
+      if(Object.prototype.hasOwnProperty.call(valuesMap,key)){ changed=true; return valuesMap[key]; }
+      return m;
+    });
+    if(!changed) return whole;
+    return "<a:t"+(attrs||"")+">"+xmlTextEscape(replaced)+"</a:t>";
+  });
+}
+
+/* =====================================================================
+   生成：テンプレートスライドをCSV行数ぶん複製し、新しいpptxを書き出す。
+   既存のスライド・マスター・レイアウト・テーマ・画像等はすべてそのまま
+   残し、presentation.xmlのp:sldIdLst／そのrels／[Content_Types].xmlに
+   新規スライドだけを追加登録する（既存スライドはファイル内に残るが
+   一覧には出なくなる）。
+   ===================================================================== */
+async function buildMergedPptx(bytes,tdata,templateIdx,header,rows){
+  var entries=tdata.entries;
+  var presPath="ppt/presentation.xml", presRelsPath=relsPathFor(presPath), ctPath="[Content_Types].xml";
+  var presXml=tdata.presXml, presRelsXml=tdata.presRelsXml;
+  var ctXml=await readEntryText(bytes,entries,ctPath);
+  if(ctXml==null) throw new Error("NO_CONTENT_TYPES");
+
+  var template=tdata.slides[templateIdx];
+  var templateXml=template.xml;
+  var templateRelsPath=relsPathFor(template.path);
+  var templateRelsXml=await readEntryText(bytes,entries,templateRelsPath);
+  var templateRelEntries=parseRels(templateRelsXml).filter(function(r){ return !/\/notesSlide$/.test(r.type); });
+  var slideRelsXmlForCopies=buildRelsXml(templateRelEntries);
+
+  var maxSlideNum=0;
+  entries.forEach(function(e){
+    var m=/^ppt\/slides\/slide(\d+)\.xml$/.exec(e.name);
+    if(m) maxSlideNum=Math.max(maxSlideNum,parseInt(m[1],10));
+  });
+  var maxRid=0;
+  parseRels(presRelsXml).forEach(function(r){
+    var m=/^rId(\d+)$/.exec(r.id||"");
+    if(m) maxRid=Math.max(maxRid,parseInt(m[1],10));
+  });
+  var maxSldId=255;
+  findTags(presXml,"p:sldId").forEach(function(t){
+    var idv=parseInt(t.attrs.id,10);
+    if(!isNaN(idv)) maxSldId=Math.max(maxSldId,idv);
+  });
+
+  var enc=new TextEncoder();
+  var newFiles=[], newRelEntries=[], newSldIdEntries=[], newOverrideFragments=[];
+  for(var i=0;i<rows.length;i++){
+    var row=rows[i];
+    var valuesMap={};
+    header.forEach(function(h,hi){ valuesMap[String(h).trim()]= row[hi]!==undefined?row[hi]:""; });
+    var slideXml=replaceTokensInSlideXml(templateXml,valuesMap);
+    var num=maxSlideNum+1+i;
+    var slidePath="ppt/slides/slide"+num+".xml";
+    var slideRelsPath="ppt/slides/_rels/slide"+num+".xml.rels";
+    newFiles.push({name:slidePath,bytes:enc.encode(slideXml)});
+    newFiles.push({name:slideRelsPath,bytes:enc.encode(slideRelsXmlForCopies)});
+    newOverrideFragments.push('<Override PartName="/'+slidePath+'" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>');
+    var rid="rId"+(maxRid+1+i);
+    newRelEntries.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+num+'.xml"/>');
+    newSldIdEntries.push({id:maxSldId+1+i,rid:rid});
+  }
+
+  var sldIdBlock="<p:sldIdLst>"+newSldIdEntries.map(function(e){return '<p:sldId id="'+e.id+'" r:id="'+e.rid+'"/>';}).join("")+"</p:sldIdLst>";
+  var newPresXml=presXml.replace(/<p:sldIdLst[\s\S]*?<\/p:sldIdLst>/,sldIdBlock);
+  if(newPresXml===presXml) throw new Error("NO_SLDIDLST");
+
+  var newPresRelsXml=appendBeforeClosingTag(presRelsXml,"</Relationships>",newRelEntries.join(""));
+  var newCtXml=appendBeforeClosingTag(ctXml,"</Types>",newOverrideFragments.join(""));
+
+  var overrideText={};
+  overrideText[presPath]=newPresXml;
+  overrideText[presRelsPath]=newPresRelsXml;
+  overrideText[ctPath]=newCtXml;
+
+  var outFiles=[];
+  for(var ei=0;ei<entries.length;ei++){
+    var e=entries[ei];
+    if(e.name.charAt(e.name.length-1)==="/") continue;
+    if(overrideText.hasOwnProperty(e.name)) outFiles.push({name:e.name,bytes:enc.encode(overrideText[e.name])});
+    else outFiles.push({name:e.name,bytes:await zipReadEntry(bytes,e)});
+  }
+  newFiles.forEach(function(f){ outFiles.push(f); });
+
+  return await buildZip(outFiles);
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+var MAX_ROWS=500;
+var T={
+ ja:{
+  title:"PowerPointには差し込み印刷がない：名簿CSVから1件ずつスライドを自動生成",
+  sub:"Wordの「差し込み印刷」のような機能はPowerPointには組み込まれていません。1枚のテンプレートスライドに {{氏名}} のようなプレースホルダーを入力しておき、名簿CSVを読み込ませると、CSVの行数ぶんだけそのスライドを複製し、プレースホルダーを各行の値に置き換えた新しいpptxファイルを作ります。名札・受講票・賞状・来場者カードなど「1人1枚、内容だけ違う」スライドをまとめて作りたいときに。ファイルはサーバーに送信されず、ブラウザの中だけで処理されます。",
+  step1Heading:"① テンプレートのPowerPoint（.pptx）",
+  dropzone1Text:"ここにテンプレートのPowerPoint(.pptx)ファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzone1Hint:"1回に1ファイル。.pptxのみ対応。どこか1枚のスライドに {{列名}} の形でプレースホルダーを入力しておいてください（例：{{氏名}}）。ファイルは選択した端末の中だけで処理されます。",
+  templateLabel:"テンプレートに使うスライド",
+  step2Heading:"② 名簿のCSVファイル",
+  dropzone2Text:"ここに名簿のCSVファイルをドラッグ＆ドロップ、またはクリックして選択",
+  dropzone2Hint:"1行目は見出し（列名）として扱います。文字コード（UTF-8・Shift_JIS等）は自動判定します。",
+  phHeading:"③ 検出したプレースホルダー",
+  phHint:"テンプレートのスライドから見つかった {{列名}} と、CSVの見出しに同じ名前の列があるかを確認してください。見つからない列・書式の区切りをまたいでいて検出できなかった可能性のある箇所は、そのまま「{{…}}」の文字が残ります。",
+  colPh:"プレースホルダー", colMatch:"CSVの列", colPreview:"1件目の値",
+  matchOk:"列あり", matchNg:"CSVに同じ名前の列が見つかりません",
+  noPh:"このスライドからは {{列名}} の形のプレースホルダーが見つかりませんでした。全スライドが同じ内容で生成されます。",
+  splitWarnText:"スライド内の書式の区切り（別々の「ラン」）をまたいでいて、置換できない可能性のあるプレースホルダーがあります：",
+  genHeading:"④ 生成してダウンロード",
+  statRows:"CSVの行数（生成されるスライド数）", statPh:"検出したプレースホルダー数", statMatched:"CSVの列と対応",
+  rowCapWarnText:"CSVが500行を超えています。先頭500行だけを使って生成します。",
+  genBtn:"スライドを生成してダウンロード",
+  genWorking:"生成中…",
+  genDone:"生成したファイルをダウンロードしました。",
+  genError:"生成に失敗しました。ファイルが壊れていないか確認し、もう一度お試しください。",
+  removeBtn:"削除",loadingLabel:"読み込み中…",
+  slideCountLabel:"枚のスライド",
+  errPptx:"読み込めませんでした（.pptx以外の形式か、パスワード保護・スライドが無いファイルの可能性があります）",
+  errCsv:"CSVとして読み込めませんでした。文字コードやファイル形式を確認してください。",
+  csvRowsLabel:"行（見出しを除く）",csvColsLabel:"列",
+  feedback:"フィードバックはこちら",privacy:"アップロードされたファイルはサーバーに送信されません。すべてこのブラウザの中で処理されます。"
+ },
+ en:{
+  title:"PowerPoint has no mail merge: generate one slide per CSV row",
+  sub:"PowerPoint has no built-in feature like Word's mail merge. Put placeholders like {{name}} on one template slide, load a roster CSV, and this duplicates that slide once per CSV row — substituting each row's values — into a new pptx file. For name badges, certificates, attendance cards, and anything else that's \"one slide per person, same layout.\" Files are never uploaded; everything runs in your browser.",
+  step1Heading:"① Template PowerPoint (.pptx)",
+  dropzone1Text:"Drag and drop a template PowerPoint (.pptx) file here, or click to choose",
+  dropzone1Hint:"One file at a time, .pptx only. Type placeholders like {{column name}} (e.g. {{name}}) directly into one slide's text. Everything happens on this device.",
+  templateLabel:"Slide to use as template",
+  step2Heading:"② Roster CSV file",
+  dropzone2Text:"Drag and drop a roster CSV file here, or click to choose",
+  dropzone2Hint:"The first row is treated as column headers. Character encoding (UTF-8, Shift_JIS, etc.) is auto-detected.",
+  phHeading:"③ Placeholders found",
+  phHint:"Check that every {{column name}} found on the template slide has a matching CSV column. Unmatched columns, or ones that may be split across formatting boundaries, are left as literal \"{{...}}\" text.",
+  colPh:"Placeholder", colMatch:"CSV column", colPreview:"Row 1 value",
+  matchOk:"Found", matchNg:"No matching CSV column",
+  noPh:"No {{column name}} placeholders were found on this slide. Every generated slide will have identical content.",
+  splitWarnText:"These placeholders may be split across formatting boundaries (separate \"runs\") on the slide and might not be replaced:",
+  genHeading:"④ Generate and download",
+  statRows:"CSV rows (slides to generate)", statPh:"Placeholders found", statMatched:"Matched to a CSV column",
+  rowCapWarnText:"The CSV has more than 500 rows. Only the first 500 will be used.",
+  genBtn:"Generate slides and download",
+  genWorking:"Building file…",
+  genDone:"Downloaded the generated file.",
+  genError:"Couldn't build the file. Please check it isn't corrupted and try again.",
+  removeBtn:"Remove",loadingLabel:"Loading…",
+  slideCountLabel:"slides",
+  errPptx:"Could not read this file (it may not be .pptx, password-protected, or contain no slides)",
+  errCsv:"Could not read this as CSV. Please check its encoding or format.",
+  csvRowsLabel:"rows (excl. header)",csvColsLabel:"columns",
+  feedback:"Feedback",privacy:"Files are never uploaded — everything is processed inside this browser."
+ }
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+var state={
+  pptxFileName:"",pptxLoading:false,pptxError:"",pptxBytes:null,pptxData:null,templateIdx:0,
+  csvFileName:"",csvLoading:false,csvError:"",csvHeader:[],csvRows:[],
+  generating:false
+};
+
+function resetPptx(){ state.pptxFileName=""; state.pptxLoading=false; state.pptxError=""; state.pptxBytes=null; state.pptxData=null; state.templateIdx=0; render(); }
+function resetCsv(){ state.csvFileName=""; state.csvLoading=false; state.csvError=""; state.csvHeader=[]; state.csvRows=[]; render(); }
+
+function addPptx(file){
+  state.pptxFileName=file.name; state.pptxLoading=true; state.pptxError=""; state.pptxBytes=null; state.pptxData=null; state.templateIdx=0;
+  render();
+  file.arrayBuffer().then(function(buf){
+    var bytes=new Uint8Array(buf);
+    state.pptxBytes=bytes;
+    return analyzeTemplate(bytes);
+  }).then(function(d){ state.pptxLoading=false; state.pptxData=d; render(); })
+    .catch(function(){ state.pptxLoading=false; state.pptxError=T[lang].errPptx; render(); });
+}
+function addCsv(file){
+  state.csvFileName=file.name; state.csvLoading=true; state.csvError=""; state.csvHeader=[]; state.csvRows=[];
+  render();
+  file.arrayBuffer().then(function(buf){
+    var bytes=new Uint8Array(buf);
+    var det=detectEncoding(bytes);
+    var text=tryDecode(bytes,det.enc)||new TextDecoder("utf-8").decode(bytes);
+    var rows=parseCSV(text);
+    if(!rows.length) throw new Error("EMPTY");
+    state.csvHeader=rows[0];
+    state.csvRows=rows.slice(1);
+    state.csvLoading=false;
+    render();
+  }).catch(function(){ state.csvLoading=false; state.csvError=T[lang].errCsv; render(); });
+}
+
+function renderPptxCard(){
+  var box=$("pptxCard");
+  if(!state.pptxFileName){ $("pptxCardSec").style.display="none"; return; }
+  $("pptxCardSec").style.display="";
+  var h="<span class='fName'>"+esc(state.pptxFileName)+"</span>";
+  if(state.pptxLoading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+  else if(state.pptxError){ h+="<span class='fWarn'>"+esc(state.pptxError)+"</span>"; }
+  else if(state.pptxData){ h+="<span class='fMeta'>"+state.pptxData.slides.length+" "+esc(T[lang].slideCountLabel)+"</span>"; }
+  h+="<button type='button' class='remove' id='removePptxBtn'>"+esc(T[lang].removeBtn)+"</button>";
+  box.innerHTML=h;
+  $("removePptxBtn").addEventListener("click",resetPptx);
+
+  var sel=$("templateSelect");
+  if(state.pptxData && state.pptxData.slides.length>1){
+    $("templateFieldSec").style.display="";
+    var oh="";
+    state.pptxData.slides.forEach(function(s,i){
+      var label=(lang==="en"?"Slide ":"スライド")+s.idx+(s.preview?"：\u201c"+s.preview.slice(0,24)+(s.preview.length>24?"…":"")+"\u201d":"");
+      oh+="<option value='"+i+"'"+(i===state.templateIdx?" selected":"")+">"+esc(label)+"</option>";
+    });
+    sel.innerHTML=oh;
+  } else {
+    $("templateFieldSec").style.display="none";
+  }
+}
+
+function renderCsvCard(){
+  var box=$("csvCard");
+  if(!state.csvFileName){ $("csvCardSec").style.display="none"; return; }
+  $("csvCardSec").style.display="";
+  var h="<span class='fName'>"+esc(state.csvFileName)+"</span>";
+  if(state.csvLoading){ h+="<span class='fMeta'>"+esc(T[lang].loadingLabel)+"</span>"; }
+  else if(state.csvError){ h+="<span class='fWarn'>"+esc(state.csvError)+"</span>"; }
+  else { h+="<span class='fMeta'>"+state.csvRows.length+" "+esc(T[lang].csvRowsLabel)+"・"+state.csvHeader.length+" "+esc(T[lang].csvColsLabel)+"</span>"; }
+  h+="<button type='button' class='remove' id='removeCsvBtn'>"+esc(T[lang].removeBtn)+"</button>";
+  box.innerHTML=h;
+  $("removeCsvBtn").addEventListener("click",resetCsv);
+}
+
+function currentTemplateSlide(){
+  if(!state.pptxData) return null;
+  return state.pptxData.slides[state.templateIdx]||state.pptxData.slides[0];
+}
+
+function renderPlaceholders(){
+  var t=T[lang];
+  var slide=currentTemplateSlide();
+  var hasCsv=state.csvHeader.length>0;
+  if(!slide){ $("phCard").style.display="none"; $("genCard").style.display="none"; return; }
+  $("phCard").style.display="";
+  var det=detectPlaceholders(slide.xml);
+  var headerSet={}; state.csvHeader.forEach(function(h){ headerSet[String(h).trim()]=true; });
+  var row1=state.csvRows[0]||[];
+  var val1={}; state.csvHeader.forEach(function(h,i){ val1[String(h).trim()]= row1[i]!==undefined?row1[i]:""; });
+
+  var splitBox=$("splitWarn");
+  if(det.splitKeys.length){
+    splitBox.style.display="";
+    splitBox.textContent=t.splitWarnText+" "+det.splitKeys.map(function(k){return "{{"+k+"}}";}).join("、");
+  } else {
+    splitBox.style.display="none";
+  }
+
+  var matchedCount=0;
+  var rowsHtml="";
+  if(!det.keys.length){
+    rowsHtml="<tr><td colspan='3' class='detail'>"+esc(t.noPh)+"</td></tr>";
+  } else {
+    det.keys.forEach(function(k){
+      var ok=hasCsv && !!headerSet[k];
+      if(ok) matchedCount++;
+      var badge="<span class='badge "+(ok?"ok":"warn")+"'>"+esc(ok?t.matchOk:t.matchNg)+"</span>";
+      var preview=hasCsv ? (ok? esc(val1[k]) : "—") : "—";
+      rowsHtml+="<tr><td><code class='tok'>{{"+esc(k)+"}}</code></td><td>"+badge+"</td><td class='detail'>"+preview+"</td></tr>";
+    });
+  }
+  $("phTable").innerHTML="<thead><tr><th>"+esc(t.colPh)+"</th><th>"+esc(t.colMatch)+"</th><th>"+esc(t.colPreview)+"</th></tr></thead><tbody>"+rowsHtml+"</tbody>";
+
+  if(!hasCsv){ $("genCard").style.display="none"; return; }
+  $("genCard").style.display="";
+  var rowCapWarn=$("rowCapWarn");
+  if(state.csvRows.length>MAX_ROWS){ rowCapWarn.style.display=""; rowCapWarn.textContent=t.rowCapWarnText; }
+  else { rowCapWarn.style.display="none"; }
+  var genRows=Math.min(state.csvRows.length,MAX_ROWS);
+  var items=[[genRows,t.statRows],[det.keys.length,t.statPh],[matchedCount,t.statMatched]];
+  var gh=""; items.forEach(function(it){ gh+="<div class='statBox'><div class='n'>"+esc(it[0])+"</div><div class='l'>"+esc(it[1])+"</div></div>"; });
+  $("genGrid").innerHTML=gh;
+  $("genBtn").disabled = genRows<1 || state.generating;
+  $("genStatus").style.display="none";
+}
+
+function render(){
+  renderPptxCard();
+  renderCsvCard();
+  renderPlaceholders();
+}
+
+function outBaseName(name){
+  var i=(name||"pptx").lastIndexOf(".");
+  return i>0?name.slice(0,i):(name||"pptx");
+}
+
+var dz1=$("dropzone1"), dz2=$("dropzone2");
+["dragenter","dragover"].forEach(function(ev){dz1.addEventListener(ev,function(e){e.preventDefault();dz1.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz1.addEventListener(ev,function(e){e.preventDefault();dz1.classList.remove("drag")})});
+dz1.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addPptx(fs[0]); });
+dz1.addEventListener("click",function(){$("pptxInput").click()});
+dz1.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("pptxInput").click()} });
+$("pptxInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addPptx(fs[0]); e.target.value=""; });
+
+["dragenter","dragover"].forEach(function(ev){dz2.addEventListener(ev,function(e){e.preventDefault();dz2.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz2.addEventListener(ev,function(e){e.preventDefault();dz2.classList.remove("drag")})});
+dz2.addEventListener("drop",function(e){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) addCsv(fs[0]); });
+dz2.addEventListener("click",function(){$("csvInput").click()});
+dz2.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();$("csvInput").click()} });
+$("csvInput").addEventListener("change",function(e){ var fs=e.target.files; if(fs&&fs.length) addCsv(fs[0]); e.target.value=""; });
+
+$("templateSelect").addEventListener("change",function(e){ state.templateIdx=parseInt(e.target.value,10)||0; render(); });
+
+$("genBtn").addEventListener("click",function(){
+  if(!state.pptxData || !state.pptxBytes || !state.csvHeader.length || state.generating) return;
+  var t=T[lang];
+  state.generating=true;
+  $("genBtn").disabled=true;
+  var statusEl=$("genStatus");
+  statusEl.style.display=""; statusEl.textContent=t.genWorking;
+  var rows=state.csvRows.slice(0,MAX_ROWS);
+  buildMergedPptx(state.pptxBytes,state.pptxData,state.templateIdx,state.csvHeader,rows)
+    .then(function(outBytes){
+      var blob=new Blob([outBytes],{type:"application/vnd.openxmlformats-officedocument.presentationml.presentation"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a"); a.href=url; a.download=outBaseName(state.pptxFileName)+"_差し込み.pptx";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url)},2000);
+      state.generating=false;
+      statusEl.textContent=t.genDone;
+      $("genBtn").disabled=false;
+    })
+    .catch(function(){
+      state.generating=false;
+      statusEl.textContent=t.genError;
+      $("genBtn").disabled=false;
+    });
+});
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].textContent=T[lang][k]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var j=0;j<bs.length;j++)bs[j].setAttribute("aria-pressed",bs[j].getAttribute("data-lang")===lang?"true":"false");
+  render();
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var li=0;li<langBtns.length;li++)langBtns[li].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

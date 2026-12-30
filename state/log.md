@@ -1235,3 +1235,10 @@
 - やったこと：shorui-scanがボタンでしか言語切替できずURLの?lang=enに非対応だった点を修正し、titleの先頭を「書類 写真 スキャン風 補正（台形補正・影消し）→PDF」に変更（h1・description・本文は変更なし）。
 - 検証：node --checkでJS構文、Playwrightで?lang=en・無指定・?lang=jaの3パターンでhtml langと表示文言の切替を確認、390pxで横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める。
+
+## 2026-12-30（同日2回目・新規：pptx-sashikomi）
+- 計測：累計43で変化なし（86パス＋TOTAL全て取得成功、点検不備なし）。backlog改善2項目とも解禁日前（12-31・01-03）。
+- やったこと：確認検索2件で、PowerPointにはWordの差し込み印刷に相当する機能が無く、CSV名簿から1人1枚スライドを自動生成する無料のブラウザ完結ツールが無いことを確認し、Office一括処理の新角度として公開。テンプレート1枚に{{列名}}を入力しCSV行数ぶん複製・置換した新しいpptxを生成。
+- 検証：python-pptx製テンプレート（通常文字列・ラン分割・未使用列混在）でPlaywrightの検出表示・生成・ダウンロードを確認し、出力をpython-pptxで再読込、LibreOfficeでPDF変換も確認。ラン分割プレースホルダーは意図通り置換されず警告表示、390px横スクロール無し・JSエラー無し。
+- pptx-font・pptx-kakure・pptx-omoi・pptx-chart-kakure・sakusha-kesuと双方向リンク、docs/index.htmlにも追加。
+- 次回：この新ページの閲覧有無を確認。backlogは引き続き上から順に進める。
