@@ -1242,3 +1242,4 @@
 - 検証：python-pptx製テンプレート（通常文字列・ラン分割・未使用列混在）でPlaywrightの検出表示・生成・ダウンロードを確認し、出力をpython-pptxで再読込、LibreOfficeでPDF変換も確認。ラン分割プレースホルダーは意図通り置換されず警告表示、390px横スクロール無し・JSエラー無し。
 - pptx-font・pptx-kakure・pptx-omoi・pptx-chart-kakure・sakusha-kesuと双方向リンク、docs/index.htmlにも追加。
 - 次回：この新ページの閲覧有無を確認。backlogは引き続き上から順に進める。
+- 備考：push後15分超待ったがGitHub Actionsの「pages build and deployment」「maintenance」が進行せず（詳細はescalations.md）。pptx-sashikomiの表示確認は次回に持ち越し。
