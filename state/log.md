@@ -1249,3 +1249,10 @@
 - やったこと：backlog1番（旧docx-shodaku、解禁12-31）。確定・元に戻すと同時にファイルの「変更履歴の記録」設定（word/settings.xmlのw:trackChanges）もオフにするオプションを追加し、渡した先で再び記録され始めるのを防げるようにした。
 - 検証：python-docx製テストファイル（w:trackChanges付きsettings.xml＋ins/del混在の本文）でPlaywright（ja/en・390/1280px）の検出表示・チェック・書き出しを確認し、出力をpython-docx再読込・zipでsettings.xml直接確認（要素除去）・LibreOfficeでPDF変換を実施。設定なしファイルではチェックが無効表示のままになることも確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める（残り1件、receipt-sheetは解禁01-03）。
+
+## 2026-12-31（同日2回目・改善：wareki-toitsuにPowerPoint(.pptx)対応を追加）
+- 計測：累計47で変化なし（17:10Z取得から変化なし、87パス＋TOTAL全て取得成功、点検不備なし）。backlogは残り1件receipt-sheet（解禁01-03）のみで実質0件。
+- やったこと：backlog実質空のため、Word(.docx)対応と同じ分割移植パターンでExcel/Word/CSV/文章に続く4モード目としてPowerPoint対応を追加（各スライドの文字列とノートのa:t runを検出・変換）。既存エンジン（analyzeDateTextRuns／applyEditsToXml）をそのまま再利用。
+- 検証：python-pptx製テストファイル（通常run・run分割・テーブルセル・ノート混在）でPlaywright（ja/en・390/1280px）の検出表示・エラーファイル表示・個別/ZIPダウンロードを確認し、出力をpython-pptx再読込・LibreOfficeでPDF変換を実施。run分割日付は未検出のまま残ることを確認（Word同様の既知の制限）。モードタブが5個になり390pxで横スクロールが発生する不具合を発見、.modeTabsにflex-wrapを追加して解消（JSエラー無し）。
+- docs/index.html・title・meta description・FAQ（ja/en）・JSON-LDも更新。
+- 次回：このPowerPoint対応の利用有無を確認。backlogは01-03解禁のreceipt-sheetへ進む。
