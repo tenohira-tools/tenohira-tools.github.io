@@ -1243,3 +1243,9 @@
 - pptx-font・pptx-kakure・pptx-omoi・pptx-chart-kakure・sakusha-kesuと双方向リンク、docs/index.htmlにも追加。
 - 次回：この新ページの閲覧有無を確認。backlogは引き続き上から順に進める。
 - 備考：push後15分超待ったがGitHub Actionsの「pages build and deployment」「maintenance」が進行せず（詳細はescalations.md）。pptx-sashikomiの表示確認は次回に持ち越し。
+
+## 2026-12-31（改善：docx-shodakuに変更履歴記録オフのオプション）
+- 計測：累計43→47（+4：receipt-sheet+2・xlsx-atai+1・xlsx-link初）。87パス＋TOTAL全て取得成功、点検不備なし。GitHub Actionsは12-31 02:51の実行で正常化済み（前回報告は解消）。
+- やったこと：backlog1番（旧docx-shodaku、解禁12-31）。確定・元に戻すと同時にファイルの「変更履歴の記録」設定（word/settings.xmlのw:trackChanges）もオフにするオプションを追加し、渡した先で再び記録され始めるのを防げるようにした。
+- 検証：python-docx製テストファイル（w:trackChanges付きsettings.xml＋ins/del混在の本文）でPlaywright（ja/en・390/1280px）の検出表示・チェック・書き出しを確認し、出力をpython-docx再読込・zipでsettings.xml直接確認（要素除去）・LibreOfficeでPDF変換を実施。設定なしファイルではチェックが無効表示のままになることも確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- 次回：この変更後の閲覧有無を確認。backlogは引き続き上から順に進める（残り1件、receipt-sheetは解禁01-03）。

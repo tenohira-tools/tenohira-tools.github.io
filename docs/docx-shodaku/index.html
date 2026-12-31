@@ -122,6 +122,8 @@ html[lang=en] .en-only{display:block}
     <p>A. 既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文・コメントへの吹き出しの印（コメント範囲の開始・終了・参照マーク）をすべて削除します。チェックを入れなければ、変更履歴だけを確定し、コメントはそのまま残ります。</p>
     <h3>Q. 作成者名などのファイルのプロパティも同時に消せますか？</h3>
     <p>A. できます。ファイルに「作成者」「最終更新者」「会社名」「所属部門」のいずれかが設定されている場合、「作成者・最終更新者・会社名・所属部門も消す」のチェックが選べるようになります（設定が無いファイルではグレー表示のまま選べません）。チェックを入れると、変更履歴の確定・元に戻すと同時にこれらのプロパティも消した状態で書き出せるため、社外に渡す前の処理を1回で済ませられます。コメントの投稿者名や、スレッド形式コメントの人物情報（people.xml等）まで含めてより網羅的に消したい場合は、専用の<a href="../sakusha-kesu/">作成者名消去ツール</a>も併用してください。</p>
+    <h3>Q. 確定したファイルを渡した相手が編集すると、また変更履歴が付いてしまいませんか？</h3>
+    <p>A. ファイルの「変更履歴の記録」設定（Wordの校閲タブにあるトグル）がオンのまま残っていると、渡した相手が気づかず編集した場合に再び変更履歴が記録され始めます。各ファイルの検出欄に「変更履歴の記録設定」としてオン・オフが表示され、オンの場合は「『変更履歴の記録』設定自体もオフにする」にチェックを入れられます。チェックすると、確定・元に戻すと同時にこの設定自体を解除した状態で書き出すので、渡した先で自動的に記録が始まるのを防げます（Word側の「変更履歴の記録」ボタン自体がオフの状態と同じになります）。</p>
     <h3>Q. 変更履歴が無いファイルを処理すると何が起きますか？</h3>
     <p>A. 何も変わりません。変更履歴・コメントの件数が0件と表示されたまま「確定して書き出す」を押すと、内容が同じファイルがそのままダウンロードされます（安全に使えることの確認用にお使いください）。</p>
     <h3>Q. 元のファイルは変更されますか？</h3>
@@ -150,6 +152,8 @@ html[lang=en] .en-only{display:block}
     <p>A. Not by default. Only when you check "Also delete comments" are the comment bodies and their anchors (range start/end and reference marks) removed. Leave it unchecked to accept tracked changes while keeping comments intact.</p>
     <h3>Q. Can file properties like the author name be cleared at the same time?</h3>
     <p>A. Yes. If a file has a Creator, Last-modified-by, Company or Manager value set, the "Also clear creator / last-modified-by / Company / Manager" checkbox becomes available (it stays greyed out when a file has none of these set). Checking it clears those properties in the same pass as accepting or reverting the tracked changes, so you only need one step before sending a file outside your company. For a more thorough pass — including comment-author names and threaded-comment person info (people.xml, etc.) — also use the dedicated <a href="../sakusha-kesu/">author-name remover</a>.</p>
+    <h3>Q. If the person I send the finished file to edits it, will tracked changes start recording again?</h3>
+    <p>A. If the file's "Track Changes" setting (the toggle on Word's Review tab) is still on, anyone who edits the file afterwards — even without noticing — will have their edits tracked again. Each file's detection panel shows this setting as On or Off; when it's On, you can check "Also turn off the \"Track Changes\" setting itself". Checking it clears that setting in the same pass as accepting or reverting, so editing afterwards no longer gets tracked automatically (equivalent to the Review tab's Track Changes button being off).</p>
     <h3>Q. What happens if a file has no tracked changes?</h3>
     <p>A. Nothing changes. If the counts show 0 for both tracked changes and comments, clicking "Accept &amp; build" downloads an unchanged copy (useful to confirm the tool is safe to use).</p>
     <h3>Q. Is my original file modified?</h3>
@@ -221,6 +225,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"「元に戻す」を選ぶと何が起きますか？","acceptedAnswer":{"@type":"Answer","text":"挿入された文字・図はすべて削除され、削除された文字は復元され、移動した文章は元の場所に戻ります。変更履歴を付ける前の状態に近づけますが、書式変更の記録は確定・元に戻すのどちらでも履歴だけが消えて現在の書式が残るため、書式そのものは変更前には戻りません。"}},
     {"@type":"Question","name":"コメントは消えますか？","acceptedAnswer":{"@type":"Answer","text":"既定では消えません。「コメントも削除する」にチェックを入れた場合のみ、コメント本文とその印をすべて削除します。"}},
     {"@type":"Question","name":"作成者名などのファイルのプロパティも同時に消せますか？","acceptedAnswer":{"@type":"Answer","text":"できます。「作成者・最終更新者・会社名・所属部門も消す」にチェックを入れると、変更履歴の確定・元に戻すと同時にこれらのプロパティも消せます。"}},
+    {"@type":"Question","name":"確定したファイルを渡した相手が編集すると、また変更履歴が付いてしまいませんか？","acceptedAnswer":{"@type":"Answer","text":"「変更履歴の記録」設定がオンのまま残っていると、渡した相手が編集した際に再び記録され始めます。「『変更履歴の記録』設定自体もオフにする」にチェックを入れると、確定・元に戻すと同時にこの設定自体を解除できます。"}},
     {"@type":"Question","name":"元のファイルは変更されますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。確定後の内容は新しいファイルとしてダウンロードされ、元のファイルは変更されません。"}},
     {"@type":"Question","name":"複数のファイルをまとめてダウンロードできますか？","acceptedAnswer":{"@type":"Answer","text":"できます。2件以上のファイルを追加すると「まとめてZIPでダウンロード」ボタンが表示され、全ファイル分の結果を1つのZIPファイルとしてまとめてダウンロードできます。"}}
   ]
@@ -553,10 +558,30 @@ function inspectDocx(entries){
   var lastModifiedBy=extractSimpleTagText(coreXml,"cp:lastModifiedBy");
   var company=extractSimpleTagText(appXml,"Company");
   var manager=extractSimpleTagText(appXml,"Manager");
+  var settingsXml=byName["word/settings.xml"]?dec.decode(byName["word/settings.xml"].bytes):"";
+  var trackChangesOn=trackChangesEnabled(settingsXml);
   return {targetFiles:targetFiles, counts:c, commentCount:commentCount,
     hasRevisions:(c.ins+c.del+c.move+c.prchange)>0,
     creator:creator, lastModifiedBy:lastModifiedBy, company:company, manager:manager,
-    hasAuthorProps:!!(creator||lastModifiedBy||company||manager)};
+    hasAuthorProps:!!(creator||lastModifiedBy||company||manager),
+    trackChangesOn:trackChangesOn};
+}
+/* word/settings.xml の <w:trackChanges/>（既定値は要素が有れば true。
+   w:val="false"/"0"/"off" の場合のみオフ扱い）。これが有効なままだと、確定・
+   元に戻す後に渡した相手が再び編集すると自動で変更履歴が付き始めるため、
+   オプションで無効化できるようにする（要素ごと削除＝最も安全な「オフ」）。 */
+function trackChangesEnabled(xml){
+  var m=/<(?:[A-Za-z0-9_]+:)?trackChanges\b([^>]*?)\/?>/.exec(xml);
+  if(!m) return false;
+  var valMatch=/(?:[A-Za-z0-9_]+:)?val\s*=\s*"([^"]*)"/.exec(m[1]);
+  if(!valMatch) return true;
+  var v=valMatch[1].toLowerCase();
+  return !(v==="false"||v==="0"||v==="off");
+}
+function disableTrackChangesXml(xml){
+  return xml
+    .replace(/<(?:[A-Za-z0-9_]+:)?trackChanges\b[^>]*\/>/g,"")
+    .replace(/<(?:[A-Za-z0-9_]+:)?trackChanges\b[^>]*>[\s\S]*?<\/(?:[A-Za-z0-9_]+:)?trackChanges>/g,"");
 }
 function removePartsAndRefs(entries, partNames){
   var dec=new TextDecoder("utf-8"), enc=new TextEncoder();
@@ -599,6 +624,13 @@ function acceptChanges(entries, opts){
   if(opts.removeAuthorProps){
     out=clearAuthorProps(out);
   }
+  if(opts.disableTrackChanges){
+    out=out.map(function(e){
+      if(e.name!=="word/settings.xml") return e;
+      var xml=dec.decode(e.bytes);
+      return {name:e.name, bytes:enc.encode(disableTrackChangesXml(xml))};
+    });
+  }
   return out;
 }
 
@@ -621,7 +653,7 @@ var T={
   dropzoneStrong:"ここにWord(.docx)ファイルをドラッグ＆ドロップ",dropzoneRest:"、またはクリックして選択",
   dropzoneHint:".docx に対応。複数ファイルを同時に追加できます。ファイルは選択した端末の中だけで処理されます。",
   listHeading:"読み込んだファイル",
-  kChanges:"変更履歴",kComments:"コメント",kAuthorProps:"作成者等のプロパティ",
+  kChanges:"変更履歴",kComments:"コメント",kAuthorProps:"作成者等のプロパティ",kTrackChanges:"変更履歴の記録設定",
   changesDetail:function(c){return "挿入"+c.ins+"・削除"+c.del+"・移動"+c.move+"・書式変更の記録"+c.prchange+"（件）"},
   authorPropsDetail:function(info){
     var p=[];
@@ -632,7 +664,9 @@ var T={
     return p.join("／");
   },
   noneChanges:"（変更履歴なし）",noneComments:"（コメントなし）",noneAuthorProps:"（設定なし）",
+  trackChangesOnLabel:"オン（今後の編集も記録される）",trackChangesOffLabel:"オフ",
   optRemoveComments:"コメントも削除する",optRemoveAuthorProps:"作成者・最終更新者・会社名・所属部門も消す",
+  optDisableTrackChanges:"「変更履歴の記録」設定自体もオフにする",
   buildBtnAccept:"確定して書き出す",buildBtnReject:"元に戻して書き出す",buildBtnBusy:"書き出し中…",
   doneMsg:"ダウンロードしました：",
   errBad:"読み込めませんでした（.docx以外の形式か、パスワード保護、または壊れたファイルの可能性があります）",
@@ -651,7 +685,7 @@ var T={
   dropzoneStrong:"Drag and drop Word (.docx) files here",dropzoneRest:", or click to choose",
   dropzoneHint:".docx supported. Add multiple files at once. Everything happens on this device.",
   listHeading:"Loaded files",
-  kChanges:"Tracked changes",kComments:"Comments",kAuthorProps:"Author properties",
+  kChanges:"Tracked changes",kComments:"Comments",kAuthorProps:"Author properties",kTrackChanges:"\"Track Changes\" setting",
   changesDetail:function(c){return "insertions "+c.ins+" / deletions "+c.del+" / moves "+c.move+" / formatting-change records "+c.prchange},
   authorPropsDetail:function(info){
     var p=[];
@@ -662,7 +696,9 @@ var T={
     return p.join(" / ");
   },
   noneChanges:"(no tracked changes)",noneComments:"(no comments)",noneAuthorProps:"(not set)",
+  trackChangesOnLabel:"On (future edits will be tracked too)",trackChangesOffLabel:"Off",
   optRemoveComments:"Also delete comments",optRemoveAuthorProps:"Also clear creator / last-modified-by / Company / Manager",
+  optDisableTrackChanges:"Also turn off the \"Track Changes\" setting itself",
   buildBtnAccept:"Accept & build",buildBtnReject:"Revert & build",buildBtnBusy:"Building…",
   doneMsg:"Downloaded: ",
   errBad:"Could not read this file (it may not be .docx, may be password-protected, or may be corrupted)",
@@ -683,7 +719,7 @@ function addFiles(fileList){
   Array.prototype.slice.call(fileList).forEach(function(file){
     var id=++seq;
     var rec={id:id,name:file.name,size:file.size,loading:true,error:"",info:null,entries:null,
-      removeComments:false,removeAuthorProps:false,outBytes:null,outName:"",building:false};
+      removeComments:false,removeAuthorProps:false,disableTrackChanges:false,outBytes:null,outName:"",building:false};
     files.push(rec);
     render();
     (async function(){
@@ -705,7 +741,7 @@ function removeFile(id){ files=files.filter(function(r){return r.id!==id}); rend
 async function buildOne(rec){
   rec.building=true; render();
   try{
-    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,removeAuthorProps:rec.removeAuthorProps,mode:mode});
+    var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,removeAuthorProps:rec.removeAuthorProps,disableTrackChanges:rec.disableTrackChanges,mode:mode});
     var outBytes=await buildZip(outEntries);
     var dot=rec.name.lastIndexOf(".");
     var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
@@ -741,10 +777,12 @@ function fileCardHtml(rec){
     +'<div class="row"><span class="k">'+t.kChanges+'：</span><span class="'+(changesLabel?'v':'v empty')+'">'+(changesLabel?esc(changesLabel):t.noneChanges)+'</span></div>'
     +'<div class="row"><span class="k">'+t.kComments+'：</span><span class="'+(commentsLabel?'v':'v empty')+'">'+(commentsLabel?esc(commentsLabel):t.noneComments)+'</span></div>'
     +'<div class="row"><span class="k">'+t.kAuthorProps+'：</span><span class="'+(authorPropsLabel?'v':'v empty')+'">'+(authorPropsLabel?esc(authorPropsLabel):t.noneAuthorProps)+'</span></div>'
+    +'<div class="row"><span class="k">'+t.kTrackChanges+'：</span><span class="'+(info.trackChangesOn?'v':'v empty')+'">'+(info.trackChangesOn?t.trackChangesOnLabel:t.trackChangesOffLabel)+'</span></div>'
     +'</div>'
     +'<div class="optRow">'
     +'<label class="'+(info.commentCount?'':'disabled')+'"><input type="checkbox" data-opt="removeComments" data-id="'+rec.id+'" '+(rec.removeComments?'checked':'')+' '+(info.commentCount?'':'disabled')+'>'+t.optRemoveComments+'</label>'
     +'<label class="'+(info.hasAuthorProps?'':'disabled')+'"><input type="checkbox" data-opt="removeAuthorProps" data-id="'+rec.id+'" '+(rec.removeAuthorProps?'checked':'')+' '+(info.hasAuthorProps?'':'disabled')+'>'+t.optRemoveAuthorProps+'</label>'
+    +'<label class="'+(info.trackChangesOn?'':'disabled')+'"><input type="checkbox" data-opt="disableTrackChanges" data-id="'+rec.id+'" '+(rec.disableTrackChanges?'checked':'')+' '+(info.trackChangesOn?'':'disabled')+'>'+t.optDisableTrackChanges+'</label>'
     +'</div>'
     +'<p><button type="button" class="primary" data-build="'+rec.id+'" '+(rec.building?'disabled':'')+'>'+(rec.building?t.buildBtnBusy:(mode==="reject"?t.buildBtnReject:t.buildBtnAccept))+'</button></p>'
     +(rec.outName?'<p class="okBox">'+t.doneMsg+esc(rec.outName)+'</p>':'')
@@ -773,7 +811,7 @@ async function buildAllZip(){
     var used={}, outFiles=[];
     for(var i=0;i<targets.length;i++){
       var rec=targets[i];
-      var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,removeAuthorProps:rec.removeAuthorProps,mode:mode});
+      var outEntries=acceptChanges(rec.entries,{removeComments:rec.removeComments,removeAuthorProps:rec.removeAuthorProps,disableTrackChanges:rec.disableTrackChanges,mode:mode});
       var outBytes=await buildZip(outEntries);
       var dot=rec.name.lastIndexOf(".");
       var base=dot>0?rec.name.slice(0,dot):rec.name, ext=dot>0?rec.name.slice(dot):"";
