@@ -158,6 +158,8 @@ html[lang=en] .en-only{display:block}
     <p>A. 数式の文字列に「[1]」「[ファイル名.xlsx]」のような、他のExcelファイルを指す書き方が含まれているセルだけを値に変換します。文字列パターンによる機械判定のため、名前定義を経由して間接的に外部ファイルを参照している数式などは検出できないことがあります。フィルハンドルでコピーされた「共有数式」については、グループ内のどこか1つでも外部参照が見つかれば、参照のずれで見逃しが起きないよう、そのグループ全体を値に変換します。</p>
     <h3>Q. 「外部ファイルへのリンクの記録も一緒に削除する」はいつ使えますか？</h3>
     <p>A. このチェックは、変換後にファイル内のどこにも外部参照が残らないと確認できたときだけ有効になります。具体的には、(1) 外部参照を含む数式セルが1つ残らず値に変換され、かつ (2) 名前定義・データの入力規則・条件付き書式・グラフのいずれでも外部参照が使われていない、という2つの条件がそろった場合です。どちらか一方でも満たさない場合はチェックが無効化され、その理由を表示します（このツールは数式セル以外の書き換えをしないため、そちらで使われている外部参照は安全に消せないと判断しています）。有効な場合、workbook内の外部参照の記録（参照先ファイルの情報）そのものを削除し、Excelの「リンクの編集」ダイアログにも何も表示されなくなります。</p>
+    <h3>Q. 名前定義など数式以外が原因でチェックが使えないときは、どうすればいいですか？</h3>
+    <p>A. チェックの下に、外部参照が使われている種類（名前定義・データの入力規則・条件付き書式・グラフ）ごとの件数が表示されます。正確な場所は<a href="../xlsx-link/">外部ソースへのリンク発生源を探すツール</a>で確認できます。原因が名前定義であれば、<a href="../xlsx-namae/">名前定義の点検・削除ツール</a>で該当の名前を削除してからこのツールを使い直すと、チェックが有効になります（データの入力規則・条件付き書式・グラフ自体の削除は、このツールでは行いません）。</p>
     <h3>Q. 「計算結果が未保存」のセルはどうなりますか？</h3>
     <p>A. 値に変換せず、数式のまま残します。数式セルに計算結果（キャッシュされた値）が保存されていない場合、空欄のセルに置き換えてしまうと内容が失われるため、安全のため常にスキップします。該当するセルがある場合は一覧に表示されるので、必要であれば一度Excelで開いて保存してから、このツールを使い直してください。</p>
     <h3>Q. 配列数式・データテーブルはどう扱われますか？</h3>
@@ -183,6 +185,8 @@ html[lang=en] .en-only{display:block}
     <p>A. It converts only the cells whose formula text contains a pattern that points at another workbook, such as "[1]" or "[filename.xlsx]". This is a text-pattern check, so a formula that reaches an external workbook only indirectly through a defined name may not be detected. For "shared formulas" (created by filling/copying a formula down or across), if any one member of the group is flagged as external, the whole group is converted together, so a relative-reference offset can't cause a cell to be silently missed.</p>
     <h3>Q. When can I also remove the external-link records themselves?</h3>
     <p>A. That checkbox is only enabled when no external reference would remain anywhere in the file after conversion — specifically when (1) every formula cell referencing an external workbook has been converted to a value, and (2) no defined name, data validation rule, conditional formatting rule, or chart still uses an external reference. If either condition isn't met, the checkbox is disabled with an explanation (this tool only rewrites formula cells, so it won't guess at removing a reference that's still used elsewhere). When it's available, the workbook's external-reference records are removed entirely, so Excel's Edit Links dialog shows nothing afterward.</p>
+    <h3>Q. The checkbox is blocked by something other than formulas, like a defined name — what do I do?</h3>
+    <p>A. Below the checkbox, you'll see a breakdown of how many defined names, data validation rules, conditional formatting rules and charts still use an external reference. Use <a href="../xlsx-link/?lang=en">Find external-workbook link sources</a> to see exactly where. If a defined name is the cause, remove it with <a href="../xlsx-namae/?lang=en">Inspect &amp; remove defined names</a> and run this tool again — the checkbox becomes available once nothing else uses it (this tool doesn't remove data validation rules, conditional formatting rules or charts themselves).</p>
     <h3>Q. What happens to cells with no cached result?</h3>
     <p>A. They're left as formulas, untouched. If a formula cell has no cached value saved (nothing stored alongside the formula), converting it would turn it into a blank cell and lose information, so this is always skipped for safety. Any such cells are listed — open the file in Excel, let it recalculate and save, then run this tool again if you need them converted too.</p>
     <h3>Q. How are array formulas and data tables handled?</h3>
@@ -272,6 +276,7 @@ html[lang=en] .en-only{display:block}
     {"@type":"Question","name":"Excel自身の「リンクの解除」ではダメなのですか？","acceptedAnswer":{"@type":"Answer","text":"参照先が見つからない・名前定義やグラフからも参照されているなどの条件がそろうと、Excelの「リンクの解除」は失敗したり、再度「更新」を聞かれたりすることがあります。このツールは数式セルを直接値に置き換えるため、その代わりになります。"}},
     {"@type":"Question","name":"「外部ファイルを参照している数式だけ」を選ぶとどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"数式の文字列に外部ファイルを指す書き方が含まれるセルだけを値に変換します。文字列パターンによる機械判定のため断定はできず、共有数式のグループは一部だけが見逃されないよう常にまとめて扱います。"}},
     {"@type":"Question","name":"外部ファイルへのリンクの記録も一緒に削除できますか？","acceptedAnswer":{"@type":"Answer","text":"変換後にファイル内のどこにも外部参照が残らないと確認できた場合に限り、そのチェックが有効になります。数式以外（名前定義・入力規則・条件付き書式・グラフ）で使われている場合は無効になり、理由が表示されます。"}},
+    {"@type":"Question","name":"名前定義など数式以外が原因でチェックが使えないときは、どうすればいいですか？","acceptedAnswer":{"@type":"Answer","text":"外部参照が使われている種類と件数が表示されます。正確な場所は外部ソースへのリンク発生源を探すツールで確認でき、名前定義が原因であれば名前定義の点検・削除ツールで削除してから使い直すとチェックが有効になります。"}},
     {"@type":"Question","name":"計算結果が保存されていないセルはどうなりますか？","acceptedAnswer":{"@type":"Answer","text":"内容が失われないよう、常に数式のまま残します。一覧に表示されるので、必要ならExcelで開いて保存し直してから使い直してください。"}}
   ]
 }
@@ -723,17 +728,18 @@ async function parseXlsxForValues(bytes){
     return {name:s.name, path:s.path, xml:xml, records:entry?extractSheetCells(xml):[]};
   });
 
-  var otherUsages=extractDefinedNameUsages(workbookXml).length;
+  var otherByCat={name:extractDefinedNameUsages(workbookXml).length, dv:0, cf:0, chart:0};
   sheets.forEach(function(sh){
-    otherUsages+=extractDataValidationUsages(sh.xml).length;
-    otherUsages+=extractConditionalFormattingUsages(sh.xml).length;
+    otherByCat.dv+=extractDataValidationUsages(sh.xml).length;
+    otherByCat.cf+=extractConditionalFormattingUsages(sh.xml).length;
   });
-  otherUsages+=extractChartUsages(byName,dec).length;
+  otherByCat.chart=extractChartUsages(byName,dec).length;
+  var otherUsages=otherByCat.name+otherByCat.dv+otherByCat.cf+otherByCat.chart;
 
   var extInfo=parseExternalRefsBasic(workbookXml,relsXml);
 
   return {entries:entries, byName:byName, sheets:sheets, workbookXml:workbookXml, relsXml:relsXml,
-    contentTypesXml:contentTypesXml, otherUsages:otherUsages, extInfo:extInfo};
+    contentTypesXml:contentTypesXml, otherUsages:otherUsages, otherByCat:otherByCat, extInfo:extInfo};
 }
 
 /* =====================================================================
@@ -766,7 +772,7 @@ function computeCleanup(parsed,scope){
     });
   });
   var available=hasExtRefs && !remainingExternalFormula && parsed.otherUsages===0;
-  return {hasExtRefs:hasExtRefs, available:available, remainingExternalFormula:remainingExternalFormula, otherUsages:parsed.otherUsages};
+  return {hasExtRefs:hasExtRefs, available:available, remainingExternalFormula:remainingExternalFormula, otherUsages:parsed.otherUsages, otherByCat:parsed.otherByCat};
 }
 
 /* =====================================================================
@@ -878,7 +884,14 @@ var T={
   cleanupNoExt:"このファイルには外部ファイルへの参照が見つからなかったため、このオプションは不要です。",
   cleanupBlockedFormula:"選んだ範囲では外部参照を含む数式が ",
   cleanupBlockedFormulaTail:" 件、変換されずに残るため、このオプションは使えません（スコープを「すべての数式」にするか、計算結果を保存し直してから再度お試しください）。",
-  cleanupBlockedOther:"名前定義・データの入力規則・条件付き書式・グラフのいずれかで外部参照が使われているため、このオプションは使えません（数式セル以外は書き換えないため、安全に削除できるか判断できません）。",
+  catName:"名前定義",catDv:"データの入力規則",catCf:"条件付き書式",catChart:"グラフ",catSep:"・",
+  cleanupBlockedOtherPrefix:"外部参照が ",
+  cleanupBlockedOtherMid:" で使われているため、このオプションは使えません（数式セル以外は書き換えないため、安全に削除できるか判断できません）。場所の特定は",
+  linkTextLink:"外部ソースへのリンク発生源を探すツール",linkHrefLink:"../xlsx-link/",
+  cleanupBlockedOtherAfterLink:"で確認できます。",
+  cleanupBlockedOtherNameLead:"名前定義が原因であれば、",
+  linkTextNamae:"名前定義の点検・削除ツール",linkHrefNamae:"../xlsx-namae/",
+  cleanupBlockedOtherNameTail:"で該当の名前を削除してから、もう一度お試しください。",
   listHeading:"数式セルの一覧",
   warnText:"変換されたセルは、保存されている計算結果がそのまま固定された値になります。再計算はしません（元の数式内に再計算が必要な未保存の変更があった場合、その変更は反映されません）。元のファイルは変更されず、新しいファイルとして書き出されます。",
   buildBtn:"選んだ範囲で値に変換したファイルを書き出す",
@@ -916,7 +929,14 @@ var T={
   cleanupNoExt:"No external-workbook reference was found in this file, so this option isn't needed.",
   cleanupBlockedFormula:"With the current scope, ",
   cleanupBlockedFormulaTail:" formula cell(s) referencing an external workbook would stay unconverted, so this option is unavailable (switch the scope to \"every formula\", or re-save the file in Excel so a cached value exists, then try again).",
-  cleanupBlockedOther:"A defined name, data validation rule, conditional formatting rule or chart still uses an external reference, so this option is unavailable (this tool only rewrites formula cells, so it can't safely judge removing a reference used elsewhere).",
+  catName:"defined name(s)",catDv:"data validation rule(s)",catCf:"conditional formatting rule(s)",catChart:"chart(s)",catSep:", ",
+  cleanupBlockedOtherPrefix:"This option is unavailable because an external reference is still used in ",
+  cleanupBlockedOtherMid:" (this tool only rewrites formula cells, so it can't safely judge removing a reference used elsewhere). To find exactly where, use",
+  linkTextLink:"Find external-workbook link sources",linkHrefLink:"../xlsx-link/?lang=en",
+  cleanupBlockedOtherAfterLink:".",
+  cleanupBlockedOtherNameLead:"If a defined name is the cause, remove it with",
+  linkTextNamae:"Inspect & remove defined names",linkHrefNamae:"../xlsx-namae/?lang=en",
+  cleanupBlockedOtherNameTail:" first, then try again.",
   listHeading:"Formula cells",
   warnText:"Converted cells are frozen at their last cached result — nothing is recalculated (if the formula had an unsaved pending change, that change won't be reflected). Your original file is untouched; the result downloads as a new file.",
   buildBtn:"Build a file converted to values",
@@ -1043,7 +1063,17 @@ function renderCleanup(f,cleanup){
       f.parsed.sheets.forEach(function(sh){ sh.records.forEach(function(r){ if(r.externalRef && !willConvert(r,f.scope)) cnt++; }); });
       detail.textContent=T[lang].cleanupBlockedFormula+cnt+T[lang].cleanupBlockedFormulaTail;
     } else if(cleanup.otherUsages>0){
-      detail.textContent=T[lang].cleanupBlockedOther;
+      var cat=cleanup.otherByCat, parts=[];
+      if(cat.name>0) parts.push(cat.name+" "+T[lang].catName);
+      if(cat.dv>0) parts.push(cat.dv+" "+T[lang].catDv);
+      if(cat.cf>0) parts.push(cat.cf+" "+T[lang].catCf);
+      if(cat.chart>0) parts.push(cat.chart+" "+T[lang].catChart);
+      var html=T[lang].cleanupBlockedOtherPrefix+esc(parts.join(T[lang].catSep))+T[lang].cleanupBlockedOtherMid+
+        " <a href='"+T[lang].linkHrefLink+"' target='_blank' rel='noopener'>"+esc(T[lang].linkTextLink)+"</a>"+T[lang].cleanupBlockedOtherAfterLink;
+      if(cat.name>0){
+        html+=" "+T[lang].cleanupBlockedOtherNameLead+" <a href='"+T[lang].linkHrefNamae+"' target='_blank' rel='noopener'>"+esc(T[lang].linkTextNamae)+"</a>"+T[lang].cleanupBlockedOtherNameTail;
+      }
+      detail.innerHTML=html;
     } else {
       detail.textContent="";
     }
