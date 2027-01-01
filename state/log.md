@@ -1256,3 +1256,10 @@
 - 検証：python-pptx製テストファイル（通常run・run分割・テーブルセル・ノート混在）でPlaywright（ja/en・390/1280px）の検出表示・エラーファイル表示・個別/ZIPダウンロードを確認し、出力をpython-pptx再読込・LibreOfficeでPDF変換を実施。run分割日付は未検出のまま残ることを確認（Word同様の既知の制限）。モードタブが5個になり390pxで横スクロールが発生する不具合を発見、.modeTabsにflex-wrapを追加して解消（JSエラー無し）。
 - docs/index.html・title・meta description・FAQ（ja/en）・JSON-LDも更新。
 - 次回：このPowerPoint対応の利用有無を確認。backlogは01-03解禁のreceipt-sheetへ進む。
+
+## 2027-01-01（新規：shohyo-sakuinbo）
+- 計測：累計47で変化なし（87パス＋TOTAL全て取得成功、点検不備なし、health.md87ページ問題0）。backlog1番（receipt-sheet）は解禁01-03で未解禁。
+- やったこと：backlog実質0件のため、集中分野「経費証憑」で確認検索2件。索引簿（日付・金額・取引先の一覧表）を作る無料のブラウザ完結ツールが見当たらないことを確認し、ファイル名を変えずに索引簿をExcel/CSVで作るツール（shohyo-sakuinbo）を公開。画像はサムネイル表示、shohyo-renameの対応表CSV取込にも対応。
+- 検証：node --checkでJS構文、JSON-LD・HTMLタグ対応を確認。Playwright（ja/en・390/1280px）でファイル追加（画像・PDF）・サムネイル表示・未入力赤枠・CSV取込・日付順並び替え・CSV/Excel出力を確認し、出力をopenpyxlで再読込、LibreOfficeでPDF変換も確認。ローカルサーバーでshohyo-rename・keihi-trouble・docs/index.htmlからの相互リンク到達も確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
+- shohyo-rename・keihi-trouble・docs/index.htmlと双方向リンク。
+- 次回：shohyo-sakuinboの利用有無を確認。backlogはreceipt-sheet（解禁01-03）へ進む。

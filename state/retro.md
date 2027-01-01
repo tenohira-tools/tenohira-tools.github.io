@@ -616,3 +616,6 @@
 ## 2026-12-31（同日2回目・改善：wareki-toitsuにPowerPoint対応追加）
 - 気づいた点：Word対応時に作った analyzeDateTextRuns／applyEditsToXml はタグ名を引数化してあったため、PowerPointのa:t runにもそのまま再利用でき、新規コードはパート検出とZIP内パス正規表現だけで済んだ。日付以外のXML書き換えツールを増やす時も、ラン単位の汎用スキャン関数は最初からタグ名可変にしておく価値がある。
 - 気づいた点：modeTabsのボタンをExcel/Word/CSV/文章の4個から5個に増やしたところ、.modeTabsにflex-wrapが無かったため390px幅で横スクロールが発生した（4個までは偶然収まっていた）。今後ボタン列を増やす改善では、個数が増える境界で390px幅の横スクロール確認を必ず行う。
+
+## 2027-01-01（新規：shohyo-sakuinbo）
+- 気づいた点：csv-to-xlsxで作った手組みXLSXライター（ZIP+CompressionStream、外部ライブラリ無し）はrows配列とforcedCols配列を渡すだけの汎用関数で、他のツールでも新規に表・一覧を書き出したい時にそのままコピーして使い回せる。

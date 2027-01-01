@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232f6f4f%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22sans-serif%22%20font-size%3D%2219%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3E%E6%89%8B%3C/text%3E%3C/svg%3E">
+<title>電子帳簿保存法 索引簿 作成（ファイル名は変更しない）｜証憑索引簿メーカー | てのひらツール</title>
+<meta name="description" content="領収書・請求書のファイル名はそのままに、日付・取引先・金額・備考を入力して索引簿（一覧表）をExcel/CSVで作成。国税庁の索引簿の例と同じ列構成。ファイルをドラッグすると画像はサムネイル表示、姉妹ツールの対応表CSVも読み込めます。処理はすべてこの端末のブラウザ内だけで完結。Build a searchable index ledger (Excel/CSV) for receipts and invoices without renaming the files, entirely in your browser.">
+<link rel="canonical" href="https://tenohira-tools.github.io/shohyo-sakuinbo/">
+<style>
+:root{--bg:#fafaf8;--fg:#1c1c1a;--muted:#6b6b66;--card:#fff;--line:#e3e3de;--accent:#2f6f4f;--accent-bg:#e8f2ec;--warn:#8a5a00;--warn-bg:#fdf3dc;--bad:#a4353a;--bad-bg:#fbe9ea}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ececea;--muted:#a3a39d;--card:#1f1f1d;--line:#34342f;--accent:#7cc39c;--accent-bg:#1f3328;--warn:#f0c46a;--warn-bg:#3a2f16;--bad:#f19a9d;--bad-bg:#3a2022}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:1.3rem;line-height:1.4;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px;font-size:.95rem}
+.top a{color:var(--muted);font-size:.9rem}
+.lang{display:flex;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin:0 0 16px}
+h2{font-size:1.08rem;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.row:first-child{margin-top:0}
+button.primary{font:inherit;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+button.primary:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{font:inherit;font-weight:600;color:var(--accent);background:var(--accent-bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:36px}
+button.secondary:disabled{opacity:.4;cursor:not-allowed}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
+.drop input{display:none}
+.note{margin-top:10px;padding:8px 12px;background:var(--warn-bg);color:var(--warn);border-radius:8px;font-size:.88rem}
+.status{margin-top:10px;font-size:.9rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.92rem}
+table th{text-align:left;color:var(--muted);font-weight:600;font-size:.82rem;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table input[type=text],table input[type=date]{width:100%;min-width:90px;font:inherit;font-size:.9rem;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+table input.amount{width:100%;min-width:76px}
+table input.need{border-color:var(--bad)}
+.thumb{width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;cursor:zoom-in;background:var(--bg)}
+.thumb.doc{display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--muted);text-decoration:none}
+.idxcell{color:var(--muted);font-variant-numeric:tabular-nums}
+.rmbtn{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
+.tablewrap{overflow-x:auto}
+.batchbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.batchbar input{font:inherit;font-size:.88rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);max-width:150px}
+.summary{margin-top:10px;font-size:.9rem}
+.summary b.ok{color:var(--accent)}
+.summary b.bad{color:var(--bad)}
+.about p,.about li{color:var(--fg);font-size:.95rem}
+.about ul,.about ol{padding-left:1.2em}
+.about h3{font-size:1rem;margin:16px 0 6px}
+footer{margin-top:28px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--accent)}
+.en-only{display:none}
+html[lang=en] .ja-only{display:none}
+html[lang=en] .en-only{display:block}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="../">← てのひらツール</a></p>
+<header>
+  <div>
+    <h1 data-i="title">証憑索引簿メーカー</h1>
+    <p class="sub" data-i="sub">ファイル名はそのままに、日付・取引先・金額・備考を入力して索引簿（一覧表）をExcel/CSVで作成します。国税庁の索引簿の例と同じ列構成。処理はすべてこの端末のブラウザ内だけで行われます。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<section class="card">
+  <h2 data-i="h_source">ファイルを追加 / 既存データを読み込む</h2>
+  <div class="drop" id="dropZone">
+    <span data-i="dropText">ここにファイルをドラッグ＆ドロップ、またはクリックして選択（画像はサムネイル表示）</span>
+    <input type="file" id="fileInput" multiple>
+  </div>
+  <div class="row">
+    <button type="button" class="secondary" id="blankRowBtn" data-i="blankRowBtn">ファイルなしで行を追加</button>
+    <button type="button" class="secondary" id="importCsvBtn" data-i="importCsvBtn">対応表CSVを読み込む</button>
+    <input type="file" id="csvInput" accept=".csv,text/csv" style="display:none">
+  </div>
+  <p class="note" data-i="importNote">姉妹ツールの「証憑ファイル名整理ツール」で保存した対応表CSVを読み込むと、ファイル名・日付・取引先・金額・書類種別がそのまま索引簿に反映されます。</p>
+  <p class="status" id="loadStatus"></p>
+</section>
+
+<section class="card" id="tableCard" style="display:none">
+  <h2 data-i="h_table">索引簿</h2>
+  <div class="batchbar">
+    <span class="optlabel" style="margin:0;color:var(--muted);font-size:.88rem" data-i="batchLabel">まとめて設定：</span>
+    <input type="date" id="batchDate">
+    <button type="button" class="secondary" id="batchDateBtn" data-i="applyBtn">全行に適用</button>
+    <input type="text" id="batchVendor" data-i-ph="vendorPh">
+    <button type="button" class="secondary" id="batchVendorBtn" data-i="applyBtn">全行に適用</button>
+    <button type="button" class="secondary" id="sortDateBtn" data-i="sortDateBtn">日付順に並び替え</button>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr>
+      <th data-i="col_no">No.</th>
+      <th data-i="col_thumb">ファイル</th>
+      <th data-i="col_date">日付</th>
+      <th data-i="col_vendor">取引先</th>
+      <th data-i="col_amount">金額</th>
+      <th data-i="col_memo">備考</th>
+      <th></th>
+    </tr></thead>
+    <tbody id="fileRows"></tbody>
+  </table>
+  </div>
+  <div class="row">
+    <button type="button" class="primary" id="xlsxBtn" data-i="xlsxBtn">索引簿をExcelでダウンロード</button>
+    <button type="button" class="secondary" id="csvBtn" data-i="csvBtn">CSVでダウンロード</button>
+    <button type="button" class="secondary" id="clearBtn" data-i="clearBtn">すべてクリア</button>
+  </div>
+  <div class="summary" id="summary"></div>
+</section>
+
+<section class="card about">
+  <div class="ja-only">
+    <h2>使い方とよくある質問</h2>
+    <ol>
+      <li>領収書・請求書などのファイルをドラッグ＆ドロップで追加します（画像はサムネイルが表示され、クリックすると別タブで拡大表示されます）。手元にファイルがない場合は「ファイルなしで行を追加」で空の行を作れます。</li>
+      <li>各行に日付・取引先・金額・備考を入力します。「まとめて設定」で同じ日付・取引先を全行に一括で入れられます。未入力の日付・取引先・金額は赤枠で示されます。</li>
+      <li>「日付順に並び替え」でNo.を日付順に振り直せます。</li>
+      <li>「索引簿をExcelでダウンロード」または「CSVでダウンロード」で、No.・日付・取引先・金額・備考・ファイル名の列を持つ索引簿を保存します。ファイル自体の名前は変更されません。</li>
+    </ol>
+    <h3>Q. これは何のためのツールですか？</h3>
+    <p>A. 電子帳簿保存法の電子取引データ保存では、取引年月日・取引金額・取引先で検索できる状態にしておくことが求められます。ファイル名に規則性を持たせる方法のほかに、国税庁の資料では日付・金額・取引先などを記録した索引簿（一覧表）を別途作成する方法も例として示されています。このツールは、ファイル名を変更せずにその索引簿を作るための補助ツールです。</p>
+    <h3>Q. ファイル名を変更する方法と、どちらを使えばよいですか？</h3>
+    <p>A. どちらか一方で構いません。ファイル名に日付・金額・取引先を入れて整理したい場合は姉妹ツールの「<a href="../shohyo-rename/">証憑ファイル名整理ツール</a>」を、ファイル名はそのままで一覧表（索引簿）だけを作りたい場合はこのツールをお使いください。「証憑ファイル名整理ツール」で保存した対応表CSVは、このツールの「対応表CSVを読み込む」でそのまま索引簿に変換できます。</p>
+    <h3>Q. これを作れば電子帳簿保存法の要件を満たせますか？</h3>
+    <p>A. このツールは、入力した日付・取引先・金額・ファイル名を一覧表としてExcel/CSVにまとめる補助ツールにすぎず、要件充足を保証するものではありません。対象となる書類の範囲、保存方法、事務処理規程の整備などは取引の内容や社内の運用によって異なります。正式な要件は国税庁の資料や顧問税理士など専門家にご確認ください。本ツールは税務・法律上の助言を行うものではありません。</p>
+    <h3>Q. ファイルはどこかにアップロードされますか？</h3>
+    <p>A. されません。ファイルの内容・ファイル名はこの端末のブラウザの中だけで処理され、外部のサーバーに送信されることはありません（このページの閲覧数だけ、Cookieなし・個人を特定しない方法で計測しています）。</p>
+    <h3>Q. PDFなど画像以外のファイルはどう表示されますか？</h3>
+    <p>A. 画像ファイル（JPEG・PNG・HEICなど、ブラウザが表示できる形式）はサムネイルが表示されます。PDFなどそれ以外のファイルは、📄のアイコンがファイル名の代わりに表示されます（クリックで別タブに開いて確認できます）。</p>
+    <h3>Q. No.（索引番号）は自由に変えられますか？</h3>
+    <p>A. No.は上から順に自動で振られ、行の追加・削除・並び替えに合わせて自動的に振り直されます。特定の番号を手入力することはできません。</p>
+    <h3>Q. 金額にカンマや「円」を入力するとどうなりますか？</h3>
+    <p>A. 出力時に数字だけを取り出して金額列に入れます（カンマ・「円」などの文字は除かれます）。</p>
+  </div>
+  <div class="en-only">
+    <h2>How to use &amp; FAQ</h2>
+    <ol>
+      <li>Drag and drop your receipt/invoice files (images get a thumbnail you can click to open full-size in a new tab). If you don't have files handy, use "Add a row without a file" for a blank row.</li>
+      <li>Fill in date, vendor, amount and memo for each row. Use the batch bar to apply the same date/vendor to every row at once. Missing date/vendor/amount are outlined in red.</li>
+      <li>"Sort by date" renumbers the rows in date order.</li>
+      <li>Download the ledger as Excel or CSV with columns No./Date/Vendor/Amount/Memo/Filename. The files themselves are never renamed.</li>
+    </ol>
+    <h3>Q. What is this tool for?</h3>
+    <p>A. Japan's electronic bookkeeping law requires electronic transaction data to stay searchable by date, amount and vendor. Besides giving files regular names, Japan's National Tax Agency also shows building a separate index ledger (a simple table of date/amount/vendor) as an example approach. This tool helps you build that ledger without renaming your files.</p>
+    <h3>Q. Should I use this or the renaming tool?</h3>
+    <p>A. Either approach works. If you'd rather encode date/amount/vendor into the filename itself, use the companion "<a href="../shohyo-rename/">Receipt Filename Organizer</a>". If you'd rather keep filenames as-is and just build a ledger, use this tool — and you can import that tool's saved CSV mapping directly here.</p>
+    <h3>Q. Does building this guarantee compliance with the law?</h3>
+    <p>A. No. This tool only assembles the date/vendor/amount/filename you enter into a table (Excel/CSV). It does not guarantee you meet the legal requirements, which depend on your transactions and internal rules. Check official guidance from Japan's National Tax Agency or a qualified tax professional — this tool does not provide tax or legal advice.</p>
+    <h3>Q. Are my files uploaded anywhere?</h3>
+    <p>A. No. Everything happens inside this browser on your device; nothing is sent to a server (only an anonymous, cookie-free page-view count is collected for this page).</p>
+    <h3>Q. How are non-image files like PDFs shown?</h3>
+    <p>A. Image files your browser can render get a thumbnail. Other files (like PDF) show a 📄 icon instead — click it to open the file in a new tab.</p>
+    <h3>Q. Can I edit the No. column?</h3>
+    <p>A. No, it's assigned automatically from top to bottom and renumbers itself when you add, remove or sort rows.</p>
+    <h3>Q. What happens to commas or "円" in the amount field?</h3>
+    <p>A. Only the digits are kept in the exported amount column.</p>
+  </div>
+</section>
+
+<section class="card related">
+  <div class="ja-only">
+    <h2>関連ツール</h2>
+    <ul>
+      <li><a href="../keihi-trouble/">経費精算・領収書整理のトラブル解決ガイド</a> — 症状から経理・書類系のツールを選べる案内ページ。</li>
+      <li><a href="../shohyo-rename/">証憑ファイル名整理ツール</a> — 日付・取引先・金額をファイル名に組み込んで一括リネーム（このツールとはファイル名を変えるか変えないかの違い）。</li>
+      <li><a href="../receipt-sheet/">領収書まとめ台紙メーカー</a> — 複数のレシート・領収書の写真を並べ方を選ぶだけでA4のPDFにまとめて整列。</li>
+      <li><a href="../shorui-scan/">書類写真のスキャン風補正</a> — 斜めに撮った写真の四隅をドラッグして台形補正・白黒くっきり化。</li>
+    </ul>
+  </div>
+  <div class="en-only">
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="../keihi-trouble/">Expense Report &amp; Receipt Paperwork Troubleshooting Guide</a> — Find the right tool by symptom.</li>
+      <li><a href="../shohyo-rename/">Receipt Filename Organizer</a> — Bakes date/vendor/amount into the filename itself instead of a separate ledger.</li>
+      <li><a href="../receipt-sheet/">Receipt Sheet Maker</a> — Arrange multiple receipt photos into a printable A4 PDF sheet.</li>
+      <li><a href="../shorui-scan/">Document Scan Correction</a> — Straighten a crooked photo by dragging its corners.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><span data-i="feedback">フィードバックはこちら</span>：<a href="https://github.com/tenohira-tools/tenohira-tools.github.io/issues">GitHub Issues</a></p>
+  <p data-i="privacy">ファイルの内容・ファイル名はサーバーに送信されません。すべてこの端末のブラウザだけで処理されます。</p>
+</footer>
+</main>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"これは何のためのツールですか？","acceptedAnswer":{"@type":"Answer","text":"電子帳簿保存法の電子取引データ保存では、日付・金額・取引先で検索できる状態が求められます。ファイル名を変更せずに、日付・金額・取引先などを記録した索引簿（一覧表）を作るための補助ツールです。"}},
+    {"@type":"Question","name":"ファイル名を変更する方法と、どちらを使えばよいですか？","acceptedAnswer":{"@type":"Answer","text":"どちらか一方で構いません。ファイル名に規則性を持たせたい場合は証憑ファイル名整理ツール、ファイル名はそのままで索引簿だけを作りたい場合はこのツールをお使いください。対応表CSVを読み込んで変換することもできます。"}},
+    {"@type":"Question","name":"これを作れば電子帳簿保存法の要件を満たせますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。入力した内容を一覧表にまとめる補助ツールであり、要件充足を保証するものではありません。正式な要件は国税庁の資料や専門家にご確認ください。税務・法律上の助言ではありません。"}},
+    {"@type":"Question","name":"ファイルはどこかにアップロードされますか？","acceptedAnswer":{"@type":"Answer","text":"されません。ファイルの内容・ファイル名はこの端末のブラウザの中だけで処理され、外部のサーバーに送信されることはありません。"}}
+  ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+
+/* =====================================================================
+   Minimal in-browser .xlsx writer (hand-rolled ZIP + OOXML, same
+   CompressionStream/TextEncoder approach already shipped in
+   xlsx-style/xlsx-hani/csv-to-xlsx). No external libraries.
+   ===================================================================== */
+function xmlEscape(s){ return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
+function stripInvalidXmlChars(s){ return String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,""); }
+function colName(idx){ var s="",n=idx+1; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+function isSafeNumeric(s){ if(!/^-?(0|[1-9]\d*)(\.\d+)?$/.test(s)) return false; var ip=s.replace("-","").split(".")[0]; return ip.length<=15; }
+function cellIsText(v,forced){ if(forced) return true; if(v==="") return false; return !isSafeNumeric(v); }
+function buildSheetXml(rows, forcedCols){
+  var xmlRows=[];
+  for(var r=0;r<rows.length;r++){
+    var row=rows[r], cells=[];
+    for(var c=0;c<row.length;c++){
+      var v=row[c];
+      if(v===undefined||v==="") continue;
+      var ref=colName(c)+(r+1);
+      if(cellIsText(String(v),forcedCols[c])){
+        var t=stripInvalidXmlChars(String(v));
+        var preserve=/^\s|\s$/.test(t)?' xml:space="preserve"':'';
+        cells.push('<c r="'+ref+'" t="inlineStr"><is><t'+preserve+'>'+xmlEscape(t)+'</t></is></c>');
+      } else {
+        cells.push('<c r="'+ref+'"><v>'+v+'</v></c>');
+      }
+    }
+    xmlRows.push('<row r="'+(r+1)+'">'+cells.join("")+'</row>');
+  }
+  return xmlRows.join("");
+}
+function sanitizeSheetName(name){ name=String(name||"").replace(/[\\\/\?\*\[\]:]/g,"_").replace(/^'+|'+$/g,"").slice(0,31); return name||"Sheet1"; }
+function crc32(bytes){
+  var table=crc32.table;
+  if(!table){ table=crc32.table=[]; for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); table[n]=c>>>0; } }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=table[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function dosDateTime(d){
+  d=d||new Date();
+  var time=((d.getHours()&0x1F)<<11)|((d.getMinutes()&0x3F)<<5)|((d.getSeconds()>>1)&0x1F);
+  var date=(((d.getFullYear()-1980)&0x7F)<<9)|(((d.getMonth()+1)&0xF)<<5)|(d.getDate()&0x1F);
+  return {time:time,date:date};
+}
+async function deflateRawCompress(bytes){
+  if(!bytes.length) return bytes;
+  var stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function buildZip(files){
+  var dt=dosDateTime();
+  var localParts=[], centralParts=[], offset=0;
+  var enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var nameBytes=enc.encode(f.name);
+    var crc=crc32(f.bytes);
+    var uncompSize=f.bytes.length;
+    var compBytes=await deflateRawCompress(f.bytes);
+    var compSize=compBytes.length;
+    var method=uncompSize>0?8:0;
+    var local=new Uint8Array(30+nameBytes.length);
+    var dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true); dv.setUint16(4,20,true); dv.setUint16(6,0x0800,true);
+    dv.setUint16(8,method,true); dv.setUint16(10,dt.time,true); dv.setUint16(12,dt.date,true);
+    dv.setUint32(14,crc,true); dv.setUint32(18,compSize,true); dv.setUint32(22,uncompSize,true);
+    dv.setUint16(26,nameBytes.length,true); dv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    localParts.push(local,compBytes);
+    var central=new Uint8Array(46+nameBytes.length);
+    var cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true); cdv.setUint16(4,20,true); cdv.setUint16(6,20,true);
+    cdv.setUint16(8,0x0800,true); cdv.setUint16(10,method,true); cdv.setUint16(12,dt.time,true); cdv.setUint16(14,dt.date,true);
+    cdv.setUint32(16,crc,true); cdv.setUint32(20,compSize,true); cdv.setUint32(24,uncompSize,true);
+    cdv.setUint16(28,nameBytes.length,true); cdv.setUint16(30,0,true); cdv.setUint16(32,0,true);
+    cdv.setUint16(34,0,true); cdv.setUint16(36,0,true); cdv.setUint32(38,0,true); cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);
+    centralParts.push(central);
+    offset += local.length + compBytes.length;
+  }
+  var centralSize=centralParts.reduce(function(s,p){return s+p.length},0);
+  var centralOffset=offset;
+  var eocd=new Uint8Array(22);
+  var edv=new DataView(eocd.buffer);
+  edv.setUint32(0,0x06054b50,true); edv.setUint16(4,0,true); edv.setUint16(6,0,true);
+  edv.setUint16(8,files.length,true); edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true); edv.setUint32(16,centralOffset,true); edv.setUint16(20,0,true);
+  var totalLen=0;
+  localParts.forEach(function(p){totalLen+=p.length});
+  centralParts.forEach(function(p){totalLen+=p.length});
+  totalLen+=eocd.length;
+  var out=new Uint8Array(totalLen), pos=0;
+  localParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  centralParts.forEach(function(p){ out.set(p,pos); pos+=p.length; });
+  out.set(eocd,pos);
+  return out;
+}
+var CONTENT_TYPES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+'<Default Extension="xml" ContentType="application/xml"/>'+
+'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+'</Types>';
+var RELS_ROOT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+'</Relationships>';
+var RELS_WORKBOOK='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+'</Relationships>';
+var STYLES_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+'<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>'+
+'<fills count="1"><fill><patternFill patternType="none"/></fill></fills>'+
+'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+'<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellXfs>'+
+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+'</styleSheet>';
+function buildWorkbookXml(sheetName){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+  '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+  '<sheets><sheet name="'+xmlEscape(sheetName)+'" sheetId="1" r:id="rId1"/></sheets></workbook>';
+}
+async function buildXlsx(rows, forcedCols, sheetName){
+  sheetName=sanitizeSheetName(sheetName);
+  var sheetXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetData>'+buildSheetXml(rows,forcedCols)+'</sheetData></worksheet>';
+  var enc=new TextEncoder();
+  var files=[
+    {name:"[Content_Types].xml", bytes:enc.encode(CONTENT_TYPES)},
+    {name:"_rels/.rels", bytes:enc.encode(RELS_ROOT)},
+    {name:"xl/workbook.xml", bytes:enc.encode(buildWorkbookXml(sheetName))},
+    {name:"xl/_rels/workbook.xml.rels", bytes:enc.encode(RELS_WORKBOOK)},
+    {name:"xl/styles.xml", bytes:enc.encode(STYLES_XML)},
+    {name:"xl/worksheets/sheet1.xml", bytes:enc.encode(sheetXml)}
+  ];
+  return buildZip(files);
+}
+
+/* ---------- CSV parse/build ---------- */
+function parseCSV(text){
+  var rows=[],row=[],cur="",inQ=false,i=0,n=text.length;
+  while(i<n){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i+=2;continue;} inQ=false;i++;continue; }
+      cur+=c;i++;continue;
+    }
+    if(c==='"'){inQ=true;i++;continue;}
+    if(c===','){row.push(cur);cur="";i++;continue;}
+    if(c==='\r'){ if(text.charAt(i+1)==='\n') i++; row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    if(c==='\n'){ row.push(cur);cur="";rows.push(row);row=[];i++;continue; }
+    cur+=c;i++;
+  }
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  while(rows.length && rows[rows.length-1].length===1 && rows[rows.length-1][0]==="") rows.pop();
+  return rows;
+}
+function csvEscape(v){ v=v==null?"":String(v); if(/[",\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function digitsOnly(str){ str=(str==null?"":String(str)); var m=str.replace(/[,，]/g,"").match(/-?\d+/); return m?m[0]:""; }
+
+/* ---------- i18n ---------- */
+var T={
+ ja:{title:"証憑索引簿メーカー",
+  sub:"ファイル名はそのままに、日付・取引先・金額・備考を入力して索引簿（一覧表）をExcel/CSVで作成します。国税庁の索引簿の例と同じ列構成。処理はすべてこの端末のブラウザ内だけで行われます。",
+  h_source:"ファイルを追加 / 既存データを読み込む",
+  dropText:"ここにファイルをドラッグ＆ドロップ、またはクリックして選択（画像はサムネイル表示）",
+  blankRowBtn:"ファイルなしで行を追加",importCsvBtn:"対応表CSVを読み込む",
+  importNote:"姉妹ツールの「証憑ファイル名整理ツール」で保存した対応表CSVを読み込むと、ファイル名・日付・取引先・金額・書類種別がそのまま索引簿に反映されます。",
+  h_table:"索引簿",batchLabel:"まとめて設定：",applyBtn:"全行に適用",vendorPh:"取引先名",sortDateBtn:"日付順に並び替え",
+  col_no:"No.",col_thumb:"ファイル",col_date:"日付",col_vendor:"取引先",col_amount:"金額",col_memo:"備考",
+  xlsxBtn:"索引簿をExcelでダウンロード",csvBtn:"CSVでダウンロード",clearBtn:"すべてクリア",
+  feedback:"フィードバックはこちら",privacy:"ファイルの内容・ファイル名はサーバーに送信されません。すべてこの端末のブラウザだけで処理されます。",
+  filesLoaded:"行を読み込みました。",noFiles:"まだ行がありません。",
+  csvImported:"件をCSVから読み込みました。",csvImportFail:"CSVを読み込めませんでした（対応表CSVの形式を確認してください）。",
+  downloaded:"ダウンロードしました。",csvDownloaded:"CSVをダウンロードしました。",cleared:"クリアしました。",
+  rows:"行",needCount:"未入力あり：",vendorLabel:"取引先"
+  },
+ en:{title:"Receipt Index Ledger Maker",
+  sub:"Enter date, vendor, amount and memo to build a searchable index ledger (Excel/CSV) without renaming your files — matching the column layout in Japan's National Tax Agency example. Everything happens inside this browser.",
+  h_source:"Add files / import existing data",
+  dropText:"Drag & drop files here, or click to choose (images get a thumbnail)",
+  blankRowBtn:"Add a row without a file",importCsvBtn:"Import mapping CSV",
+  importNote:"Import the mapping CSV saved by the companion \"Receipt Filename Organizer\" tool to carry over filename, date, vendor, amount and document type directly into this ledger.",
+  h_table:"Index ledger",batchLabel:"Apply to all:",applyBtn:"Apply to all rows",vendorPh:"Vendor",sortDateBtn:"Sort by date",
+  col_no:"No.",col_thumb:"File",col_date:"Date",col_vendor:"Vendor",col_amount:"Amount",col_memo:"Memo",
+  xlsxBtn:"Download ledger as Excel",csvBtn:"Download as CSV",clearBtn:"Clear all",
+  feedback:"Feedback",privacy:"File contents and names are never sent to a server — everything stays in this browser.",
+  filesLoaded:" row(s) loaded.",noFiles:"No rows yet.",
+  csvImported:" row(s) imported from CSV.",csvImportFail:"Couldn't read that CSV (check it's the mapping CSV format).",
+  downloaded:"Downloaded.",csvDownloaded:"CSV downloaded.",cleared:"Cleared.",
+  rows:"rows",needCount:"Incomplete: ",vendorLabel:"Vendor"
+  }
+};
+var lang="ja";
+try{var q=new URLSearchParams(location.search).get("lang");if(q==="en"||q==="ja"){lang=q}}catch(e){}
+
+/* ---------- state ---------- */
+var state={ rows: [] }; // {filename, date, vendor, amount, memo, thumbUrl, isImage, fileUrl}
+var nextId=1;
+
+function toDateInputValue(ms){
+  try{ var dt=new Date(ms); var y=dt.getFullYear(),m=("0"+(dt.getMonth()+1)).slice(-2),d=("0"+dt.getDate()).slice(-2); return y+"-"+m+"-"+d; }catch(e){ return ""; }
+}
+
+function addFiles(fileLikeList){
+  var arr=Array.prototype.slice.call(fileLikeList);
+  arr.forEach(function(file){
+    var isImage=/^image\//.test(file.type);
+    var url=null;
+    try{ url=URL.createObjectURL(file); }catch(e){}
+    state.rows.push({
+      id:nextId++,
+      filename:file.name,
+      date:toDateInputValue(file.lastModified),
+      vendor:"", amount:"", memo:"",
+      isImage:isImage, fileUrl:url
+    });
+  });
+  renderAll();
+  flash(arr.length+T[lang].filesLoaded);
+}
+
+function addBlankRow(){
+  state.rows.push({id:nextId++,filename:"",date:"",vendor:"",amount:"",memo:"",isImage:false,fileUrl:null});
+  renderAll();
+}
+
+function importCsvText(text){
+  var rows=parseCSV(text);
+  if(!rows.length){ flash(T[lang].csvImportFail); return; }
+  var start=0;
+  // Skip a header row if it looks like one (first cell isn't a plausible filename/blank).
+  if(rows[0] && /ファイル名|filename/i.test(rows[0][0]||"")) start=1;
+  var added=0;
+  for(var i=start;i<rows.length;i++){
+    var r=rows[i];
+    if(!r || r.length<2) continue;
+    // shohyo-rename CSV columns: 元のファイル名,新しいファイル名,日付,取引先,金額,書類種別
+    var filename=r[1]||r[0]||"";
+    var date=r[2]||"", vendor=r[3]||"", amount=r[4]||"", memo=r[5]||"";
+    state.rows.push({id:nextId++,filename:filename,date:date,vendor:vendor,amount:amount,memo:memo,isImage:false,fileUrl:null});
+    added++;
+  }
+  if(added===0){ flash(T[lang].csvImportFail); return; }
+  renderAll();
+  flash(added+T[lang].csvImported);
+}
+
+function needsAttention(r){
+  return !r.date || !r.vendor || !digitsOnly(r.amount);
+}
+
+function renderRows(){
+  var tbody=$("fileRows");
+  tbody.innerHTML="";
+  state.rows.forEach(function(r,idx){
+    var tr=document.createElement("tr");
+
+    var tdNo=document.createElement("td");
+    tdNo.className="idxcell";
+    tdNo.textContent=(idx+1);
+    tr.appendChild(tdNo);
+
+    var tdThumb=document.createElement("td");
+    if(r.fileUrl && r.isImage){
+      var a=document.createElement("a");
+      a.href=r.fileUrl; a.target="_blank"; a.rel="noopener";
+      var img=document.createElement("img");
+      img.className="thumb"; img.src=r.fileUrl; img.alt="";
+      a.appendChild(img);
+      tdThumb.appendChild(a);
+    } else if(r.fileUrl){
+      var a2=document.createElement("a");
+      a2.href=r.fileUrl; a2.target="_blank"; a2.rel="noopener";
+      a2.className="thumb doc";
+      a2.textContent="📄";
+      tdThumb.appendChild(a2);
+    } else {
+      var span=document.createElement("span");
+      span.style.color="var(--muted)"; span.style.fontSize=".82rem";
+      span.textContent="—";
+      tdThumb.appendChild(span);
+    }
+    tr.appendChild(tdThumb);
+
+    function makeInputTd(type,getV,setV,cls,ph){
+      var td=document.createElement("td");
+      var inp=document.createElement("input");
+      inp.type=type;
+      inp.value=getV()||"";
+      if(cls) inp.className=cls;
+      if(ph) inp.placeholder=ph;
+      inp.addEventListener("input",function(){ setV(inp.value); updateRowWarnAndSummary(); });
+      td.appendChild(inp);
+      return {td:td,inp:inp};
+    }
+
+    var dRes=makeInputTd("date",function(){return r.date},function(v){r.date=v});
+    if(!r.date) dRes.inp.classList.add("need");
+    tr.appendChild(dRes.td);
+
+    var vRes=makeInputTd("text",function(){return r.vendor},function(v){r.vendor=v},"vendorInp",T[lang].vendorLabel);
+    if(!r.vendor) vRes.inp.classList.add("need");
+    tr.appendChild(vRes.td);
+
+    var aRes=makeInputTd("text",function(){return r.amount},function(v){r.amount=v},"amount");
+    aRes.inp.inputMode="numeric";
+    if(!digitsOnly(r.amount)) aRes.inp.classList.add("need");
+    tr.appendChild(aRes.td);
+
+    var mRes=makeInputTd("text",function(){return r.memo},function(v){r.memo=v});
+    tr.appendChild(mRes.td);
+
+    var rmTd=document.createElement("td");
+    var rmBtn=document.createElement("button");
+    rmBtn.type="button"; rmBtn.className="rmbtn"; rmBtn.textContent="✕";
+    rmBtn.addEventListener("click",function(){
+      if(r.fileUrl){ try{URL.revokeObjectURL(r.fileUrl);}catch(e){} }
+      state.rows.splice(idx,1);
+      renderAll();
+    });
+    rmTd.appendChild(rmBtn);
+    tr.appendChild(rmTd);
+
+    tbody.appendChild(tr);
+  });
+}
+
+function updateRowWarnAndSummary(){
+  // Cheap refresh of the "need" outline without losing focus: re-check each input's value.
+  var trs=$("fileRows").children;
+  for(var idx=0;idx<state.rows.length;idx++){
+    var tr=trs[idx]; if(!tr) continue;
+    var r=state.rows[idx];
+    var dateInp=tr.children[2].querySelector("input");
+    var vendInp=tr.children[3].querySelector("input");
+    var amtInp=tr.children[4].querySelector("input");
+    if(dateInp) dateInp.classList.toggle("need", !r.date);
+    if(vendInp) vendInp.classList.toggle("need", !r.vendor);
+    if(amtInp) amtInp.classList.toggle("need", !digitsOnly(r.amount));
+  }
+  renderSummary();
+}
+
+function renderSummary(){
+  var el=$("summary");
+  if(state.rows.length===0){ el.textContent=""; return; }
+  var needCount=state.rows.filter(needsAttention).length;
+  var html=state.rows.length+T[lang].rows;
+  if(needCount>0) html += "　<b class=\"bad\">"+T[lang].needCount+needCount+"</b>";
+  el.innerHTML=html;
+}
+
+function renderTopStatus(){
+  $("tableCard").style.display = state.rows.length>0 ? "" : "none";
+}
+
+function renderAll(){
+  renderRows();
+  renderSummary();
+  renderTopStatus();
+}
+
+/* ---------- drag & drop / file input ---------- */
+var dropZone=$("dropZone");
+var fileInput=$("fileInput");
+dropZone.addEventListener("click",function(){fileInput.click()});
+fileInput.addEventListener("change",function(){
+  if(fileInput.files && fileInput.files.length) addFiles(fileInput.files);
+  fileInput.value="";
+});
+["dragenter","dragover"].forEach(function(ev){
+  dropZone.addEventListener(ev,function(e){e.preventDefault();dropZone.classList.add("over")});
+});
+["dragleave","drop"].forEach(function(ev){
+  dropZone.addEventListener(ev,function(e){e.preventDefault();dropZone.classList.remove("over")});
+});
+dropZone.addEventListener("drop",function(e){
+  var dt=e.dataTransfer;
+  if(dt && dt.files && dt.files.length) addFiles(dt.files);
+});
+
+$("blankRowBtn").addEventListener("click",addBlankRow);
+
+$("importCsvBtn").addEventListener("click",function(){ $("csvInput").click(); });
+$("csvInput").addEventListener("change",function(){
+  var f=$("csvInput").files && $("csvInput").files[0];
+  if(!f) return;
+  var reader=new FileReader();
+  reader.onload=function(){ importCsvText(String(reader.result)); };
+  reader.readAsText(f,"utf-8");
+  $("csvInput").value="";
+});
+
+/* ---------- batch apply ---------- */
+$("batchDateBtn").addEventListener("click",function(){
+  var v=$("batchDate").value; if(!v) return;
+  state.rows.forEach(function(r){r.date=v});
+  renderAll();
+});
+$("batchVendorBtn").addEventListener("click",function(){
+  var v=$("batchVendor").value;
+  state.rows.forEach(function(r){r.vendor=v});
+  renderAll();
+});
+$("sortDateBtn").addEventListener("click",function(){
+  state.rows.sort(function(a,b){
+    if(!a.date && !b.date) return 0;
+    if(!a.date) return 1;
+    if(!b.date) return -1;
+    return a.date<b.date?-1:(a.date>b.date?1:0);
+  });
+  renderAll();
+});
+
+/* ---------- export ---------- */
+function headerRow(){
+  return lang==="ja" ? ["索引番号","日付","取引先","金額","備考","ファイル名"] : ["No.","Date","Vendor","Amount","Memo","Filename"];
+}
+function exportRows(){
+  return state.rows.map(function(r,idx){
+    return [String(idx+1), r.date||"", r.vendor||"", digitsOnly(r.amount)||"", r.memo||"", r.filename||""];
+  });
+}
+
+$("xlsxBtn").addEventListener("click",async function(){
+  if(state.rows.length===0) return;
+  var rows=[headerRow()].concat(exportRows());
+  var forcedCols=[false,true,true,false,true,true];
+  try{
+    var bytes=await buildXlsx(rows,forcedCols,lang==="ja"?"索引簿":"Index");
+    var blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="shohyo-sakuinbo.xlsx";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    flash(T[lang].downloaded);
+  }catch(e){
+    alert(String(e));
+  }
+});
+
+$("csvBtn").addEventListener("click",function(){
+  if(state.rows.length===0) return;
+  var lines=[headerRow().map(csvEscape).join(",")];
+  exportRows().forEach(function(r){ lines.push(r.map(csvEscape).join(",")); });
+  var csv=lines.join("\r\n");
+  var blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="shohyo-sakuinbo.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  flash(T[lang].csvDownloaded);
+});
+
+$("clearBtn").addEventListener("click",function(){
+  state.rows.forEach(function(r){ if(r.fileUrl){ try{URL.revokeObjectURL(r.fileUrl);}catch(e){} } });
+  state.rows=[];
+  renderAll();
+  flash(T[lang].cleared);
+});
+
+function flash(msg){
+  var el=$("loadStatus");
+  el.textContent=msg;
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.textContent=""},2500);
+}
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  var els=document.querySelectorAll("[data-i]");
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(T[lang][k]!==undefined)els[i].innerHTML=T[lang][k]}
+  var phEls=document.querySelectorAll("[data-i-ph]");
+  for(var j=0;j<phEls.length;j++){var pk=phEls[j].getAttribute("data-i-ph");if(T[lang][pk]!==undefined)phEls[j].placeholder=T[lang][pk]}
+  var bs=document.querySelectorAll(".lang button");
+  for(var m=0;m<bs.length;m++)bs[m].setAttribute("aria-pressed",bs[m].getAttribute("data-lang")===lang?"true":"false");
+  renderAll();
+}
+var langBtns=document.querySelectorAll(".lang button");
+for(var i=0;i<langBtns.length;i++)langBtns[i].addEventListener("click",function(){lang=this.getAttribute("data-lang");applyLang()});
+applyLang();
+})();
+</script>
+<script data-goatcounter="https://tenohira.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
