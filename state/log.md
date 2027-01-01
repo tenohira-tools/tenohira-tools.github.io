@@ -1263,3 +1263,9 @@
 - 検証：node --checkでJS構文、JSON-LD・HTMLタグ対応を確認。Playwright（ja/en・390/1280px）でファイル追加（画像・PDF）・サムネイル表示・未入力赤枠・CSV取込・日付順並び替え・CSV/Excel出力を確認し、出力をopenpyxlで再読込、LibreOfficeでPDF変換も確認。ローカルサーバーでshohyo-rename・keihi-trouble・docs/index.htmlからの相互リンク到達も確認。横スクロール無し・JSエラー無し（GoatCounter遮断のみ既知）。
 - shohyo-rename・keihi-trouble・docs/index.htmlと双方向リンク。
 - 次回：shohyo-sakuinboの利用有無を確認。backlogはreceipt-sheet（解禁01-03）へ進む。
+
+## 2027-01-01（同日2回目・改善：xlsx-ataiに外部リンク削除不可時の内訳・案内リンクを追加）
+- 計測：累計47で変化なし（88パス＋TOTAL全て取得成功、点検不備なし、health.md87ページ問題0）。backlogはreceipt-sheet（解禁01-03）のみで未解禁。
+- やったこと：backlog実質0件のためEligible（週1回ルール解禁済み）な閲覧ありページからxlsx-atai（累計1）を選び、外部リンク削除チェックが名前定義・入力規則・条件付き書式・グラフで無効化された際に種類別件数とxlsx-link（場所特定）・xlsx-namae（名前定義削除）への案内リンクを表示する機能を追加。数式変換・削除判定ロジック自体は無変更。
+- 検証：node --checkでJS構文、JSON-LD妥当性を確認。Python手組みの外部参照テストxlsx（名前定義のみ／入力規則＋条件付き書式のみ／数式のみの3パターン）をPlaywright（ja/en）で読み込み、内訳文言・リンク先・チェックボックス有効無効が期待通りであることと、既存の変換・削除（PK署名・externalLinks除去）が回帰していないことを確認。
+- 次回：この変更後の閲覧有無を確認。backlogはreceipt-sheet（解禁01-03）へ進む。
